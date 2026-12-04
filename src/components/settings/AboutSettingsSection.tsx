@@ -3,10 +3,10 @@ import { TerminalIcon } from "../icons";
 import { getAppVersion } from "../../services/settings";
 
 const COMMANDS: [string, string][] = [
-  ["rustcover install app.ipa", "Convert and install an IPA"],
-  ["rustcover list", "List installed apps"],
-  ['rustcover run "Name"', "Launch an app"],
-  ["rustcover check app.ipa", "Check an IPA before installing"],
+  ["paplay install app.ipa", "Convert and install an IPA"],
+  ["paplay list", "List installed apps"],
+  ['paplay run "Name"', "Launch an app"],
+  ["paplay check app.ipa", "Check an IPA before installing"],
 ];
 
 export function AboutSettingsSection() {
@@ -21,7 +21,7 @@ export function AboutSettingsSection() {
   return (
     <>
       <section className="pb-2">
-        <h2 className="text-xl font-medium mb-0.5">RustCover {version && <span className="text-text-muted">{version}</span>}</h2>
+        <h2 className="text-xl font-medium mb-0.5">PaPlay {version && <span className="text-text-muted">{version}</span>}</h2>
         <p className="text-sm text-text-muted">
           Runs iOS apps on Apple Silicon Macs: it converts each binary to Mac Catalyst, signs the app ad-hoc and installs
           it like a regular Mac app. Use it only with apps you own or have the right to run.
@@ -30,7 +30,7 @@ export function AboutSettingsSection() {
       <section className="pb-2">
         <h2 className="text-xl font-medium mb-0.5">Command line</h2>
         <p className="text-sm text-text-muted mb-4">
-          The app's own binary is also the <code className="font-mono">rustcover</code> command: run it with arguments
+          The app's own binary is also the <code className="font-mono">paplay</code> command: run it with arguments
           in Terminal.
         </p>
         <div className="rounded-[10px] border border-border divide-y divide-border">

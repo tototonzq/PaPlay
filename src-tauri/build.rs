@@ -10,7 +10,7 @@ fn main() {
 fn build_hide_titlebar_helper() {
     let src = "helpers/hide_titlebar.m";
     println!("cargo:rerun-if-changed={src}");
-    let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("RustCoverHideTitlebar.dylib");
+    let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("PaPlayHideTitlebar.dylib");
     let sdk = Command::new("xcrun")
         .args(["--sdk", "macosx", "--show-sdk-path"])
         .output()
@@ -22,7 +22,7 @@ fn build_hide_titlebar_helper() {
         .arg("-iframework")
         .arg(format!("{sdk}/System/iOSSupport/System/Library/Frameworks"))
         .args(["-framework", "UIKit", "-framework", "Foundation"])
-        .args(["-install_name", "@executable_path/Frameworks/RustCoverHideTitlebar.dylib"])
+        .args(["-install_name", "@executable_path/Frameworks/PaPlayHideTitlebar.dylib"])
         .arg("-o")
         .arg(&out)
         .arg(src)

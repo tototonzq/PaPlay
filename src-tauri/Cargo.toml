@@ -1,17 +1,17 @@
 [package]
-name = "rustcover"
+name = "paplay"
 version = "0.2.0"
 description = "Run iOS apps on Apple Silicon Macs — a PlayCover-style tool written in Rust"
 edition = "2021"
 license = "MIT"
-default-run = "rustcover"
+default-run = "paplay"
 
 [lib]
-name = "rustcover_lib"
+name = "paplay_lib"
 crate-type = ["rlib"]
 
 [[bin]]
-name = "rustcover"
+name = "paplay"
 path = "src/main.rs"
 
 [build-dependencies]

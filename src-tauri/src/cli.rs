@@ -1,4 +1,4 @@
-//! The `rustcover` command line: the same binary runs it when given arguments.
+//! The `paplay` command line: the same binary runs it when given arguments.
 
 use crate::install::{self, InstallOpts, Res};
 use crate::macho;
@@ -7,11 +7,11 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 const HELP: &str = "\
-RustCover — run iOS apps on Apple Silicon Macs
+PaPlay — run iOS apps on Apple Silicon Macs
 
 USAGE:
-    rustcover <COMMAND> [ARGS]
-    rustcover               (no arguments: open the RustCover window)
+    paplay <COMMAND> [ARGS]
+    paplay               (no arguments: open the PaPlay window)
 
 COMMANDS:
     install <app.ipa>     Convert a decrypted IPA and install it as a Mac app
@@ -20,7 +20,7 @@ COMMANDS:
         --no-sandbox          Sign without the App Sandbox
         --hide-titlebar       Hide the Mac title bar (fixes top buttons cut off)
         --entitlements <f>    Use your own entitlements plist
-        --dest <dir>          Install folder (default ~/Applications/RustCover)
+        --dest <dir>          Install folder (default ~/Applications/PaPlay)
         --force               Install even if the binary is encrypted
     check <app.ipa>       Show app info and whether it can be installed
     list                  List installed apps
@@ -80,7 +80,7 @@ impl Args {
         self.opts.iter().filter(|(n, _)| n == k).map(|(_, v)| v.clone()).collect()
     }
     fn arg(&self, i: usize, what: &str) -> Res<String> {
-        self.pos.get(i).cloned().ok_or_else(|| format!("missing {what}. Try `rustcover help`.").into())
+        self.pos.get(i).cloned().ok_or_else(|| format!("missing {what}. Try `paplay help`.").into())
     }
     fn check_flags(&self, allowed: &[&str]) -> Res<()> {
         for f in &self.flags {
@@ -95,7 +95,15 @@ impl Args {
 fn real_main(raw: Vec<String>) -> Res<()> {
     let a = parse(raw)?;
     let cmd = a.pos.first().cloned().unwrap_or_else(|| "help".into());
-    let dest = a.opt("--dest").map(PathBuf::from).unwrap_or_else(install::default_dest);
+    let dest = match a.opt("--dest") {
+        Some(d) => PathBuf::from(d),
+        None => {
+            for name in install::migrate_legacy_dest() {
+                eprintln!("Moved {name} from ~/Applications/RustCover to ~/Applications/PaPlay");
+            }
+            install::default_dest()
+        }
+    };
 
     match cmd.as_str() {
         "install" => {
@@ -187,8 +195,8 @@ fn real_main(raw: Vec<String>) -> Res<()> {
             }
         }
         "help" | "-h" | "--help" => print!("{HELP}"),
-        "version" | "-V" | "--version" => println!("rustcover {}", env!("CARGO_PKG_VERSION")),
-        other => return Err(format!("unknown command `{other}`. Try `rustcover help`.").into()),
+        "version" | "-V" | "--version" => println!("paplay {}", env!("CARGO_PKG_VERSION")),
+        other => return Err(format!("unknown command `{other}`. Try `paplay help`.").into()),
     }
     Ok(())
 }

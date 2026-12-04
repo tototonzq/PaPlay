@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "
 import { cn } from "../../lib/utils";
 import { ChevronDownIcon } from "../icons";
 
-const COLLAPSED_SECTIONS_KEY = "rustcover:collapsedSidebarSections";
+const COLLAPSED_SECTIONS_KEY = "paplay:collapsedSidebarSections";
 
 export type SidebarSectionId = "general" | "apps";
 

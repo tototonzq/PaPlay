@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "RustCover",
+  "productName": "PaPlay",
   "version": "0.2.0",
-  "identifier": "com.rustcover.app",
+  "identifier": "com.paplay.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "RustCover",
+        "title": "PaPlay",
         "width": 1080,
         "height": 720,
         "minWidth": 760,

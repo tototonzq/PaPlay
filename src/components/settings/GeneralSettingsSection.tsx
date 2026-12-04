@@ -41,7 +41,7 @@ export function GeneralSettingsSection() {
     <section className="pb-2">
       <h2 className="text-xl font-medium mb-0.5">Install folder</h2>
       <p className="text-sm text-text-muted mb-4">
-        Where converted apps go. The default, ~/Applications/RustCover, shows them in Launchpad and Spotlight.
+        Where converted apps go. The default, ~/Applications/PaPlay, shows them in Launchpad and Spotlight.
       </p>
       <div className="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-border mb-2.5">
         <div className="p-2 rounded-md bg-bg-muted">

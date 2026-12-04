@@ -1,4 +1,4 @@
-// Injected into converted apps by `rustcover install --hide-titlebar`.
+// Injected into converted apps by `paplay install --hide-titlebar`.
 // Hides the Mac Catalyst title bar so content pinned near the top isn't cut off.
 #import <TargetConditionals.h>
 #import <UIKit/UIKit.h>

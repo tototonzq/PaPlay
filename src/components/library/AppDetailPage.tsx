@@ -87,7 +87,7 @@ export function AppDetailPage({ app, onRemoved }: AppDetailPageProps) {
           <div className="p-2 rounded-md bg-bg-muted">
             <TerminalIcon className="w-4.5 h-4.5 stroke-[1.5] text-text-muted" />
           </div>
-          <code className="text-sm font-mono text-text truncate">rustcover run "{app.name}"</code>
+          <code className="text-sm font-mono text-text truncate">paplay run "{app.name}"</code>
         </div>
       </Section>
 

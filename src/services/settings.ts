@@ -6,7 +6,7 @@ export async function getInstallDir(): Promise<InstallDirInfo> {
   return invoke("get_install_dir");
 }
 
-/** `null` goes back to `~/Applications/RustCover`. */
+/** `null` goes back to `~/Applications/PaPlay`. */
 export async function setInstallDir(path: string | null): Promise<InstallDirInfo> {
   return invoke("set_install_dir", { path });
 }

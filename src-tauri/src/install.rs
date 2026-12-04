@@ -31,12 +31,38 @@ pub struct InstallOpts {
     pub hide_titlebar: bool,
 }
 
-const HIDE_TITLEBAR_DYLIB: &str = "RustCoverHideTitlebar.dylib";
+const HIDE_TITLEBAR_DYLIB: &str = "PaPlayHideTitlebar.dylib";
 const HIDE_TITLEBAR_BYTES: &[u8] =
-    include_bytes!(concat!(env!("OUT_DIR"), "/RustCoverHideTitlebar.dylib"));
+    include_bytes!(concat!(env!("OUT_DIR"), "/PaPlayHideTitlebar.dylib"));
 
 pub fn default_dest() -> PathBuf {
-    home().join("Applications").join("RustCover")
+    home().join("Applications").join("PaPlay")
+}
+
+/// Moves apps from the folder used before the rename to PaPlay (`~/Applications/RustCover`)
+/// into the default folder. An app already present in the new folder is left where it is,
+/// and the old folder is removed only once it is empty. Returns the names of moved apps.
+pub fn migrate_legacy_dest() -> Vec<String> {
+    let old = home().join("Applications").join("RustCover");
+    let new = default_dest();
+    let mut moved = vec![];
+    let Ok(entries) = fs::read_dir(&old) else { return moved };
+    if fs::create_dir_all(&new).is_err() {
+        return moved;
+    }
+    for e in entries.flatten() {
+        let p = e.path();
+        if !p.extension().is_some_and(|x| x == "app") {
+            continue;
+        }
+        let target = new.join(e.file_name());
+        if !target.exists() && fs::rename(&p, &target).is_ok() {
+            moved.push(e.file_name().to_string_lossy().into_owned());
+        }
+    }
+    // Only succeeds when nothing (not even a skipped app) is left behind
+    let _ = fs::remove_dir(&old);
+    moved
 }
 
 fn home() -> PathBuf {
@@ -52,7 +78,7 @@ impl TempDir {
         let nanos = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)?
             .as_nanos();
-        let p = std::env::temp_dir().join(format!("rustcover-{}-{nanos}", std::process::id()));
+        let p = std::env::temp_dir().join(format!("paplay-{}-{nanos}", std::process::id()));
         fs::create_dir_all(&p)?;
         Ok(TempDir(p))
     }
@@ -70,7 +96,7 @@ fn run(cmd: &str, args: &[&str]) -> Res<String> {
     let out = Command::new(cmd)
         .args(args)
         .output()
-        .map_err(|e| format!("could not run `{cmd}` ({e}). RustCover's install step needs macOS."))?;
+        .map_err(|e| format!("could not run `{cmd}` ({e}). PaPlay's install step needs macOS."))?;
     if !out.status.success() {
         bail!(
             "`{cmd} {}` failed: {}",
@@ -524,7 +550,7 @@ pub fn find_app(dest: &Path, query: &str) -> Res<AppInfo> {
                 .collect();
             match hits.as_slice() {
                 [i] => *i,
-                [] => bail!("no installed app matches \"{query}\" (see `rustcover list`)"),
+                [] => bail!("no installed app matches \"{query}\" (see `paplay list`)"),
                 _ => bail!("\"{query}\" matches several apps — be more specific"),
             }
         }

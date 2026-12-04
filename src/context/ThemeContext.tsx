@@ -8,7 +8,7 @@ interface ThemeContextValue {
   setTheme: (theme: ThemeMode) => void;
 }
 
-const THEME_KEY = "rustcover:theme";
+const THEME_KEY = "paplay:theme";
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function loadTheme(): ThemeMode {

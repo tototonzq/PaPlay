@@ -1,18 +1,18 @@
-# RustCover
+# PaPlay
 
 Run iOS apps and games on Apple Silicon Macs. It's a PlayCover-style tool written in Rust: a desktop app (Tauri + React) and a command line in one binary. The converter itself (`macho.rs`, `install.rs`) uses **std only**; the crates are for the window.
 
 ```
-rustcover install MyGame.ipa
-rustcover run "My Game"
+paplay install MyGame.ipa
+paplay run "My Game"
 ```
 
-Or open **RustCover.app**, drop an `.ipa` on the window, and click Install.
+Or open **PaPlay.app**, drop an `.ipa` on the window, and click Install.
 
 ## Requirements
 
 - A Mac with Apple Silicon (M1 or newer) running macOS 12+.
-- A **decrypted** `.ipa`. App Store binaries are FairPlay-encrypted, and an encrypted binary won't launch. `rustcover check` tells you whether an IPA is encrypted.
+- A **decrypted** `.ipa`. App Store binaries are FairPlay-encrypted, and an encrypted binary won't launch. `paplay check` tells you whether an IPA is encrypted.
 - Rust (`brew install rust` or https://rustup.rs) and Node.js 20+ (for the app's interface).
 
 ## Build
@@ -20,14 +20,14 @@ Or open **RustCover.app**, drop an `.ipa` on the window, and click Install.
 ```bash
 npm install
 npm run tauri dev                      # run the app in development
-npm run tauri build -- --bundles app   # → src-tauri/target/release/bundle/macos/RustCover.app
+npm run tauri build -- --bundles app   # → src-tauri/target/release/bundle/macos/PaPlay.app
 cd src-tauri && cargo test             # Mach-O patcher tests
 ```
 
 The binary inside the app is also the command line. With arguments it runs the CLI; with none it opens the window:
 
 ```bash
-cp src-tauri/target/release/rustcover /usr/local/bin/   # optional
+cp src-tauri/target/release/paplay /usr/local/bin/   # optional
 ```
 
 ## Desktop app
@@ -61,19 +61,19 @@ src-tauri/
   capabilities/default.json  Tauri permissions
 ```
 
-Settings are saved in `~/Library/Application Support/com.rustcover.app/config.json`. Launching and removing only accept apps listed in the install folder.
+Settings are saved in `~/Library/Application Support/com.paplay.app/config.json`. PaPlay was called RustCover before: apps in `~/Applications/RustCover` move to `~/Applications/PaPlay` automatically the first time PaPlay (or the `paplay` command without `--dest`) runs. Launching and removing only accept apps listed in the install folder.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `rustcover check app.ipa` | Shows name, bundle ID, version, platform and encryption status |
-| `rustcover install app.ipa` | Converts the IPA and installs it to `~/Applications/RustCover/` |
-| `rustcover list` | Lists installed apps |
-| `rustcover run <name or bundle-id>` | Launches an app (partial names work) |
-| `rustcover remove <app> [--data]` | Uninstalls the app. `--data` also deletes `~/Library/Containers/<bundle-id>` |
-| `rustcover info <binary>` | Inspects one Mach-O file: platform, encryption, linked dylibs, free header space |
-| `rustcover patch <binary> [-o out]` | Converts one Mach-O file to Mac Catalyst (no signing) |
+| `paplay check app.ipa` | Shows name, bundle ID, version, platform and encryption status |
+| `paplay install app.ipa` | Converts the IPA and installs it to `~/Applications/PaPlay/` |
+| `paplay list` | Lists installed apps |
+| `paplay run <name or bundle-id>` | Launches an app (partial names work) |
+| `paplay remove <app> [--data]` | Uninstalls the app. `--data` also deletes `~/Library/Containers/<bundle-id>` |
+| `paplay info <binary>` | Inspects one Mach-O file: platform, encryption, linked dylibs, free header space |
+| `paplay patch <binary> [-o out]` | Converts one Mach-O file to Mac Catalyst (no signing) |
 
 `install` options:
 
@@ -100,11 +100,11 @@ The `install` pipeline (`src-tauri/src/install.rs`):
    - Load commands are rebuilt inside the header padding the linker leaves. If there isn't enough room, the tool stops with an error instead of corrupting the binary. Code and data sections are never touched.
 5. **Edit Info.plist.** It removes `UISupportedDevices`, sets `UIDeviceFamily = [1,2]` (Catalyst needs the iPad family) and sets `LSMinimumSystemVersion = 12.0`.
 6. **Sign ad-hoc**, innermost first: loose binaries, then `.framework`s, then the app with entitlements. Before signing it runs `xattr -cr` so quarantine flags don't block the app.
-7. **Move** the app to `~/Applications/RustCover/<Name>.app`, where it shows up in Launchpad and Spotlight.
+7. **Move** the app to `~/Applications/PaPlay/<Name>.app`, where it shows up in Launchpad and Spotlight.
 
-## RustCover vs PlayCover
+## PaPlay vs PlayCover
 
-| | PlayCover | RustCover |
+| | PlayCover | PaPlay |
 |---|---|---|
 | IPA → Mac app conversion | ✅ | ✅ |
 | Mach-O platform patch, fat stripping, Swift UIKit fix | ✅ | ✅ |
@@ -121,7 +121,7 @@ The `install` pipeline (`src-tauri/src/install.rs`):
 
 ## Troubleshooting
 
-- **"app is damaged / can't be opened"**: run `xattr -cr ~/Applications/RustCover/<App>.app` and try again.
+- **"app is damaged / can't be opened"**: run `xattr -cr ~/Applications/PaPlay/<App>.app` and try again.
 - **The app opens then closes immediately**: check Console.app for the crash reason. Common causes are an encrypted binary, an app that needs entitlements ad-hoc signing can't give (iCloud, push, Sign in with Apple), or jailbreak/anti-tamper checks.
 - **`not enough header padding`**: the binary has no space for new load commands. Try without `--inject`. Old apps whose version command grows from 16 to 24 bytes almost always still fit.
 

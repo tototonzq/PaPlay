@@ -1,4 +1,4 @@
-//! RustCover desktop app: Tauri commands over the std-only core in `macho` and `install`.
+//! PaPlay desktop app: Tauri commands over the std-only core in `macho` and `install`.
 //! The frontend calls these through `invoke()` (see `src/services/`).
 
 pub mod cli;
@@ -19,7 +19,7 @@ const INSTALL_PROGRESS_EVENT: &str = "install-progress";
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 struct AppConfig {
-    /// Where apps are installed; `None` means `~/Applications/RustCover`.
+    /// Where apps are installed; `None` means `~/Applications/PaPlay`.
     install_dir: Option<String>,
 }
 
@@ -156,7 +156,7 @@ fn installed_app_at(dest: &Path, path: &str) -> Result<install::AppInfo, String>
         .map_err(|e| e.to_string())?
         .into_iter()
         .find(|a| a.path == wanted)
-        .ok_or_else(|| format!("{path} is not an app installed by RustCover"))
+        .ok_or_else(|| format!("{path} is not an app installed by PaPlay"))
 }
 
 fn install_dir_info(state: &AppState) -> InstallDirInfo {
@@ -296,6 +296,10 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let config = load_app_config(app.handle());
+            // Apps installed before the rename move to the new default folder
+            if config.install_dir.is_none() {
+                install::migrate_legacy_dest();
+            }
             app.manage(AppState {
                 config: Mutex::new(config),
             });
@@ -312,5 +316,5 @@ pub fn run() {
             app_version,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running RustCover");
+        .expect("error while running PaPlay");
 }
