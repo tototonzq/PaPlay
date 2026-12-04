@@ -1,0 +1,5 @@
+index.json
+.state/
+.trash/
+.cache/
+*.tmp

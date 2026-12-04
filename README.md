@@ -1,0 +1,128 @@
+# RustCover
+
+Run iOS apps and games on Apple Silicon Macs. It's a PlayCover-style tool written in Rust: a desktop app (Tauri + React) and a command line in one binary. The converter itself (`macho.rs`, `install.rs`) uses **std only**; the crates are for the window.
+
+```
+rustcover install MyGame.ipa
+rustcover run "My Game"
+```
+
+Or open **RustCover.app**, drop an `.ipa` on the window, and click Install.
+
+## Requirements
+
+- A Mac with Apple Silicon (M1 or newer) running macOS 12+.
+- A **decrypted** `.ipa`. App Store binaries are FairPlay-encrypted, and an encrypted binary won't launch. `rustcover check` tells you whether an IPA is encrypted.
+- Rust (`brew install rust` or https://rustup.rs) and Node.js 20+ (for the app's interface).
+
+## Build
+
+```bash
+npm install
+npm run tauri dev                      # run the app in development
+npm run tauri build -- --bundles app   # → src-tauri/target/release/bundle/macos/RustCover.app
+cd src-tauri && cargo test             # Mach-O patcher tests
+```
+
+The binary inside the app is also the command line. With arguments it runs the CLI; with none it opens the window:
+
+```bash
+cp src-tauri/target/release/rustcover /usr/local/bin/   # optional
+```
+
+## Desktop app
+
+| Page | What it does |
+|---|---|
+| Library | Every installed app; click one for details, hover for Launch |
+| App | Launch, Show in Finder, Remove (optionally with its saved data), and the matching CLI command |
+| Install IPA | Drop an `.ipa` anywhere on the window (or ⌘O), see its platform/encryption/header space, set options, and follow each install step |
+| Settings (⌘,) | Install folder, theme (System/Light/Dark), CLI reference |
+
+The design follows Morrow (`../scratch`): the same color tokens, sidebar, buttons and dialogs, in light and dark.
+
+## Project layout
+
+Same structure as Morrow: a React frontend in `src/`, a Rust backend in `src-tauri/`, connected through Tauri commands.
+
+```
+src/                         React + TypeScript + Tailwind v4
+  components/                layout/ sidebar/ library/ install/ settings/ ui/ icons/
+  context/                   AppsContext (data + actions split), ThemeContext
+  services/                  invoke() wrappers: apps.ts, settings.ts, files.ts
+  types/app.ts               the shapes the commands return
+src-tauri/
+  src/lib.rs                 Tauri commands: list_apps, inspect_ipa, install_ipa, launch_app,
+                             uninstall_app, get/set_install_dir; emits "install-progress"
+  src/main.rs                CLI when given arguments, window otherwise
+  src/cli.rs                 the command line
+  src/install.rs             IPA → .app pipeline (std only)
+  src/macho.rs               Mach-O reader/patcher (std only)
+  capabilities/default.json  Tauri permissions
+```
+
+Settings are saved in `~/Library/Application Support/com.rustcover.app/config.json`. Launching and removing only accept apps listed in the install folder.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `rustcover check app.ipa` | Shows name, bundle ID, version, platform and encryption status |
+| `rustcover install app.ipa` | Converts the IPA and installs it to `~/Applications/RustCover/` |
+| `rustcover list` | Lists installed apps |
+| `rustcover run <name or bundle-id>` | Launches an app (partial names work) |
+| `rustcover remove <app> [--data]` | Uninstalls the app. `--data` also deletes `~/Library/Containers/<bundle-id>` |
+| `rustcover info <binary>` | Inspects one Mach-O file: platform, encryption, linked dylibs, free header space |
+| `rustcover patch <binary> [-o out]` | Converts one Mach-O file to Mac Catalyst (no signing) |
+
+`install` options:
+
+- `--inject <file.dylib | X.framework>` embeds a library and makes the app load it at launch (weak link). This is the hook for adding keymapping/tweaks such as PlayCover's PlayTools. The library must already be built for macOS or Mac Catalyst arm64. Repeatable.
+- `--keep-extensions` keeps `PlugIns/` (widgets, share extensions). These are removed by default because they're the most common cause of signing and launch problems.
+- `--no-sandbox` signs without the App Sandbox. By default apps are sandboxed, so their data lives in `~/Library/Containers/<bundle-id>`, the same way iOS gives each app its own home folder.
+- `--hide-titlebar` hides the Mac title bar. Use it for apps whose top buttons are cut off under it.
+- `--entitlements file.plist` uses your own entitlements.
+- `--dest <dir>` installs somewhere else. This also works with `list`, `run` and `remove`.
+- `--force` installs even when the binary is encrypted.
+
+## How it works
+
+The `install` pipeline (`src-tauri/src/install.rs`):
+
+1. **Unpack** the IPA with `ditto` and find `Payload/*.app`.
+2. **Check** that the main executable is arm64 and not encrypted (`cryptid == 0`).
+3. **Clean the bundle.** It removes `_CodeSignature`, `embedded.mobileprovision`, `SC_Info`, and (by default) `PlugIns`, `Watch` and `AppClips`.
+4. **Patch every Mach-O** in the bundle (`src-tauri/src/macho.rs`):
+   - A universal binary is reduced to its arm64 slice.
+   - `LC_VERSION_MIN_IPHONEOS` / `LC_BUILD_VERSION(platform=iOS)` is replaced by `LC_BUILD_VERSION(platform=MACCATALYST, minos 11.0, sdk 14.0)`. This is the same values PlayCover uses, and it's the key change that makes macOS's loader accept the binary.
+   - `@rpath/libswiftUIKit.dylib` is rewritten to `/System/iOSSupport/usr/lib/swift/libswiftUIKit.dylib` (old apps that ship their own Swift runtime).
+   - Optional `LC_LOAD_WEAK_DYLIB` entries are added for `--inject`.
+   - Load commands are rebuilt inside the header padding the linker leaves. If there isn't enough room, the tool stops with an error instead of corrupting the binary. Code and data sections are never touched.
+5. **Edit Info.plist.** It removes `UISupportedDevices`, sets `UIDeviceFamily = [1,2]` (Catalyst needs the iPad family) and sets `LSMinimumSystemVersion = 12.0`.
+6. **Sign ad-hoc**, innermost first: loose binaries, then `.framework`s, then the app with entitlements. Before signing it runs `xattr -cr` so quarantine flags don't block the app.
+7. **Move** the app to `~/Applications/RustCover/<Name>.app`, where it shows up in Launchpad and Spotlight.
+
+## RustCover vs PlayCover
+
+| | PlayCover | RustCover |
+|---|---|---|
+| IPA → Mac app conversion | ✅ | ✅ |
+| Mach-O platform patch, fat stripping, Swift UIKit fix | ✅ | ✅ |
+| Ad-hoc signing + sandbox | ✅ | ✅ |
+| GUI app library | ✅ SwiftUI | ✅ Tauri + React |
+| Keymapping / touch-to-keyboard (PlayTools) | ✅ | ⚠️ only through `--inject` of a prebuilt dylib |
+| IPA source/store browser | ✅ | ❌ |
+
+## Roadmap ideas
+
+- Real app icons in the library (iOS PNGs are CgBI-compressed and need decoding first).
+- A Rust keymapping dylib (`cdylib` + `objc2` crate) that swizzles `UIApplication.sendEvent:` and turns key presses into fake touches, to inject with `--inject`.
+- Per-app settings (resolution, iPad/iPhone model spoofing) stored in a JSON next to each app.
+
+## Troubleshooting
+
+- **"app is damaged / can't be opened"**: run `xattr -cr ~/Applications/RustCover/<App>.app` and try again.
+- **The app opens then closes immediately**: check Console.app for the crash reason. Common causes are an encrypted binary, an app that needs entitlements ad-hoc signing can't give (iCloud, push, Sign in with Apple), or jailbreak/anti-tamper checks.
+- **`not enough header padding`**: the binary has no space for new load commands. Try without `--inject`. Old apps whose version command grows from 16 to 24 bytes almost always still fit.
+
+Use this only with apps you own or have the right to run.

@@ -1,0 +1,31 @@
+[package]
+name = "rustcover"
+version = "0.2.0"
+description = "Run iOS apps on Apple Silicon Macs — a PlayCover-style tool written in Rust"
+edition = "2021"
+license = "MIT"
+default-run = "rustcover"
+
+[lib]
+name = "rustcover_lib"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "rustcover"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+# The Mach-O patcher and installer (src/macho.rs, src/install.rs) use std only;
+# these crates are for the desktop window.
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = true
+strip = true

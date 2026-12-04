@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "review": true,
+  "includeGlobal": true,
+  "dedupeThreshold": 0.6,
+  "staleLines": 30,
+  "rank": {
+    "draftFactor": 0.85,
+    "staleFactor": 0.6,
+    "usefulStep": 0.1,
+    "wrongStep": 0.25,
+    "min": 0.3,
+    "max": 1.5,
+    "keyBoost": 0.5,
+    "headBoost": 0.5,
+    "fileBoost": 0.5,
+    "recencyBoost": 0.1,
+    "recencyDays": 30,
+    "graphFactor": 0.5
+  },
+  "coupling": {
+    "enabled": true,
+    "since": "6 months ago",
+    "maxFiles": 20,
+    "minCount": 3
+  },
+  "synonyms": [],
+  "useDefaultSynonyms": true,
+  "stateRetentionDays": 7,
+  "hook": {
+    "prompt": {
+      "enabled": true,
+      "limit": 3,
+      "minScore": 3,
+      "minMatched": 2,
+      "minPromptChars": 12,
+      "minHead": 1,
+      "minHeadStrong": 2,
+      "code": 3
+    },
+    "stop": {
+      "enabled": true
+    },
+    "touch": {
+      "enabled": true,
+      "limit": 3,
+      "overlap": true,
+      "overlapDays": 14,
+      "callers": true
+    },
+    "check": {
+      "enabled": true
+    },
+    "session": {
+      "enabled": true,
+      "limit": 10,
+      "recentDays": 7
+    }
+  },
+  "redact": {
+    "enabled": true,
+    "names": true,
+    "patterns": []
+  },
+  "learn": {
+    "enabled": true,
+    "autoApproveConfirmed": true,
+    "confirmMaxChars": 120,
+    "maxQuotes": 3,
+    "rateReminder": true,
+    "workReminder": true,
+    "workMinReads": 3,
+    "workMinReadsExplain": 1,
+    "qualityGate": true
+  },
+  "skills": {
+    "enabled": true,
+    "offers": true,
+    "recall": true,
+    "minSteps": 2,
+    "maxSteps": 15
+  },
+  "coexist": true,
+  "code": {
+    "cardsDir": ".kg/map",
+    "tally": true,
+    "sessionMap": true
+  }
+}

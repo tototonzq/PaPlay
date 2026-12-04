@@ -1,0 +1,96 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { toast } from "sonner";
+import * as appsService from "../services/apps";
+import { errorText } from "../lib/errors";
+import type { InstalledApp } from "../types/app";
+
+interface AppsData {
+  apps: InstalledApp[];
+  isLoading: boolean;
+}
+
+interface AppsActions {
+  refresh: () => Promise<void>;
+  launch: (app: InstalledApp) => Promise<void>;
+  uninstall: (app: InstalledApp, withData: boolean) => Promise<boolean>;
+}
+
+// Data and actions are split so components that only act never re-render on list changes
+const AppsDataContext = createContext<AppsData | null>(null);
+const AppsActionsContext = createContext<AppsActions | null>(null);
+
+export function AppsProvider({ children }: { children: ReactNode }) {
+  const [apps, setApps] = useState<InstalledApp[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    try {
+      setApps(await appsService.listApps());
+    } catch (error) {
+      toast.error(`Couldn't read installed apps: ${errorText(error)}`);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+    // Apps can be added or removed from the command line while the window is open
+    const onFocus = () => void refresh();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [refresh]);
+
+  const launch = useCallback(async (app: InstalledApp) => {
+    try {
+      await appsService.launchApp(app.path);
+      toast.success(`Launching ${app.name}…`);
+    } catch (error) {
+      toast.error(`Couldn't launch ${app.name}: ${errorText(error)}`);
+    }
+  }, []);
+
+  const uninstall = useCallback(
+    async (app: InstalledApp, withData: boolean) => {
+      try {
+        await appsService.uninstallApp(app.path, withData);
+        toast.success(withData ? `Removed ${app.name} and its data` : `Removed ${app.name}`);
+        await refresh();
+        return true;
+      } catch (error) {
+        toast.error(`Couldn't remove ${app.name}: ${errorText(error)}`);
+        return false;
+      }
+    },
+    [refresh],
+  );
+
+  const data = useMemo(() => ({ apps, isLoading }), [apps, isLoading]);
+  const actions = useMemo(() => ({ refresh, launch, uninstall }), [refresh, launch, uninstall]);
+
+  return (
+    <AppsActionsContext.Provider value={actions}>
+      <AppsDataContext.Provider value={data}>{children}</AppsDataContext.Provider>
+    </AppsActionsContext.Provider>
+  );
+}
+
+export function useApps(): AppsData {
+  const context = useContext(AppsDataContext);
+  if (!context) throw new Error("useApps must be used inside AppsProvider");
+  return context;
+}
+
+export function useAppsActions(): AppsActions {
+  const context = useContext(AppsActionsContext);
+  if (!context) throw new Error("useAppsActions must be used inside AppsProvider");
+  return context;
+}
