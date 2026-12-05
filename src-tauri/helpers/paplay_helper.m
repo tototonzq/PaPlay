@@ -22,7 +22,6 @@ static CGFloat gWinW = 0, gWinH = 0;
 static const char *gMachine = NULL;      // spoofed hw.machine / utsname.machine, NULL = real one
 static const char *gBoard = NULL;        // spoofed hw.model (board id), NULL = real one
 static NSString *gModel = nil;           // spoofed -[UIDevice model]
-static UIUserInterfaceIdiom gIdiom = UIUserInterfaceIdiomUnspecified;
 static BOOL gDebug = NO;                 // PAPLAY_HELPER_DEBUG=1 logs what the helper did (NSLog)
 
 #define PPLog(...) do { if (gDebug) NSLog(@"[PaPlayHelper] " __VA_ARGS__); } while (0)
@@ -81,13 +80,15 @@ static void PPApplyScene(UIScene *scene) {
     if (gWinW > 0 && gWinH > 0) PPSizeWindow(ws);
 }
 
-// Device spoof: apps branch on model/idiom to pick phone vs tablet layouts.
+// Device spoof: apps branch on the model string to pick phone vs tablet layouts.
+//
+// The idiom (-[UIDevice userInterfaceIdiom], UITraitCollection) is deliberately NOT spoofed:
+// tested on a real converted app, answering "phone" makes its own layout code loop forever on the
+// main thread, so the window never appears.
 //
 // Only calls that come from the app's own code (its executable and embedded frameworks) see the
 // spoofed values. Calls coming from system images (UIKit, Foundation, Metal, ...) keep seeing
-// the real device: UIKit asks UIDevice for the idiom itself during layout, and handing it
-// "phone" inside a Mac Catalyst window makes it spin forever in layout so the window never appears.
-// UIKit reads the idiom from its own code on very hot paths, so the check has to be cheap: we
+// the real device, so UIKit's own layout is never confused. The check has to be cheap: we
 // record the __TEXT range of every non-system image (the app's executable and embedded
 // frameworks); a caller is "system" when its return address falls in none of them. The table is
 // rebuilt when the number of loaded images changes (a late dlopen).
@@ -126,20 +127,11 @@ static BOOL PPCallerIsSystem(void *ra) {
 
 static NSString *(*gOrigModel)(id, SEL);
 static NSString *(*gOrigLocalizedModel)(id, SEL);
-static UIUserInterfaceIdiom (*gOrigDeviceIdiom)(id, SEL);
-static UIUserInterfaceIdiom (*gOrigTraitIdiom)(id, SEL);
-
 static NSString *pp_model(id self, SEL _cmd) {
     return PPCallerIsSystem(__builtin_return_address(0)) ? gOrigModel(self, _cmd) : gModel;
 }
 static NSString *pp_localizedModel(id self, SEL _cmd) {
     return PPCallerIsSystem(__builtin_return_address(0)) ? gOrigLocalizedModel(self, _cmd) : gModel;
-}
-static UIUserInterfaceIdiom pp_deviceIdiom(id self, SEL _cmd) {
-    return PPCallerIsSystem(__builtin_return_address(0)) ? gOrigDeviceIdiom(self, _cmd) : gIdiom;
-}
-static UIUserInterfaceIdiom pp_traitIdiom(id self, SEL _cmd) {
-    return PPCallerIsSystem(__builtin_return_address(0)) ? gOrigTraitIdiom(self, _cmd) : gIdiom;
 }
 
 static void PPSwizzle(Class cls, SEL sel, IMP imp, IMP *orig) {
@@ -154,14 +146,10 @@ static void PPSpoofDevice(NSString *kind) {
     gMachine = phone ? "iPhone16,2" : "iPad13,8";      // iPhone 15 Pro Max / iPad Pro 12.9" (5th gen)
     gBoard = phone ? "D84AP" : "J522AP";               // what hw.model reports on those devices
     gModel = phone ? @"iPhone" : @"iPad";
-    gIdiom = phone ? UIUserInterfaceIdiomPhone : UIUserInterfaceIdiomPad;
     PPLog(@"spoofing device as %s", gMachine);
     PPBuildTable();
     PPSwizzle(UIDevice.class, @selector(model), (IMP)pp_model, (IMP *)&gOrigModel);
     PPSwizzle(UIDevice.class, @selector(localizedModel), (IMP)pp_localizedModel, (IMP *)&gOrigLocalizedModel);
-    PPSwizzle(UIDevice.class, @selector(userInterfaceIdiom), (IMP)pp_deviceIdiom, (IMP *)&gOrigDeviceIdiom);
-    // Apps also read the idiom from their trait collection
-    PPSwizzle(UITraitCollection.class, @selector(userInterfaceIdiom), (IMP)pp_traitIdiom, (IMP *)&gOrigTraitIdiom);
 }
 
 // dyld interposing: swaps these in for every other image's uname/sysctl calls (not this

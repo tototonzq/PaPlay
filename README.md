@@ -43,8 +43,8 @@ cp src-tauri/target/release/paplay /usr/local/bin/   # optional
 
 Right-click an app in the library (or in the sidebar) and choose **Settings…** to change how that one app launches:
 
-- **Window size**: a width and height in points (200 to 10000 each). Converted iOS apps can open in a window far larger than they were designed for. Set both, or leave both empty to keep the app's own size. The presets fill in an iPhone (430×932) or iPad (1024×1366) size.
-- **Device model**: *App default*, *iPhone* or *iPad*. This is the device the app thinks it is running on, for apps that lay themselves out differently per device.
+- **Window size**: a width and height in points (200 to 10000 each). Converted iOS apps can open in a window far larger than they were designed for. Set both, or leave both empty to keep the app's own size. Sizes are UIKit points: a Mac Catalyst window shows them at about 0.77×, so 430×932 appears as roughly 332×717 on screen. The window can still be resized afterwards. The presets fill in an iPhone (430×932) or iPad (1024×1366) size.
+- **Device model**: *App default*, *iPhone* or *iPad*. This is the device the app thinks it is running on, for apps that lay themselves out differently per device. It changes the model string the app reads (`UIDevice.model`, `uname`, `sysctl hw.machine`/`hw.model`) but not the UI idiom: telling an app it is on an iPhone idiom made the tested app hang at launch, so the idiom is left alone.
 - **Hide title bar**: hides the Mac title bar. Use it for apps whose top buttons are cut off under it.
 
 Changes apply the next time the app launches. Press Enter in a field to save, Esc to cancel.
