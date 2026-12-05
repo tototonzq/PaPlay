@@ -11,6 +11,7 @@ import {
   Switch,
 } from "../ui";
 import { shortenPath } from "../../lib/utils";
+import { useI18n } from "../../i18n";
 import type { InstalledApp } from "../../types/app";
 
 interface RemoveAppDialogProps {
@@ -21,6 +22,7 @@ interface RemoveAppDialogProps {
 }
 
 export function RemoveAppDialog({ app, open, onOpenChange, onConfirm }: RemoveAppDialogProps) {
+  const { t } = useI18n();
   const [withData, setWithData] = useState(false);
 
   // Each time the dialog opens, keeping the data is the default again
@@ -32,29 +34,29 @@ export function RemoveAppDialog({ app, open, onOpenChange, onConfirm }: RemoveAp
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Remove {app.name}?</AlertDialogTitle>
+          <AlertDialogTitle>{t("library.remove.title", { name: app.name })}</AlertDialogTitle>
           <AlertDialogDescription>
-            The app is deleted from {shortenPath(app.path)}. You can install it again from its IPA.
+            {t("library.remove.description", { path: shortenPath(app.path) })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {app.hasData && (
           <label className="flex items-center justify-between gap-4 p-3 rounded-[10px] border border-border cursor-pointer">
             <div className="flex flex-col gap-0.5 min-w-0">
-              <span className="text-sm font-medium text-text">Also delete saved data</span>
+              <span className="text-sm font-medium text-text">{t("library.remove.alsoData")}</span>
               <span className="text-xs text-text-muted truncate" title={app.dataDir}>
                 {shortenPath(app.dataDir, 48)}
               </span>
             </div>
-            <Switch checked={withData} onCheckedChange={setWithData} aria-label="Also delete saved data" />
+            <Switch checked={withData} onCheckedChange={setWithData} aria-label={t("library.remove.alsoData")} />
           </label>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("library.remove.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => onConfirm(withData)}
             className="bg-red-500 text-white hover:bg-red-600"
           >
-            {withData ? "Remove app and data" : "Remove app"}
+            {withData ? t("library.remove.confirmWithData") : t("library.remove.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

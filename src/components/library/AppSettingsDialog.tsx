@@ -15,7 +15,8 @@ import {
 import { SpinnerIcon } from "../icons";
 import { errorText } from "../../lib/errors";
 import { cn } from "../../lib/utils";
-import { parseSize, validateSize } from "../../lib/windowSize";
+import { MAX_SIZE, MIN_SIZE, parseSize, validateSize } from "../../lib/windowSize";
+import { useI18n, type MessageKey } from "../../i18n";
 import { getAppSettings, setAppSettings } from "../../services/apps";
 import type { AppSettings, DeviceModel, InstalledApp, Orientation } from "../../types/app";
 
@@ -25,23 +26,23 @@ interface AppSettingsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-// Portrait values; Landscape swaps them
-const SIZE_PRESETS = [
-  { label: "iPhone", width: "430", height: "932" },
-  { label: "iPad", width: "1024", height: "1366" },
-  { label: "Default", width: "", height: "" },
+// Portrait values; Landscape swaps them. Device names aren't translated; `labelKey` is for the rest.
+const SIZE_PRESETS: { id: string; label?: string; labelKey?: MessageKey; width: string; height: string }[] = [
+  { id: "iphone", label: "iPhone", width: "430", height: "932" },
+  { id: "ipad", label: "iPad", width: "1024", height: "1366" },
+  { id: "default", labelKey: "library.settings.preset.default", width: "", height: "" },
 ];
 
-const DEVICE_OPTIONS: { value: DeviceModel; label: string }[] = [
-  { value: "default", label: "App default" },
+const DEVICE_OPTIONS: { value: DeviceModel; label?: string; labelKey?: MessageKey }[] = [
+  { value: "default", labelKey: "library.settings.device.default" },
   { value: "iphone", label: "iPhone" },
   { value: "ipad", label: "iPad" },
 ];
 
-const ORIENTATION_OPTIONS: { value: Orientation; label: string }[] = [
-  { value: "default", label: "App default" },
-  { value: "portrait", label: "Portrait" },
-  { value: "landscape", label: "Landscape" },
+const ORIENTATION_OPTIONS: { value: Orientation; labelKey: MessageKey }[] = [
+  { value: "default", labelKey: "library.settings.orientation.default" },
+  { value: "portrait", labelKey: "library.settings.orientation.portrait" },
+  { value: "landscape", labelKey: "library.settings.orientation.landscape" },
 ];
 
 interface SegmentedControlProps<T extends string> {
@@ -97,6 +98,7 @@ function SegmentedControl<T extends string>({
 }
 
 export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialogProps) {
+  const { t } = useI18n();
   const id = useId();
   const widthRef = useRef<HTMLInputElement>(null);
   // Set when focus should return to the width input once its fieldset is enabled again
@@ -128,7 +130,7 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
         setHideTitlebar(settings.hideTitlebar);
       })
       .catch((error) => {
-        if (!cancelled) setLoadError(`Couldn't read the settings: ${errorText(error)}`);
+        if (!cancelled) setLoadError(t("library.settings.loadError", { error: errorText(error) }));
       })
       .finally(() => {
         if (cancelled) return;
@@ -138,9 +140,16 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
     return () => {
       cancelled = true;
     };
+    // `t` is left out of the deps on purpose: switching language must not re-read (and reset) the form
   }, [open, app.path]);
 
-  const sizeError = validateSize(width, height);
+  const sizeErrorCode = validateSize(width, height);
+  const sizeError =
+    sizeErrorCode === "incomplete"
+      ? t("library.settings.error.incomplete")
+      : sizeErrorCode === "range"
+        ? t("library.settings.error.range", { min: MIN_SIZE, max: MAX_SIZE })
+        : null;
   const locked = loading || saving;
 
   // A disabled fieldset can't hold focus, so it moves to the width input once loading or saving ends
@@ -171,7 +180,7 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
     setSaveError(null);
     try {
       await setAppSettings(app.path, settings);
-      toast.success(`Saved ${app.name} settings. They apply the next time it launches.`);
+      toast.success(t("library.settings.saved", { name: app.name }));
       onOpenChange(false);
     } catch (error) {
       setSaveError(errorText(error));
@@ -207,26 +216,25 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
       >
         <form onSubmit={(event) => void handleSubmit(event)} className="grid gap-4">
           <AlertDialogHeader>
-            <AlertDialogTitle>{app.name} settings</AlertDialogTitle>
-            <AlertDialogDescription>Changes apply the next time the app launches.</AlertDialogDescription>
+            <AlertDialogTitle>{t("library.settings.title", { name: app.name })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("library.settings.description")}</AlertDialogDescription>
           </AlertDialogHeader>
 
           <fieldset className="flex flex-col gap-2" disabled={locked}>
-            <legend className="text-sm font-medium text-text mb-0.5">Window size</legend>
+            <legend className="text-sm font-medium text-text mb-0.5">{t("library.settings.windowSize")}</legend>
             <p className="text-xs text-text-muted">
-              Converted iOS apps can open in a window far larger than they were designed for. Set a size in points, or
-              leave both empty for the app's default.
+              {t("library.settings.windowSize.help")}
             </p>
             <div className="flex items-end gap-2">
               <div className="flex flex-col gap-1 flex-1">
                 <label htmlFor={widthId} className="text-xs text-text-muted">
-                  Width
+                  {t("library.settings.width")}
                 </label>
                 <Input
                   id={widthId}
                   ref={widthRef}
                   inputMode="numeric"
-                  placeholder="Default"
+                  placeholder={t("library.settings.sizePlaceholder")}
                   value={width}
                   onChange={(event) => setWidth(event.target.value)}
                   aria-invalid={sizeError !== null}
@@ -241,12 +249,12 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
               </span>
               <div className="flex flex-col gap-1 flex-1">
                 <label htmlFor={heightId} className="text-xs text-text-muted">
-                  Height
+                  {t("library.settings.height")}
                 </label>
                 <Input
                   id={heightId}
                   inputMode="numeric"
-                  placeholder="Default"
+                  placeholder={t("library.settings.sizePlaceholder")}
                   value={height}
                   onChange={(event) => setHeight(event.target.value)}
                   aria-invalid={sizeError !== null}
@@ -259,11 +267,12 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
             </div>
             <div className="flex flex-wrap gap-1.5">
               {SIZE_PRESETS.map((preset) => {
+                const presetName = preset.labelKey ? t(preset.labelKey) : (preset.label ?? "");
                 const presetWidth = landscape ? preset.height : preset.width;
                 const presetHeight = landscape ? preset.width : preset.height;
                 return (
                   <Button
-                    key={preset.label}
+                    key={preset.id}
                     type="button"
                     variant="outline"
                     size="xs"
@@ -272,7 +281,7 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
                       setHeight(presetHeight);
                     }}
                   >
-                    {presetWidth ? `${preset.label} ${presetWidth}×${presetHeight}` : preset.label}
+                    {presetWidth ? `${presetName} ${presetWidth}×${presetHeight}` : presetName}
                   </Button>
                 );
               })}
@@ -286,17 +295,16 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
 
           <div className="flex flex-col gap-2">
             <span id={orientationLabelId} className="text-sm font-medium text-text">
-              Orientation
+              {t("library.settings.orientation")}
             </span>
             <p id={orientationHelpId} className="text-xs text-text-muted">
-              Portrait makes the window taller than wide, Landscape wider than tall. Applied to the size above, or to
-              the app's own default size if none is set.
+              {t("library.settings.orientation.help")}
             </p>
             <SegmentedControl
               name={`${id}-orientation`}
               labelId={orientationLabelId}
               describedBy={orientationHelpId}
-              options={ORIENTATION_OPTIONS}
+              options={ORIENTATION_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
               value={orientation}
               onChange={setOrientation}
               disabled={locked}
@@ -305,13 +313,13 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
 
           <div className="flex flex-col gap-2">
             <span id={deviceLabelId} className="text-sm font-medium text-text">
-              Device model
+              {t("library.settings.device")}
             </span>
-            <p className="text-xs text-text-muted">The device the app thinks it is running on.</p>
+            <p className="text-xs text-text-muted">{t("library.settings.device.help")}</p>
             <SegmentedControl
               name={`${id}-device-model`}
               labelId={deviceLabelId}
-              options={DEVICE_OPTIONS}
+              options={DEVICE_OPTIONS.map((o) => ({ value: o.value, label: o.labelKey ? t(o.labelKey) : (o.label ?? "") }))}
               value={deviceModel}
               onChange={setDeviceModel}
               disabled={locked}
@@ -320,8 +328,8 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
 
           <div className="rounded-[10px] border border-border">
             <SwitchRow
-              title="Hide title bar"
-              description="For apps whose top buttons are cut off under the Mac title bar."
+              title={t("library.settings.hideTitlebar")}
+              description={t("library.settings.hideTitlebar.help")}
               checked={hideTitlebar}
               onChange={setHideTitlebar}
               disabled={locked}
@@ -330,22 +338,22 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
 
           {(loadError || saveError) && (
             <p role="alert" className="text-xs text-red-500 break-words">
-              {loadError ?? `Couldn't save the settings: ${saveError}`}
+              {loadError ?? t("library.settings.saveError", { error: saveError ?? "" })}
             </p>
           )}
 
           <AlertDialogFooter>
             <AlertDialogCancel type="button" disabled={saving}>
-              Cancel
+              {t("library.settings.cancel")}
             </AlertDialogCancel>
             <Button type="submit" variant="primary" disabled={!canSave}>
               {saving ? (
                 <>
                   <SpinnerIcon className="w-4 h-4 mr-1.5 animate-spin" />
-                  Saving…
+                  {t("library.settings.saving")}
                 </>
               ) : (
-                "Save"
+                t("library.settings.save")
               )}
             </Button>
           </AlertDialogFooter>

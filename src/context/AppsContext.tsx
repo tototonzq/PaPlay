@@ -11,6 +11,7 @@ import {
 import { toast } from "sonner";
 import * as appsService from "../services/apps";
 import { errorText } from "../lib/errors";
+import { useI18n } from "../i18n";
 import type { InstalledApp } from "../types/app";
 
 interface AppsData {
@@ -30,6 +31,12 @@ const AppsDataContext = createContext<AppsData | null>(null);
 const AppsActionsContext = createContext<AppsActions | null>(null);
 
 export function AppsProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  // Kept in a ref so changing language doesn't rebuild the actions (or refetch the list)
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
   const [apps, setApps] = useState<InstalledApp[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -41,7 +48,7 @@ export function AppsProvider({ children }: { children: ReactNode }) {
       const list = await appsService.listApps();
       if (request === refreshRequest.current) setApps(list);
     } catch (error) {
-      toast.error(`Couldn't read installed apps: ${errorText(error)}`);
+      toast.error(tRef.current("library.toast.listError", { error: errorText(error) }));
     } finally {
       setIsLoading(false);
     }
@@ -58,9 +65,9 @@ export function AppsProvider({ children }: { children: ReactNode }) {
   const launch = useCallback(async (app: InstalledApp) => {
     try {
       await appsService.launchApp(app.path);
-      toast.success(`Launching ${app.name}…`);
+      toast.success(tRef.current("library.toast.launching", { name: app.name }));
     } catch (error) {
-      toast.error(`Couldn't launch ${app.name}: ${errorText(error)}`);
+      toast.error(tRef.current("library.toast.launchError", { name: app.name, error: errorText(error) }));
     }
   }, []);
 
@@ -68,11 +75,13 @@ export function AppsProvider({ children }: { children: ReactNode }) {
     async (app: InstalledApp, withData: boolean) => {
       try {
         await appsService.uninstallApp(app.path, withData);
-        toast.success(withData ? `Removed ${app.name} and its data` : `Removed ${app.name}`);
+        toast.success(
+          tRef.current(withData ? "library.toast.removedWithData" : "library.toast.removed", { name: app.name }),
+        );
         await refresh();
         return true;
       } catch (error) {
-        toast.error(`Couldn't remove ${app.name}: ${errorText(error)}`);
+        toast.error(tRef.current("library.toast.removeError", { name: app.name, error: errorText(error) }));
         await refresh();
         return false;
       }
@@ -84,7 +93,7 @@ export function AppsProvider({ children }: { children: ReactNode }) {
     try {
       await appsService.revealInFinder(path);
     } catch (error) {
-      toast.error(`Couldn't open Finder: ${errorText(error)}`);
+      toast.error(tRef.current("library.toast.finderError", { error: errorText(error) }));
     }
   }, []);
 

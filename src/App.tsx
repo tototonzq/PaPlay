@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { AppsProvider, useApps } from "./context/AppsContext";
 import { AppMenuProvider } from "./context/AppMenuContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import { I18nProvider, useI18n } from "./i18n";
 import { Toaster, TooltipProvider } from "./components/ui";
 import { Sidebar } from "./components/layout/Sidebar";
 import { LibraryPage } from "./components/library/LibraryPage";
@@ -18,6 +19,7 @@ const SIDEBAR_WIDTH_PX = 256;
 
 function AppContent() {
   const { apps, isLoading } = useApps();
+  const { t } = useI18n();
   const [view, setView] = useState<View>({ kind: "library" });
   const [lastView, setLastView] = useState<View>({ kind: "library" });
   const [pendingIpa, setPendingIpa] = useState<string | null>(null);
@@ -57,13 +59,13 @@ function AppContent() {
         setIsDragging(false);
         const ipa = payload.paths.find(isIpa);
         if (ipa) openIpa(ipa);
-        else if (payload.paths.length > 0) toast.error("Drop an .ipa file to install it");
+        else if (payload.paths.length > 0) toast.error(t("layout.app.dropInvalid"));
       }
     });
     return () => {
       void unlisten.then((stop) => stop());
     };
-  }, [openIpa]);
+  }, [openIpa, t]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -123,7 +125,7 @@ function AppContent() {
       {isDragging && view.kind !== "install" && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-bg/60 backdrop-blur-sm pointer-events-none animate-fade-in">
           <div className="px-5 py-3 rounded-xl border-2 border-dashed border-accent bg-bg text-base font-medium">
-            Drop to install
+            {t("layout.app.dropToInstall")}
           </div>
         </div>
       )}
@@ -133,15 +135,17 @@ function AppContent() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <TooltipProvider>
-        <AppsProvider>
-          <AppMenuProvider>
-            <AppContent />
-          </AppMenuProvider>
-          <Toaster />
-        </AppsProvider>
-      </TooltipProvider>
-    </ThemeProvider>
+    <I18nProvider>
+      <ThemeProvider>
+        <TooltipProvider>
+          <AppsProvider>
+            <AppMenuProvider>
+              <AppContent />
+            </AppMenuProvider>
+            <Toaster />
+          </AppsProvider>
+        </TooltipProvider>
+      </ThemeProvider>
+    </I18nProvider>
   );
 }

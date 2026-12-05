@@ -5,27 +5,30 @@ import { FolderIcon, FoldersIcon } from "../icons";
 import { useAppsActions } from "../../context/AppsContext";
 import { getInstallDir, setInstallDir } from "../../services/settings";
 import { pickFolder } from "../../services/files";
+import { useI18n, LOCALES } from "../../i18n";
+import { cn } from "../../lib/utils";
 import { errorText } from "../../lib/errors";
 import { shortenPath } from "../../lib/utils";
 import type { InstallDirInfo } from "../../types/app";
 
 export function GeneralSettingsSection() {
   const { refresh, reveal } = useAppsActions();
+  const { t, locale, setLocale } = useI18n();
   const [dir, setDir] = useState<InstallDirInfo | null>(null);
 
   useEffect(() => {
     getInstallDir()
       .then(setDir)
-      .catch((error) => toast.error(`Couldn't read settings: ${errorText(error)}`));
+      .catch((error) => toast.error(t("settings.general.readError", { error: errorText(error) })));
   }, []);
 
   const save = async (path: string | null) => {
     try {
       setDir(await setInstallDir(path));
       await refresh();
-      toast.success("Install folder updated");
+      toast.success(t("settings.general.updated"));
     } catch (error) {
-      toast.error(`Couldn't change the folder: ${errorText(error)}`);
+      toast.error(t("settings.general.changeError", { error: errorText(error) }));
     }
   };
 
@@ -39,33 +42,57 @@ export function GeneralSettingsSection() {
   };
 
   return (
-    <section className="pb-2">
-      <h2 className="text-xl font-medium mb-0.5">Install folder</h2>
-      <p className="text-sm text-text-muted mb-4">
-        Where converted apps go. The default, ~/Applications/PaPlay, shows them in Launchpad and Spotlight.
-      </p>
-      <div className="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-border mb-2.5">
-        <div className="p-2 rounded-md bg-bg-muted">
-          <FolderIcon className="w-4.5 h-4.5 stroke-[1.5] text-text-muted" />
-        </div>
-        <p className="text-sm text-text-muted truncate" title={dir?.path}>
-          {dir ? shortenPath(dir.path) : "…"}
+    <>
+      <section className="pb-2">
+        <h2 className="text-xl font-medium mb-0.5">{t("settings.general.installFolder.title")}</h2>
+        <p className="text-sm text-text-muted mb-4">
+          {t("settings.general.installFolder.description")}
         </p>
-      </div>
-      <div className="flex items-center gap-1">
-        <Button onClick={() => void change()} variant="outline" size="md" className="gap-1.25">
-          <FoldersIcon className="w-4.5 h-4.5 stroke-[1.5]" />
-          Change…
-        </Button>
-        <Button onClick={open} variant="ghost" size="md" className="gap-1.25 text-text">
-          Show in Finder
-        </Button>
-        {dir && !dir.isDefault && (
-          <Button onClick={() => void save(null)} variant="ghost" size="md" className="gap-1.25 text-text">
-            Use default
+        <div className="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-border mb-2.5">
+          <div className="p-2 rounded-md bg-bg-muted">
+            <FolderIcon className="w-4.5 h-4.5 stroke-[1.5] text-text-muted" />
+          </div>
+          <p className="text-sm text-text-muted truncate" title={dir?.path}>
+            {dir ? shortenPath(dir.path) : "…"}
+          </p>
+        </div>
+        <div className="flex items-center gap-1">
+          <Button onClick={() => void change()} variant="outline" size="md" className="gap-1.25">
+            <FoldersIcon className="w-4.5 h-4.5 stroke-[1.5]" />
+            {t("settings.general.change")}
           </Button>
-        )}
-      </div>
-    </section>
+          <Button onClick={open} variant="ghost" size="md" className="gap-1.25 text-text">
+            {t("settings.general.showInFinder")}
+          </Button>
+          {dir && !dir.isDefault && (
+            <Button onClick={() => void save(null)} variant="ghost" size="md" className="gap-1.25 text-text">
+              {t("settings.general.useDefault")}
+            </Button>
+          )}
+        </div>
+      </section>
+      <section className="pb-2">
+        <h2 className="text-xl font-medium mb-0.5">{t("settings.language.title")}</h2>
+        <p className="text-sm text-text-muted mb-4">{t("settings.language.description")}</p>
+        <div className="grid grid-cols-2 gap-2.5 max-w-md">
+          {LOCALES.map(({ id, name }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setLocale(id)}
+              aria-pressed={locale === id}
+              lang={id}
+              className={cn(
+                "flex items-center justify-center py-4 rounded-[10px] border cursor-pointer transition-colors",
+                "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                locale === id ? "border-accent bg-bg-muted text-text" : "border-border text-text-muted hover:bg-bg-muted",
+              )}
+            >
+              <span className="text-sm font-medium">{name}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

@@ -10,7 +10,8 @@ import { InstallProgress } from "./InstallProgress";
 import { IpaCard } from "./IpaCard";
 import * as appsService from "../../services/apps";
 import { pickEntitlements, pickInjectLibrary, pickIpa } from "../../services/files";
-import { errorText } from "../../lib/errors";
+import { useErrorText } from "../../lib/errors";
+import { useI18n } from "../../i18n";
 import { baseName } from "../../lib/utils";
 import type { InstalledApp, IpaInfo } from "../../types/app";
 
@@ -32,6 +33,8 @@ interface InstallPageProps {
 
 export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenApp }: InstallPageProps) {
   const { refresh, launch } = useAppsActions();
+  const { t } = useI18n();
+  const errorText = useErrorText();
   const [phase, setPhase] = useState<Phase>({ kind: "empty" });
   const [sandbox, setSandbox] = useState(true);
   const [keepExtensions, setKeepExtensions] = useState(false);
@@ -54,35 +57,35 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
       if (request === inspectRequest.current) setPhase({ kind: "ready", info });
     } catch (error) {
       if (request !== inspectRequest.current) return;
-      toast.error(`Couldn't read ${baseName(path)}: ${errorText(error)}`);
+      toast.error(t("install.toast.readFailed", { name: baseName(path), error: errorText(error) }));
       setPhase({ kind: "empty" });
     }
-  }, []);
+  }, [t, errorText]);
 
   useEffect(() => {
     if (!pendingIpa) return;
     onPendingIpaTaken();
-    if (phase.kind === "installing") toast.error("Wait for the current install to finish");
+    if (phase.kind === "installing") toast.error(t("install.toast.busy"));
     else void loadIpa(pendingIpa);
-  }, [pendingIpa, onPendingIpaTaken, loadIpa, phase.kind]);
+  }, [pendingIpa, onPendingIpaTaken, loadIpa, phase.kind, t]);
 
   const chooseIpa = useCallback(async () => {
-    const path = await pickIpa().catch(() => null);
+    const path = await pickIpa(t("install.dialog.ipa")).catch(() => null);
     if (path) void loadIpa(path);
-  }, [loadIpa]);
+  }, [loadIpa, t]);
 
   const addInject = async (directory: boolean) => {
-    const path = await pickInjectLibrary(directory).catch(() => null);
+    const path = await pickInjectLibrary(directory, t("install.dialog.dylib")).catch(() => null);
     if (!path) return;
     if (directory && !path.endsWith(".framework")) {
-      toast.error("Choose a .framework folder");
+      toast.error(t("install.advanced.needFramework"));
       return;
     }
     setInject((current) => (current.includes(path) ? current : [...current, path]));
   };
 
   const chooseEntitlements = async () => {
-    const path = await pickEntitlements().catch(() => null);
+    const path = await pickEntitlements(t("install.dialog.entitlements")).catch(() => null);
     if (path) setEntitlements(path);
   };
 
@@ -108,10 +111,10 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
       });
       await refresh();
       setPhase({ kind: "done", info, app });
-      toast.success(`Installed ${app.name}`);
+      toast.success(t("install.toast.installed", { name: app.name }));
     } catch (error) {
       setPhase({ kind: "failed", info, error: errorText(error) });
-      toast.error(`Couldn't install ${info.name}: ${errorText(error)}`);
+      toast.error(t("install.toast.installFailed", { name: info.name, error: errorText(error) }));
     } finally {
       unlisten?.();
     }
@@ -130,8 +133,8 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
   return (
     <Page>
       <PageTitle
-        title="Install IPA"
-        description="Convert a decrypted iOS app to Mac Catalyst, sign it and add it to your library."
+        title={t("install.title")}
+        description={t("install.description")}
       />
 
       {phase.kind === "empty" || phase.kind === "inspecting" ? (
@@ -146,35 +149,35 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
 
           {phase.kind === "ready" && (
             <>
-              <Section title="Options" description="The defaults suit most apps.">
+              <Section title={t("install.options.title")} description={t("install.options.description")}>
                 <div className="rounded-[10px] border border-border divide-y divide-border">
                   <SwitchRow
-                    title="App Sandbox"
+                    title={t("install.options.sandbox")}
                     description={
                       entitlements
-                        ? "Set by your custom entitlements."
-                        : "Keep the app's data in its own container, the way iOS does."
+                        ? t("install.options.sandboxCustom")
+                        : t("install.options.sandboxDefault")
                     }
                     checked={sandbox}
                     onChange={setSandbox}
                     disabled={entitlements !== null}
                   />
                   <SwitchRow
-                    title="Keep app extensions"
-                    description="Widgets and share extensions are removed by default; they often break signing."
+                    title={t("install.options.extensions")}
+                    description={t("install.options.extensionsHint")}
                     checked={keepExtensions}
                     onChange={setKeepExtensions}
                   />
                   <SwitchRow
-                    title="Hide title bar"
-                    description="For apps whose top buttons are cut off under the Mac title bar."
+                    title={t("install.options.titlebar")}
+                    description={t("install.options.titlebarHint")}
                     checked={hideTitlebar}
                     onChange={setHideTitlebar}
                   />
                   {encrypted && (
                     <SwitchRow
-                      title="Install even though it's encrypted"
-                      description="The app will install but won't launch until you use a decrypted IPA."
+                      title={t("install.options.force")}
+                      description={t("install.options.forceHint")}
                       checked={force}
                       onChange={setForce}
                     />
@@ -183,8 +186,8 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
               </Section>
 
               <Section
-                title="Advanced"
-                description="Inject a prebuilt macOS arm64 library (for example a keymapping tweak) or sign with your own entitlements."
+                title={t("install.advanced.title")}
+                description={t("install.advanced.description")}
               >
                 <div className="flex flex-col gap-2.5">
                   {inject.map((path) => (
@@ -199,7 +202,7 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
                   {entitlements && (
                     <FileRow
                       icon={<FileIcon className="w-4.5 h-4.5 stroke-[1.5] text-text-muted" />}
-                      name={`Entitlements: ${baseName(entitlements)}`}
+                      name={t("install.file.entitlements", { name: baseName(entitlements) })}
                       path={entitlements}
                       onRemove={() => setEntitlements(null)}
                     />
@@ -207,15 +210,15 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
                   <div className="flex flex-wrap items-center gap-1">
                     <Button variant="outline" onClick={() => void addInject(false)} className="gap-1.25">
                       <PlusIcon className="w-4 h-4 stroke-[1.6]" />
-                      Add .dylib…
+                      {t("install.advanced.addDylib")}
                     </Button>
                     <Button variant="outline" onClick={() => void addInject(true)} className="gap-1.25">
                       <PlusIcon className="w-4 h-4 stroke-[1.6]" />
-                      Add .framework…
+                      {t("install.advanced.addFramework")}
                     </Button>
                     {!entitlements && (
                       <Button variant="ghost" onClick={() => void chooseEntitlements()} className="text-text">
-                        Use custom entitlements…
+                        {t("install.advanced.entitlements")}
                       </Button>
                     )}
                   </div>
@@ -224,11 +227,11 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
 
               <div className="flex items-center gap-3">
                 <Button variant="primary" size="xl" disabled={blocked} onClick={() => void install()}>
-                  Install {phase.info.name}
+                  {t("install.action.install", { name: phase.info.name })}
                 </Button>
                 {blocked && (
                   <span className="text-sm text-text-muted">
-                    {info?.binaryError ? "This app can't run on Apple Silicon." : "Needs a decrypted IPA."}
+                    {info?.binaryError ? t("install.blocked.arch") : t("install.blocked.encrypted")}
                   </span>
                 )}
               </div>
@@ -245,22 +248,22 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
                   <div className="flex flex-wrap items-center gap-1">
                     <Button variant="primary" onClick={() => void launch(phase.app)} className="gap-1.5">
                       <PlayIcon className="w-4.5 h-4.5 stroke-[1.6]" />
-                      Launch {phase.app.name}
+                      {t("install.done.launch", { name: phase.app.name })}
                     </Button>
                     <Button variant="outline" onClick={() => onOpenApp(phase.app)}>
-                      View in library
+                      {t("install.done.viewInLibrary")}
                     </Button>
                     <Button variant="ghost" onClick={reset} className="text-text">
-                      Install another
+                      {t("install.done.another")}
                     </Button>
                   </div>
                 ) : phase.kind === "failed" ? (
                   <div className="flex items-center gap-1">
                     <Button variant="outline" onClick={() => setPhase({ kind: "ready", info: phase.info })}>
-                      Back to options
+                      {t("install.failed.back")}
                     </Button>
                     <Button variant="ghost" onClick={reset} className="text-text">
-                      Choose another IPA
+                      {t("install.failed.chooseAnother")}
                     </Button>
                   </div>
                 ) : null

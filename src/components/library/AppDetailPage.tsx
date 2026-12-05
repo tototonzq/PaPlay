@@ -7,6 +7,7 @@ import { Page, Section } from "../layout/Page";
 import { AppAvatar } from "./AppAvatar";
 import { RemoveAppDialog } from "./RemoveAppDialog";
 import { shortenPath } from "../../lib/utils";
+import { useI18n } from "../../i18n";
 import type { InstalledApp } from "../../types/app";
 
 interface AppDetailPageProps {
@@ -18,6 +19,7 @@ export function AppDetailPage({ app, onRemoved }: AppDetailPageProps) {
   const { launch, uninstall, reveal } = useAppsActions();
   const [removeOpen, setRemoveOpen] = useState(false);
   const openAppMenu = useAppMenu();
+  const { t } = useI18n();
 
   const handleRemove = async (withData: boolean) => {
     if (await uninstall(app, withData)) onRemoved();
@@ -30,7 +32,7 @@ export function AppDetailPage({ app, onRemoved }: AppDetailPageProps) {
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl font-medium text-text truncate">{app.name}</h1>
           <p className="text-sm text-text-muted truncate">
-            Version {app.version} · {app.bundleId}
+            {t("library.detail.version", { version: app.version, bundleId: app.bundleId })}
           </p>
         </div>
       </div>
@@ -38,11 +40,11 @@ export function AppDetailPage({ app, onRemoved }: AppDetailPageProps) {
       <div className="flex items-center gap-1 pb-8">
         <Button variant="primary" size="lg" onClick={() => void launch(app)} className="gap-1.5">
           <PlayIcon className="w-4.5 h-4.5 stroke-[1.6]" />
-          Launch
+          {t("library.action.launch")}
         </Button>
         <Button variant="outline" size="lg" onClick={() => void reveal(app.path)} className="gap-1.5">
           <FolderIcon className="w-4.5 h-4.5 stroke-[1.5]" />
-          Show in Finder
+          {t("library.action.showInFinder")}
         </Button>
         <Button
           variant="ghost"
@@ -51,34 +53,42 @@ export function AppDetailPage({ app, onRemoved }: AppDetailPageProps) {
           className="gap-1.5 text-red-500 hover:text-red-500 ml-auto"
         >
           <TrashIcon className="w-4.5 h-4.5 stroke-[1.5]" />
-          Remove…
+          {t("library.action.remove")}
         </Button>
       </div>
 
-      <Section title="Details">
+      <Section title={t("library.detail.section")}>
         <div className="rounded-[10px] border border-border divide-y divide-border">
-          <DetailRow label="Location" value={shortenPath(app.path)} title={app.path}>
-            <IconButton title="Show in Finder" onClick={() => void reveal(app.path)}>
+          <DetailRow label={t("library.detail.location")} value={shortenPath(app.path)} title={app.path}>
+            <IconButton
+              title={t("library.action.showInFinder")}
+              aria-label={t("library.action.showInFinder")}
+              onClick={() => void reveal(app.path)}
+            >
               <ExternalLinkIcon className="w-4 h-4 stroke-[1.6]" />
             </IconButton>
           </DetailRow>
           <DetailRow
-            label="Saved data"
-            value={app.hasData ? shortenPath(app.dataDir) : "Not created yet — the app hasn't been opened"}
+            label={t("library.detail.savedData")}
+            value={app.hasData ? shortenPath(app.dataDir) : t("library.detail.savedData.none")}
             title={app.dataDir}
           >
             {app.hasData && (
-              <IconButton title="Show in Finder" onClick={() => void reveal(app.dataDir)}>
+              <IconButton
+                title={t("library.action.showInFinder")}
+                aria-label={t("library.action.showInFinder")}
+                onClick={() => void reveal(app.dataDir)}
+              >
                 <ExternalLinkIcon className="w-4 h-4 stroke-[1.6]" />
               </IconButton>
             )}
           </DetailRow>
-          <DetailRow label="Bundle ID" value={app.bundleId} />
-          <DetailRow label="Version" value={app.version} />
+          <DetailRow label={t("library.detail.bundleId")} value={app.bundleId} />
+          <DetailRow label={t("library.detail.versionLabel")} value={app.version} />
         </div>
       </Section>
 
-      <Section title="Command line" description="The same app from Terminal.">
+      <Section title={t("library.cli.title")} description={t("library.cli.description")}>
         <div className="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-border bg-bg-secondary">
           <div className="p-2 rounded-md bg-bg-muted">
             <TerminalIcon className="w-4.5 h-4.5 stroke-[1.5] text-text-muted" />

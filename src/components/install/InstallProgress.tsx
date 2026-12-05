@@ -1,8 +1,21 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { AlertTriangleIcon, CheckIcon, SpinnerIcon, XIcon } from "../icons";
 import { Section } from "../layout/Page";
+import { useI18n, type MessageKey } from "../../i18n";
 
 const STEP_PREFIX = "==> ";
+
+/** Step headers the backend is known to send, shown in the UI language; anything else stays as sent. */
+const STEP_LABELS: Record<string, MessageKey> = {
+  "Unpacking IPA": "install.step.unpacking",
+  "Cleaning bundle": "install.step.cleaning",
+  "Converting binaries to Mac Catalyst": "install.step.converting",
+  "Updating Info.plist": "install.step.plist",
+  "Signing (ad-hoc)": "install.step.signing",
+  Installing: "install.step.installing",
+  "Embedding title bar helper": "install.step.titlebar",
+  "Embedding injected libraries": "install.step.injected",
+};
 
 /** Each install step as it runs, the error if one fails, and the raw log on request. */
 export function InstallProgress({
@@ -16,6 +29,7 @@ export function InstallProgress({
   error: string | null;
   footer: ReactNode;
 }) {
+  const { t } = useI18n();
   const [showLog, setShowLog] = useState(false);
   const steps = useMemo(
     () => log.filter((line) => line.startsWith(STEP_PREFIX)).map((line) => line.slice(STEP_PREFIX.length)),
@@ -25,13 +39,19 @@ export function InstallProgress({
 
   return (
     <Section
-      title={state === "done" ? "Installed" : state === "failed" ? "Install failed" : "Installing…"}
+      title={
+        state === "done"
+          ? t("install.progress.done")
+          : state === "failed"
+            ? t("install.progress.failed")
+            : t("install.progress.installing")
+      }
       description={
         state === "done"
-          ? "It's in your library, Launchpad and Spotlight."
+          ? t("install.progress.doneHint")
           : state === "failed"
-            ? "Nothing was installed. The error is below."
-            : "This takes a few seconds for most apps."
+            ? t("install.progress.failedHint")
+            : t("install.progress.installingHint")
       }
     >
       <div className="rounded-[10px] border border-border overflow-hidden">
@@ -40,7 +60,7 @@ export function InstallProgress({
             const isLast = index === steps.length - 1;
             const status = !isLast || state === "done" ? "done" : state === "failed" ? "failed" : "running";
             return (
-              <li key={step} className="flex items-center gap-2.5 px-3.5 py-1.5 text-sm animate-fade-in">
+              <li key={`${index}-${step}`} className="flex items-center gap-2.5 px-3.5 py-1.5 text-sm animate-fade-in">
                 {status === "done" ? (
                   <CheckIcon className="w-4 h-4 stroke-[2] text-emerald-600 dark:text-emerald-400 shrink-0" />
                 ) : status === "failed" ? (
@@ -48,14 +68,14 @@ export function InstallProgress({
                 ) : (
                   <SpinnerIcon className="w-4 h-4 animate-spin text-text-muted shrink-0" />
                 )}
-                <span className={status === "running" ? "text-text" : "text-text-muted"}>{step}</span>
+                <span className={status === "running" ? "text-text" : "text-text-muted"}>{STEP_LABELS[step] ? t(STEP_LABELS[step]) : step}</span>
               </li>
             );
           })}
           {steps.length === 0 && (
             <li className="flex items-center gap-2.5 px-3.5 py-1.5 text-sm text-text-muted">
               <SpinnerIcon className="w-4 h-4 animate-spin shrink-0" />
-              Starting…
+              {t("install.progress.starting")}
             </li>
           )}
         </ol>
@@ -72,7 +92,11 @@ export function InstallProgress({
               onClick={() => setShowLog((v) => !v)}
               className="w-full text-left px-3.5 py-2 text-xs text-text-muted hover:text-text hover:bg-bg-muted cursor-pointer"
             >
-              {showLog ? "Hide details" : `Show details (${details.length} lines)`}
+              {showLog
+                ? t("install.progress.hideDetails")
+                : t(details.length === 1 ? "install.progress.showDetails.one" : "install.progress.showDetails.other", {
+                    count: details.length,
+                  })}
             </button>
             {showLog && (
               <pre className="max-h-56 overflow-auto px-3.5 pb-3 text-xs font-mono text-text-muted whitespace-pre-wrap select-text">

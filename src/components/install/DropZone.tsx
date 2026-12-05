@@ -1,6 +1,7 @@
 import { Button } from "../ui";
 import { PackageIcon, SpinnerIcon } from "../icons";
 import { baseName, cn } from "../../lib/utils";
+import { useI18n } from "../../i18n";
 
 /** Where an IPA is dropped or chosen; shows a spinner while it's being read. */
 export function DropZone({
@@ -12,6 +13,7 @@ export function DropZone({
   inspecting: string | null;
   onChoose: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div
       className={cn(
@@ -28,21 +30,21 @@ export function DropZone({
       </div>
       {inspecting ? (
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-medium text-text">Reading {baseName(inspecting)}…</h2>
-          <p className="text-sm text-text-muted">Checking the app's architecture and encryption.</p>
+          <h2 className="text-lg font-medium text-text">{t("install.drop.reading", { name: baseName(inspecting) })}</h2>
+          <p className="text-sm text-text-muted">{t("install.drop.readingHint")}</p>
         </div>
       ) : (
         <>
           <div className="flex flex-col gap-1">
             <h2 className="text-lg font-medium text-text">
-              {isDragging ? "Drop to read this IPA" : "Drop an .ipa file here"}
+              {isDragging ? t("install.drop.dragging") : t("install.drop.idle")}
             </h2>
             <p className="text-sm text-text-muted max-w-md">
-              It must be decrypted: App Store downloads are FairPlay-encrypted and won't launch.
+              {t("install.drop.hint")}
             </p>
           </div>
           <Button variant="outline" onClick={onChoose}>
-            Choose file…
+            {t("install.drop.choose")}
           </Button>
         </>
       )}

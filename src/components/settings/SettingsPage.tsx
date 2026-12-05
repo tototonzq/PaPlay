@@ -4,6 +4,7 @@ import { Button, IconButton } from "../ui";
 import { GeneralSettingsSection } from "./GeneralSettingsSection";
 import { AppearanceSettingsSection } from "./AppearanceSettingsSection";
 import { AboutSettingsSection } from "./AboutSettingsSection";
+import { useI18n, type MessageKey } from "../../i18n";
 import { mod, shortcut } from "../../lib/platform";
 
 interface SettingsPageProps {
@@ -12,13 +13,14 @@ interface SettingsPageProps {
 
 type SettingsTab = "general" | "appearance" | "about";
 
-const tabs: { id: SettingsTab; label: string; icon: typeof FolderIcon; shortcut: string }[] = [
-  { id: "general", label: "General", icon: SettingsIcon, shortcut: "1" },
-  { id: "appearance", label: "Appearance", icon: SwatchIcon, shortcut: "2" },
-  { id: "about", label: "About", icon: InfoIcon, shortcut: "3" },
+const tabs: { id: SettingsTab; labelKey: MessageKey; icon: typeof FolderIcon; shortcut: string }[] = [
+  { id: "general", labelKey: "settings.tab.general", icon: SettingsIcon, shortcut: "1" },
+  { id: "appearance", labelKey: "settings.tab.appearance", icon: SwatchIcon, shortcut: "2" },
+  { id: "about", labelKey: "settings.tab.about", icon: InfoIcon, shortcut: "3" },
 ];
 
 export function SettingsPage({ onBack }: SettingsPageProps) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<SettingsTab>("general");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -45,10 +47,10 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
         <div className="h-11 shrink-0" data-tauri-drag-region></div>
         <div className="flex items-center justify-between px-3 pb-2 border-b border-border shrink-0">
           <div className="flex items-center gap-1">
-            <IconButton onClick={onBack} title={`Back (${shortcut(",")})`}>
+            <IconButton onClick={onBack} title={`${t("common.back")} (${shortcut(",")})`}>
               <ArrowLeftIcon className="w-4.5 h-4.5 stroke-[1.5]" />
             </IconButton>
-            <div className="font-medium text-base">Settings</div>
+            <div className="font-medium text-base">{t("common.settings")}</div>
           </div>
         </div>
         <nav className="flex-1 p-2 flex flex-col gap-1">
@@ -65,7 +67,7 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
               >
                 <div className="flex items-center gap-2.5">
                   <Icon className="w-4.5 h-4.5 stroke-[1.5]" />
-                  {tab.label}
+                  {t(tab.labelKey)}
                 </div>
                 <div className="text-xs text-text-muted">
                   <span className="mr-0.5">{mod}</span>

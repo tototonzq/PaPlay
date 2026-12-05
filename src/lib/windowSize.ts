@@ -8,14 +8,17 @@ export function parseSize(text: string): number | null {
   return /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
 }
 
+/** Why a size is invalid; the caller maps it to a message in the current language. */
+export type SizeError = "incomplete" | "range";
+
 /** Mirrors the backend's rules: width and height both set or both empty, each 200..=10000. */
-export function validateSize(width: string, height: string): string | null {
+export function validateSize(width: string, height: string): SizeError | null {
   const w = parseSize(width);
   const h = parseSize(height);
   if (w === null && h === null) return null;
-  if (w === null || h === null) return "Set both width and height, or clear both to use the app's default.";
+  if (w === null || h === null) return "incomplete";
   if (Number.isNaN(w) || Number.isNaN(h) || w < MIN_SIZE || w > MAX_SIZE || h < MIN_SIZE || h > MAX_SIZE) {
-    return `Width and height must each be a whole number from ${MIN_SIZE} to ${MAX_SIZE}.`;
+    return "range";
   }
   return null;
 }

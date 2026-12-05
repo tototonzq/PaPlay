@@ -1,22 +1,24 @@
 import { useTheme, type ThemeMode } from "../../context/ThemeContext";
 import { MonitorIcon, MoonIcon, SunIcon } from "../icons";
+import { useI18n, type MessageKey } from "../../i18n";
 import { cn } from "../../lib/utils";
 
-const options: { id: ThemeMode; label: string; icon: typeof SunIcon }[] = [
-  { id: "system", label: "System", icon: MonitorIcon },
-  { id: "light", label: "Light", icon: SunIcon },
-  { id: "dark", label: "Dark", icon: MoonIcon },
+const options: { id: ThemeMode; labelKey: MessageKey; icon: typeof SunIcon }[] = [
+  { id: "system", labelKey: "settings.appearance.system", icon: MonitorIcon },
+  { id: "light", labelKey: "settings.appearance.light", icon: SunIcon },
+  { id: "dark", labelKey: "settings.appearance.dark", icon: MoonIcon },
 ];
 
 export function AppearanceSettingsSection() {
   const { theme, setTheme } = useTheme();
+  const { t } = useI18n();
 
   return (
     <section className="pb-2">
-      <h2 className="text-xl font-medium mb-0.5">Theme</h2>
-      <p className="text-sm text-text-muted mb-4">System follows your Mac's light or dark appearance.</p>
+      <h2 className="text-xl font-medium mb-0.5">{t("settings.appearance.title")}</h2>
+      <p className="text-sm text-text-muted mb-4">{t("settings.appearance.description")}</p>
       <div className="grid grid-cols-3 gap-2.5 max-w-md">
-        {options.map(({ id, label, icon: Icon }) => (
+        {options.map(({ id, labelKey, icon: Icon }) => (
           <button
             key={id}
             type="button"
@@ -29,7 +31,7 @@ export function AppearanceSettingsSection() {
             )}
           >
             <Icon className="w-5 h-5 stroke-[1.5]" />
-            <span className="text-sm font-medium">{label}</span>
+            <span className="text-sm font-medium">{t(labelKey)}</span>
           </button>
         ))}
       </div>

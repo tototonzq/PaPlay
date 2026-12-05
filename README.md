@@ -37,7 +37,7 @@ cp src-tauri/target/release/paplay /usr/local/bin/   # optional
 | Library | Every installed app; click one for details, hover for Launch, right-click for Launch, Show in Finder, Settings… and Remove… |
 | App | Launch, Show in Finder, Settings…, Remove (optionally with its saved data), and the matching CLI command |
 | Install IPA | Drop an `.ipa` anywhere on the window (or ⌘O), see its platform/encryption/header space, set options, and follow each install step |
-| Settings (⌘,) | Install folder, theme (System/Light/Dark), CLI reference |
+| Settings (⌘,) | Install folder, language (English / ไทย), theme (System/Light/Dark), CLI reference |
 
 ### Per-app settings
 
@@ -66,6 +66,7 @@ Same structure as Morrow: a React frontend in `src/`, a Rust backend in `src-tau
 src/                         React + TypeScript + Tailwind v4
   components/                layout/ sidebar/ library/ install/ settings/ ui/ icons/
   context/                   AppsContext (data + actions split), ThemeContext
+  i18n/                      I18nProvider + en/ and th/ message files (th is typed against the English keys)
   services/                  invoke() wrappers: apps.ts, settings.ts, files.ts
   types/app.ts               the shapes the commands return
 src-tauri/

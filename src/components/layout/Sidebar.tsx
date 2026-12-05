@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApps } from "../../context/AppsContext";
 import { useAppMenu } from "../../context/AppMenuContext";
+import { useI18n } from "../../i18n";
 import { IconButton, Input } from "../ui";
 import { DownloadIcon, LayoutGridIcon, PlusIcon, SearchIcon, SearchOffIcon, XIcon } from "../icons";
 import { SidebarRow, SidebarSectionHeader, useCollapsedSection } from "../sidebar/SidebarSection";
@@ -17,6 +18,7 @@ interface SidebarProps {
 
 export const Sidebar = memo(function Sidebar({ view, onNavigate, onOpenSettings }: SidebarProps) {
   const { apps } = useApps();
+  const { t } = useI18n();
   const openAppMenu = useAppMenu();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -63,20 +65,20 @@ export const Sidebar = memo(function Sidebar({ view, onNavigate, onOpenSettings 
       <div className="h-11 shrink-0" data-tauri-drag-region></div>
       <div className="flex items-center justify-between pl-4 pr-3 pb-2 border-b border-border shrink-0">
         <div className="flex items-center gap-1">
-          <div className="font-medium text-base">Apps</div>
+          <div className="font-medium text-base">{t("layout.sidebar.apps")}</div>
           <div className="text-text-muted font-medium text-2xs min-w-4.75 h-4.75 flex items-center justify-center px-1 bg-bg-muted rounded-sm mt-0.5 pt-px">
             {apps.length}
           </div>
         </div>
         <div className="flex items-center gap-px">
-          <IconButton onClick={toggleSearch} title="Search apps">
+          <IconButton onClick={toggleSearch} title={t("layout.sidebar.searchApps")}>
             {searchOpen ? (
               <SearchOffIcon className="w-4.25 h-4.25 stroke-[1.5]" />
             ) : (
               <SearchIcon className="w-4.25 h-4.25 stroke-[1.5]" />
             )}
           </IconButton>
-          <IconButton onClick={() => onNavigate({ kind: "install" })} title={`Install IPA (${shortcut("O")})`}>
+          <IconButton onClick={() => onNavigate({ kind: "install" })} title={t("layout.sidebar.installIpaTitle", { shortcut: shortcut("O") })}>
             <PlusIcon className="w-5.25 h-5.25 stroke-[1.4]" />
           </IconButton>
         </div>
@@ -92,13 +94,14 @@ export const Sidebar = memo(function Sidebar({ view, onNavigate, onOpenSettings 
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleSearchKeyDown}
-                placeholder="Search by name or bundle ID…"
+                placeholder={t("layout.sidebar.searchPlaceholder")}
                 className="h-9 pr-8 text-sm"
               />
               {query && (
                 <button
                   onClick={() => setQuery("")}
                   tabIndex={-1}
+                  aria-label={t("layout.sidebar.clearSearch")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-text"
                 >
                   <XIcon className="w-4.5 h-4.5 stroke-[1.5]" />
@@ -109,21 +112,21 @@ export const Sidebar = memo(function Sidebar({ view, onNavigate, onOpenSettings 
         )}
 
         {!needle && (
-          <section aria-label="General" className="pb-1">
+          <section aria-label={t("layout.sidebar.general")} className="pb-1">
             <SidebarSectionHeader collapsed={generalCollapsed} onToggle={toggleGeneral}>
-              General
+              {t("layout.sidebar.general")}
             </SidebarSectionHeader>
             {!generalCollapsed && (
               <div className="flex flex-col gap-0.5 px-1.5">
                 <SidebarRow
                   icon={<LayoutGridIcon className="w-4 h-4 stroke-[1.6] text-(--avatar-0) shrink-0" />}
-                  label="Library"
+                  label={t("layout.sidebar.library")}
                   isSelected={view.kind === "library"}
                   onClick={() => onNavigate({ kind: "library" })}
                 />
                 <SidebarRow
                   icon={<DownloadIcon className="w-4 h-4 stroke-[1.6] text-(--avatar-2) shrink-0" />}
-                  label="Install IPA"
+                  label={t("layout.sidebar.installIpa")}
                   isSelected={view.kind === "install"}
                   onClick={() => onNavigate({ kind: "install" })}
                 />
@@ -132,9 +135,9 @@ export const Sidebar = memo(function Sidebar({ view, onNavigate, onOpenSettings 
           </section>
         )}
 
-        <section aria-label="Installed apps" className="pb-1">
+        <section aria-label={t("layout.sidebar.installedAria")} className="pb-1">
           <SidebarSectionHeader collapsed={appsCollapsed && !needle} onToggle={needle ? undefined : toggleApps}>
-            {needle ? `Results (${visibleApps.length})` : "Installed"}
+            {needle ? t("layout.sidebar.results", { count: visibleApps.length }) : t("layout.sidebar.installed")}
           </SidebarSectionHeader>
           {(!appsCollapsed || needle) && (
             <div className="flex flex-col gap-0.5 px-1.5">
@@ -150,7 +153,7 @@ export const Sidebar = memo(function Sidebar({ view, onNavigate, onOpenSettings 
               ))}
               {visibleApps.length === 0 && (
                 <p className="px-2 py-1.5 text-xs text-text-muted">
-                  {needle ? "No apps match." : "Nothing installed yet."}
+                  {needle ? t("layout.sidebar.noMatch") : t("layout.sidebar.nothingInstalled")}
                 </p>
               )}
             </div>

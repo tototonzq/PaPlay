@@ -4,6 +4,7 @@ import { useAppMenu } from "../../context/AppMenuContext";
 import { Button, IconButton } from "../ui";
 import { PackageIcon, PlayIcon, PlusIcon, SpinnerIcon } from "../icons";
 import { Page, PageTitle } from "../layout/Page";
+import { useI18n } from "../../i18n";
 import { AppAvatar } from "./AppAvatar";
 import type { InstalledApp } from "../../types/app";
 import type { View } from "../../lib/view";
@@ -14,19 +15,20 @@ interface LibraryPageProps {
 
 export function LibraryPage({ onNavigate }: LibraryPageProps) {
   const { apps, isLoading } = useApps();
+  const { t } = useI18n();
   const openInstall = () => onNavigate({ kind: "install" });
 
   return (
     <Page>
       <PageTitle
-        title="Library"
+        title={t("library.title")}
         description={
-          apps.length === 1 ? "1 iOS app installed on this Mac." : `${apps.length} iOS apps installed on this Mac.`
+          apps.length === 1 ? t("library.count.one") : t("library.count.other", { count: apps.length })
         }
         actions={
           <Button variant="primary" onClick={openInstall} className="gap-1.5">
             <PlusIcon className="w-4.5 h-4.5 stroke-[1.6]" />
-            Install IPA
+            {t("library.installIpa")}
           </Button>
         }
       />
@@ -50,6 +52,7 @@ export function LibraryPage({ onNavigate }: LibraryPageProps) {
 const AppCard = memo(function AppCard({ app, onOpen }: { app: InstalledApp; onOpen: () => void }) {
   const { launch } = useAppsActions();
   const openAppMenu = useAppMenu();
+  const { t } = useI18n();
   return (
     <div
       role="button"
@@ -69,7 +72,8 @@ const AppCard = memo(function AppCard({ app, onOpen }: { app: InstalledApp; onOp
       <IconButton
         variant="ghost"
         size="md"
-        title={`Launch ${app.name}`}
+        title={t("library.launchApp", { name: app.name })}
+        aria-label={t("library.launchApp", { name: app.name })}
         className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 shrink-0"
         onClick={(e) => {
           e.stopPropagation();
@@ -83,19 +87,20 @@ const AppCard = memo(function AppCard({ app, onOpen }: { app: InstalledApp; onOp
 });
 
 function EmptyLibrary({ onInstall }: { onInstall: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="flex flex-col items-center text-center gap-3 py-16 px-6 rounded-[10px] border border-dashed border-border">
       <div className="p-3 rounded-xl bg-bg-muted text-text-muted">
         <PackageIcon className="w-6 h-6 stroke-[1.5]" />
       </div>
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-medium text-text">No apps yet</h2>
+        <h2 className="text-lg font-medium text-text">{t("library.empty.title")}</h2>
         <p className="text-sm text-text-muted max-w-sm">
-          Install a decrypted .ipa and it shows up here, in Launchpad and in Spotlight.
+          {t("library.empty.description")}
         </p>
       </div>
       <Button variant="outline" onClick={onInstall}>
-        Choose an IPA…
+        {t("library.empty.choose")}
       </Button>
     </div>
   );

@@ -2,15 +2,17 @@ import { Button, IconButton } from "../ui";
 import { AlertTriangleIcon, CircleCheckIcon, XIcon } from "../icons";
 import { AppAvatar } from "../library/AppAvatar";
 import { cn, shortenPath } from "../../lib/utils";
+import { useI18n } from "../../i18n";
 import type { IpaInfo } from "../../types/app";
 
 /** The IPA about to be installed: its identity, binary facts and whether it can run. */
 export function IpaCard({ info, onChange, onClear }: { info: IpaInfo; onChange?: () => void; onClear?: () => void }) {
+  const { t } = useI18n();
   const status: { tone: "ok" | "bad"; text: string } = info.binaryError
     ? { tone: "bad", text: info.binaryError }
     : info.encrypted
-      ? { tone: "bad", text: "FairPlay-encrypted — use a decrypted IPA" }
-      : { tone: "ok", text: "Ready to install" };
+      ? { tone: "bad", text: t("install.card.encrypted") }
+      : { tone: "ok", text: t("install.card.ready") };
 
   return (
     <div className="rounded-[10px] border border-border mb-8 animate-fade-in-up">
@@ -24,19 +26,19 @@ export function IpaCard({ info, onChange, onClear }: { info: IpaInfo; onChange?:
         </div>
         {onChange && (
           <Button variant="ghost" size="sm" onClick={onChange} className="text-text">
-            Change…
+            {t("install.card.change")}
           </Button>
         )}
         {onClear && (
-          <IconButton title="Clear" onClick={onClear}>
+          <IconButton title={t("install.card.clear")} onClick={onClear}>
             <XIcon className="w-4.5 h-4.5 stroke-[1.5]" />
           </IconButton>
         )}
       </div>
       <div className="grid grid-cols-3 border-t border-border divide-x divide-border">
-        <Fact label="Platform" value={info.platform ?? "—"} />
-        <Fact label="Architecture" value={info.binaryError ? "—" : "arm64"} />
-        <Fact label="Header space" value={info.padding === null ? "—" : `${info.padding.toLocaleString()} bytes`} />
+        <Fact label={t("install.card.platform")} value={info.platform ?? "—"} />
+        <Fact label={t("install.card.architecture")} value={info.binaryError ? "—" : "arm64"} />
+        <Fact label={t("install.card.headerSpace")} value={info.padding === null ? "—" : t("install.card.bytes", { count: info.padding.toLocaleString() })} />
       </div>
       <div
         className={cn(
