@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "src/main.tsx": {
-    "mtime": 1796444389.4747055,
-    "seen": 1796444564.2798872,
-    "ast_hash": "aa300f9d9abd1bb5d2600812c9b5dac4",
+    "mtime": 1796444928.7209234,
+    "seen": 1796445121.775384,
+    "ast_hash": "d71b71f9d41ffd6c518011630423795a",
     "semantic_hash": ""
   },
   "src/services/apps.ts": {
