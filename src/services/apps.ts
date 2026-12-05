@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import type { InstallRequest, InstalledApp, IpaInfo } from "../types/app";
+import type { AppSettings, InstallRequest, InstalledApp, IpaInfo } from "../types/app";
 
 export async function listApps(): Promise<InstalledApp[]> {
   return invoke("list_apps");
@@ -48,4 +48,13 @@ export async function uninstallApp(path: string, withData: boolean): Promise<voi
 
 export async function revealInFinder(path: string): Promise<void> {
   return revealItemInDir(path);
+}
+
+export async function getAppSettings(path: string): Promise<AppSettings> {
+  return invoke("get_app_settings", { path });
+}
+
+/** Re-signs the app, so it can take a few seconds; rejects with a message when the settings are invalid or can't be applied. */
+export async function setAppSettings(path: string, settings: AppSettings): Promise<void> {
+  return invoke("set_app_settings", { path, settings });
 }

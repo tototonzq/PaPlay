@@ -2,15 +2,15 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn main() {
-    build_hide_titlebar_helper();
+    build_helper();
     tauri_build::build()
 }
 
-/// Compile the Mac Catalyst helper dylib that `install --hide-titlebar` embeds.
-fn build_hide_titlebar_helper() {
-    let src = "helpers/hide_titlebar.m";
+/// Compile the Mac Catalyst helper dylib that `install` embeds to apply per-app settings.
+fn build_helper() {
+    let src = "helpers/paplay_helper.m";
     println!("cargo:rerun-if-changed={src}");
-    let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("PaPlayHideTitlebar.dylib");
+    let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("PaPlayHelper.dylib");
     let sdk = Command::new("xcrun")
         .args(["--sdk", "macosx", "--show-sdk-path"])
         .output()
@@ -26,7 +26,7 @@ fn build_hide_titlebar_helper() {
         .arg("-iframework")
         .arg(format!("{sdk}/System/iOSSupport/System/Library/Frameworks"))
         .args(["-framework", "UIKit", "-framework", "Foundation"])
-        .args(["-install_name", "@executable_path/Frameworks/PaPlayHideTitlebar.dylib"])
+        .args(["-install_name", "@executable_path/Frameworks/PaPlayHelper.dylib"])
         .arg("-o")
         .arg(&out)
         .arg(src)

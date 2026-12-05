@@ -2,6 +2,7 @@
 
 use crate::install::{self, InstallOpts, Res};
 use crate::macho;
+use crate::settings::{self, AppSettings, DeviceModel};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -27,11 +28,20 @@ COMMANDS:
     run <name|bundle-id>  Launch an installed app
     remove <name|bundle-id> [--data]
                           Uninstall (with --data: also delete its saved data)
+    settings <name|bundle-id|path.app> [options]
+                          Show or change an app's settings (applied at its next launch)
+        --width <n> --height <n>  Window size in points (give both, or have both set)
+        --device <default|iphone|ipad>
+                              Device the app believes it runs on
+        --hide-titlebar       Hide the Mac title bar
+        --show-titlebar       Show the Mac title bar again
+        --reset               Back to the defaults (applied before the options above)
+        --show                Only print the current settings (also the default with no options)
     info <binary>         Inspect a Mach-O file (platform, encryption, dylibs)
     patch <binary> [-o <out>] [--inject <install-name>]...
                           Convert one Mach-O to Mac Catalyst (no signing)
 
-    --dest works with list/run/remove too.
+    --dest works with list/run/remove/settings too.
 ";
 
 pub fn main(args: Vec<String>) -> ExitCode {
@@ -51,7 +61,7 @@ struct Args {
     opts: Vec<(String, String)>,
 }
 
-const VALUE_OPTS: &[&str] = &["--inject", "--entitlements", "--dest", "-o"];
+const VALUE_OPTS: &[&str] = &["--inject", "--entitlements", "--dest", "-o", "--width", "--height", "--device"];
 
 fn parse(raw: Vec<String>) -> Res<Args> {
     let mut a = Args { pos: vec![], flags: vec![], opts: vec![] };
@@ -112,6 +122,7 @@ fn real_main(raw: Vec<String>) -> Res<()> {
         }
         "run" | "open" => cmd_run(&a, &install_dir(&a)),
         "remove" | "uninstall" | "rm" => cmd_remove(&a, &install_dir(&a)),
+        "settings" => cmd_settings(&a, &install_dir(&a)),
         "info" => cmd_info(&a),
         "patch" => cmd_patch(&a),
         "help" | "-h" | "--help" => {
@@ -149,7 +160,10 @@ fn cmd_install(a: &Args, dest: PathBuf) -> Res<()> {
         force: a.flag("--force"),
         hide_titlebar: a.flag("--hide-titlebar"),
     };
-    install::install(&opts, &mut |line| println!("{line}"))?;
+    let target = install::install(&opts, &mut |line| println!("{line}"))?;
+    // Same as the window: a reinstall keeps the settings chosen for the app before
+    let info = install::read_app_info(&target)?;
+    settings::restore_after_install(&settings::settings_dir(), &info, opts.hide_titlebar, &mut |line| println!("{line}"));
     Ok(())
 }
 
@@ -193,6 +207,109 @@ fn confirm_delete_with_data(app: &install::AppInfo) -> Res<bool> {
     let mut line = String::new();
     std::io::stdin().read_line(&mut line)?;
     Ok(line.trim().eq_ignore_ascii_case("y"))
+}
+
+/// What `paplay settings` was asked to change; `None` fields stay as they are.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct SettingsEdit {
+    reset: bool,
+    show: bool,
+    width: Option<u32>,
+    height: Option<u32>,
+    device: Option<DeviceModel>,
+    hide_titlebar: Option<bool>,
+}
+
+impl SettingsEdit {
+    fn parse(a: &Args) -> Res<Self> {
+        a.check_flags(&["--hide-titlebar", "--show-titlebar", "--reset", "--show"])?;
+        let side = |name: &str| -> Res<Option<u32>> {
+            a.opt(name)
+                .map(|v| v.parse::<u32>().map_err(|_| format!("{name} needs a whole number of points (got {v:?})").into()))
+                .transpose()
+        };
+        let hide_titlebar = match (a.flag("--hide-titlebar"), a.flag("--show-titlebar")) {
+            (true, true) => return Err("--hide-titlebar and --show-titlebar contradict each other".into()),
+            (true, false) => Some(true),
+            (false, true) => Some(false),
+            (false, false) => None,
+        };
+        let edit = SettingsEdit {
+            reset: a.flag("--reset"),
+            show: a.flag("--show"),
+            width: side("--width")?,
+            height: side("--height")?,
+            device: a.opt("--device").map(|d| DeviceModel::parse(&d)).transpose()?,
+            hide_titlebar,
+        };
+        if edit.show && (edit.changes_anything()) {
+            return Err("--show only prints the settings; drop the other options to use it".into());
+        }
+        Ok(edit)
+    }
+
+    fn changes_anything(&self) -> bool {
+        self.reset || self.width.is_some() || self.height.is_some() || self.device.is_some() || self.hide_titlebar.is_some()
+    }
+
+    /// `current` with this edit applied (`--reset` first, then the other options).
+    fn apply_to(&self, current: AppSettings) -> AppSettings {
+        let mut s = if self.reset { AppSettings::default() } else { current };
+        if self.width.is_some() {
+            s.window_width = self.width;
+        }
+        if self.height.is_some() {
+            s.window_height = self.height;
+        }
+        if let Some(d) = self.device {
+            s.device_model = d;
+        }
+        if let Some(h) = self.hide_titlebar {
+            s.hide_titlebar = h;
+        }
+        s
+    }
+}
+
+/// An installed app by name or bundle id, or a `.app` folder given by path.
+fn resolve_app(dest: &Path, query: &str) -> Res<install::AppInfo> {
+    let path = Path::new(query);
+    if path.extension().is_some_and(|x| x == "app") && path.is_dir() {
+        return install::read_app_info(path);
+    }
+    install::find_app(dest, query)
+}
+
+fn describe(s: &AppSettings) -> String {
+    let size = match (s.window_width, s.window_height) {
+        (Some(w), Some(h)) => format!("{w} x {h}"),
+        _ => "app default".into(),
+    };
+    let device = match s.device_model {
+        DeviceModel::Default => "default",
+        DeviceModel::Iphone => "iphone",
+        DeviceModel::Ipad => "ipad",
+    };
+    format!(
+        "  window size: {size}\n  device:      {device}\n  title bar:   {}",
+        if s.hide_titlebar { "hidden" } else { "shown" }
+    )
+}
+
+fn cmd_settings(a: &Args, dest: &Path) -> Res<()> {
+    let edit = SettingsEdit::parse(a)?;
+    let app = resolve_app(dest, &a.arg(1, "app name, bundle id or .app path")?)?;
+    let dir = settings::settings_dir();
+    let current = settings::current(&dir, &app);
+    if !edit.changes_anything() {
+        println!("{} settings:\n{}", app.name, describe(&current));
+        return Ok(());
+    }
+    let wanted = edit.apply_to(current);
+    println!("==> Applying settings to {}", app.name);
+    settings::update(&dir, &app, &wanted)?;
+    println!("{}\nTakes effect the next time {} starts.", describe(&wanted), app.name);
+    Ok(())
 }
 
 fn cmd_info(a: &Args) -> Res<()> {
@@ -239,4 +356,73 @@ fn cmd_patch(a: &Args) -> Res<()> {
     println!("{} → Mac Catalyst{uikit}{injected}  ({out})", macho::platform_name(rep.platform_before));
     println!("Note: re-sign before running (codesign -f -s - <file>).");
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse_edit(args: &[&str]) -> Res<SettingsEdit> {
+        let a = parse(args.iter().map(|s| s.to_string()).collect())?;
+        SettingsEdit::parse(&a)
+    }
+
+    #[test]
+    fn parses_every_settings_option() {
+        let e = parse_edit(&["settings", "Demo", "--width", "800", "--height", "600", "--device", "ipad", "--hide-titlebar"]).unwrap();
+        assert_eq!(
+            e,
+            SettingsEdit {
+                width: Some(800),
+                height: Some(600),
+                device: Some(DeviceModel::Ipad),
+                hide_titlebar: Some(true),
+                ..Default::default()
+            }
+        );
+        let e = parse_edit(&["settings", "Demo", "--show-titlebar", "--reset"]).unwrap();
+        assert!(e.reset && e.hide_titlebar == Some(false));
+        let none = parse_edit(&["settings", "Demo"]).unwrap();
+        assert!(!none.changes_anything());
+    }
+
+    #[test]
+    fn rejects_bad_settings_options() {
+        for bad in [
+            &["settings", "A", "--width", "wide"][..],
+            &["settings", "A", "--width", "-5"],
+            &["settings", "A", "--width"],
+            &["settings", "A", "--device", "tablet"],
+            &["settings", "A", "--hide-titlebar", "--show-titlebar"],
+            &["settings", "A", "--show", "--reset"],
+            &["settings", "A", "--show", "--width", "300"],
+            &["settings", "A", "--bogus"],
+        ] {
+            assert!(parse_edit(bad).is_err(), "{bad:?}");
+        }
+        assert!(parse_edit(&["settings", "A", "--show"]).is_ok());
+    }
+
+    #[test]
+    fn edit_merges_into_current_settings() {
+        let current = AppSettings {
+            window_width: Some(800),
+            window_height: Some(600),
+            hide_titlebar: true,
+            device_model: DeviceModel::Iphone,
+        };
+        let e = parse_edit(&["settings", "A", "--width", "1000", "--show-titlebar"]).unwrap();
+        assert_eq!(
+            e.apply_to(current.clone()),
+            AppSettings { window_width: Some(1000), hide_titlebar: false, ..current.clone() }
+        );
+        let e = parse_edit(&["settings", "A", "--reset", "--device", "ipad"]).unwrap();
+        assert_eq!(e.apply_to(current), AppSettings { device_model: DeviceModel::Ipad, ..Default::default() });
+    }
+
+    #[test]
+    fn half_a_window_size_fails_the_shared_validation() {
+        let e = parse_edit(&["settings", "A", "--width", "800"]).unwrap();
+        assert!(e.apply_to(AppSettings::default()).validate().is_err());
+    }
 }

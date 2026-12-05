@@ -526,12 +526,12 @@ pub fn platform_name(p: Option<u32>) -> &'static str {
 
 // ---- tests ---------------------------------------------------------------
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// Build a tiny fake iOS executable: __TEXT with one section at 0x1000,
     /// LC_VERSION_MIN_IPHONEOS, encryption info, and a libswiftUIKit link.
-    fn fake_ios(cryptid: u32) -> Vec<u8> {
+    pub(crate) fn fake_ios(cryptid: u32) -> Vec<u8> {
         let mut cmds: Vec<Vec<u8>> = vec![];
         // LC_SEGMENT_64 __TEXT with 1 section
         let mut seg = vec![0u8; 72 + 80];

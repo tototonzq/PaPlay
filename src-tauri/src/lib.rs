@@ -4,11 +4,13 @@
 pub mod cli;
 pub mod install;
 pub mod macho;
+pub mod settings;
 
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
+use settings::AppSettings;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 /// Emitted once per progress line while `install_ipa` runs.
@@ -300,18 +302,47 @@ async fn install_ipa(
         force: request.force,
         hide_titlebar: request.hide_titlebar,
     };
+    let hide_titlebar = request.hide_titlebar;
+    let settings_dir = settings::settings_dir();
     let result = blocking(move || {
         let mut log = |line: &str| {
             let _ = app.emit(INSTALL_PROGRESS_EVENT, InstallProgress { line: line.to_string() });
         };
         let target = install::install(&opts, &mut log).map_err(|e| e.to_string())?;
-        install::read_app_info(&target)
-            .map(InstalledApp::from)
-            .map_err(|e| e.to_string())
+        let info = install::read_app_info(&target).map_err(|e| e.to_string())?;
+        settings::restore_after_install(&settings_dir, &info, hide_titlebar, &mut log);
+        Ok(InstalledApp::from(info))
     })
     .await;
     state.installing.store(false, Ordering::SeqCst);
     result
+}
+
+/// The saved settings of an installed app, or what it does without any (see `settings::current`).
+#[tauri::command]
+async fn get_app_settings(state: State<'_, AppState>, path: String) -> Result<AppSettings, String> {
+    let dest = state.install_dir();
+    blocking(move || {
+        let info = installed_app_at(&dest, &path)?;
+        Ok(settings::current(&settings::settings_dir(), &info))
+    })
+    .await
+}
+
+/// Saves the settings and writes them into the app; they take effect the next time it starts.
+#[tauri::command]
+async fn set_app_settings(
+    state: State<'_, AppState>,
+    path: String,
+    settings: AppSettings,
+) -> Result<(), String> {
+    settings.validate()?;
+    let dest = state.install_dir();
+    blocking(move || {
+        let info = installed_app_at(&dest, &path)?;
+        settings::update(&settings::settings_dir(), &info, &settings)
+    })
+    .await
 }
 
 #[tauri::command]
@@ -368,6 +399,8 @@ pub fn run() {
             install_ipa,
             launch_app,
             uninstall_app,
+            get_app_settings,
+            set_app_settings,
             app_version,
         ])
         .run(tauri::generate_context!())

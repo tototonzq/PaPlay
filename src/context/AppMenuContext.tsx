@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { useAppsActions } from "./AppsContext";
 import { ContextMenu, type ContextMenuEntry } from "../components/ui";
-import { FolderIcon, PlayIcon, TrashIcon } from "../components/icons";
+import { FolderIcon, PlayIcon, SettingsIcon, TrashIcon } from "../components/icons";
+import { AppSettingsDialog } from "../components/library/AppSettingsDialog";
 import { RemoveAppDialog } from "../components/library/RemoveAppDialog";
 import type { InstalledApp } from "../types/app";
 
@@ -9,7 +10,7 @@ type OpenAppMenu = (event: MouseEvent, app: InstalledApp) => void;
 
 const AppMenuContext = createContext<OpenAppMenu | null>(null);
 
-/** Opens the right-click menu (Launch, Show in Finder, Remove) for an installed app. */
+/** Opens the right-click menu (Launch, Show in Finder, Settings, Remove) for an installed app. */
 export function useAppMenu(): OpenAppMenu {
   const open = useContext(AppMenuContext);
   if (!open) throw new Error("useAppMenu must be used inside AppMenuProvider");
@@ -22,6 +23,8 @@ export function AppMenuProvider({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState<{ app: InstalledApp; x: number; y: number } | null>(null);
   const [removeApp, setRemoveApp] = useState<InstalledApp | null>(null);
   const [removeOpen, setRemoveOpen] = useState(false);
+  const [settingsApp, setSettingsApp] = useState<InstalledApp | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const open = useCallback<OpenAppMenu>((event, app) => {
     event.preventDefault();
@@ -41,6 +44,15 @@ export function AppMenuProvider({ children }: { children: ReactNode }) {
         icon: <FolderIcon className="w-4 h-4 stroke-[1.5]" />,
         onSelect: () => void reveal(app.path),
       },
+      {
+        kind: "item",
+        label: "Settings…",
+        icon: <SettingsIcon className="w-4 h-4 stroke-[1.5]" />,
+        onSelect: () => {
+          setSettingsApp(app);
+          setSettingsOpen(true);
+        },
+      },
       { kind: "separator" },
       {
         kind: "item",
@@ -59,6 +71,7 @@ export function AppMenuProvider({ children }: { children: ReactNode }) {
     <AppMenuContext.Provider value={open}>
       {children}
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={entries} onClose={close} />}
+      {settingsApp && <AppSettingsDialog app={settingsApp} open={settingsOpen} onOpenChange={setSettingsOpen} />}
       {removeApp && (
         <RemoveAppDialog
           app={removeApp}

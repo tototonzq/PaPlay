@@ -27,13 +27,20 @@ pub struct InstallOpts {
     pub sandbox: bool,
     pub entitlements: Option<PathBuf>,
     pub force: bool,
-    /// Embed a helper that hides the Mac title bar (for apps whose top buttons get cut off).
+    /// Embed the helper with the title bar hidden (for apps whose top buttons get cut off).
     pub hide_titlebar: bool,
 }
 
-const HIDE_TITLEBAR_DYLIB: &str = "PaPlayHideTitlebar.dylib";
-const HIDE_TITLEBAR_BYTES: &[u8] =
-    include_bytes!(concat!(env!("OUT_DIR"), "/PaPlayHideTitlebar.dylib"));
+/// The helper that applies per-app settings at launch; built by build.rs.
+const HELPER_DYLIB: &str = "PaPlayHelper.dylib";
+const HELPER_BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/PaPlayHelper.dylib"));
+/// Names the title bar helper had before it became the settings helper (or the product was renamed).
+const LEGACY_HELPER_DYLIBS: [&str; 2] = ["PaPlayHideTitlebar.dylib", "RustCoverHideTitlebar.dylib"];
+/// Read by the helper at launch; sits at the bundle root next to Info.plist.
+pub const SETTINGS_FILE: &str = "paplay-settings.json";
+/// Same shape as `AppSettings` (src/settings.rs, which has a test pinning this string).
+pub const HIDE_TITLEBAR_SETTINGS_JSON: &str =
+    r#"{"windowWidth":null,"windowHeight":null,"hideTitlebar":true,"deviceModel":"default"}"#;
 
 pub fn default_dest() -> PathBuf {
     home().join("Applications").join("PaPlay")
@@ -65,20 +72,24 @@ pub fn migrate_legacy_dest() -> Vec<String> {
     moved
 }
 
-fn home() -> PathBuf {
+pub(crate) fn home() -> PathBuf {
     std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."))
 }
 
 // --------------------------------------------------------------------------
 // temp dir that cleans itself up
 // --------------------------------------------------------------------------
+static TEMP_DIR_COUNTER: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
 pub struct TempDir(pub PathBuf);
 impl TempDir {
     pub fn new() -> Res<Self> {
         let nanos = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)?
             .as_nanos();
-        let p = std::env::temp_dir().join(format!("paplay-{}-{nanos}", std::process::id()));
+        // The counter keeps two dirs made in the same clock tick (parallel threads) apart
+        let n = TEMP_DIR_COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let p = std::env::temp_dir().join(format!("paplay-{}-{nanos}-{n}", std::process::id()));
         fs::create_dir_all(&p)?;
         Ok(TempDir(p))
     }
@@ -572,16 +583,18 @@ struct EmbeddedLibraries {
     paths: Vec<PathBuf>,
 }
 
-/// Copies the title bar helper and every `--inject` library into the app.
+/// Copies the settings helper (when the title bar is hidden) and every `--inject` library into the app.
 fn embed_libraries(app: &Path, o: &InstallOpts, log: &mut dyn FnMut(&str)) -> Res<EmbeddedLibraries> {
     let fw_dir = app.join(FRAMEWORKS_DIR);
     let mut embedded = EmbeddedLibraries { install_names: vec![], paths: vec![] };
     if o.hide_titlebar {
         log("==> Embedding title bar helper");
         fs::create_dir_all(&fw_dir)?;
-        fs::write(fw_dir.join(HIDE_TITLEBAR_DYLIB), HIDE_TITLEBAR_BYTES)?;
-        embedded.install_names.push(format!("{FRAMEWORKS_INSTALL_PREFIX}/{HIDE_TITLEBAR_DYLIB}"));
-        embedded.paths.push(fw_dir.join(HIDE_TITLEBAR_DYLIB));
+        fs::write(fw_dir.join(HELPER_DYLIB), HELPER_BYTES)?;
+        // Written before signing so the seal covers it
+        fs::write(app.join(SETTINGS_FILE), HIDE_TITLEBAR_SETTINGS_JSON)?;
+        embedded.install_names.push(helper_install_name());
+        embedded.paths.push(fw_dir.join(HELPER_DYLIB));
     }
     if !o.inject.is_empty() {
         log("==> Embedding injected libraries");
@@ -716,6 +729,10 @@ fn bundle_executable(bundle: &Path) -> Option<PathBuf> {
     plist_get(&bundle.join("Info.plist"), "CFBundleExecutable").map(|name| bundle.join(name))
 }
 
+fn helper_install_name() -> String {
+    format!("{FRAMEWORKS_INSTALL_PREFIX}/{HELPER_DYLIB}")
+}
+
 fn codesign(path: &Path, entitlements: Option<&Path>) -> Res<()> {
     let mut args = vec!["-f", "-s", "-", "--timestamp=none"];
     if let Some(e) = entitlements {
@@ -723,6 +740,112 @@ fn codesign(path: &Path, entitlements: Option<&Path>) -> Res<()> {
     }
     args.push(s(path));
     run("codesign", &args)?;
+    Ok(())
+}
+
+// --------------------------------------------------------------------------
+// per-app settings
+// --------------------------------------------------------------------------
+/// True when the app still carries the old title bar helper from before per-app settings,
+/// which hid the title bar unconditionally.
+pub fn has_legacy_titlebar_helper(app: &Path) -> bool {
+    LEGACY_HELPER_DYLIBS.iter().any(|n| app.join(FRAMEWORKS_DIR).join(n).exists())
+}
+
+/// What `apply_settings` has to do for an app.
+#[derive(Debug, PartialEq, Eq)]
+enum ApplyPlan {
+    /// All-default settings on an app that never had the helper: only drop a stale settings file.
+    Clear,
+    /// Embed (or refresh) the helper, write the settings file and re-sign.
+    Embed,
+}
+
+fn plan_apply(needs_helper: bool, has_helper: bool, has_legacy_helper: bool) -> ApplyPlan {
+    if !needs_helper && !has_helper && !has_legacy_helper {
+        ApplyPlan::Clear
+    } else {
+        ApplyPlan::Embed
+    }
+}
+
+/// Makes an installed app use `settings_json` (the contents of `paplay-settings.json`) from
+/// its next launch: writes the file, makes sure the helper that reads it is embedded and
+/// loaded, then re-signs the app. `needs_helper` is false for all-default settings, in which
+/// case an app that never had the helper is left untouched.
+pub fn apply_settings(app: &AppInfo, settings_json: &str, needs_helper: bool) -> Res<()> {
+    let fw_dir = app.path.join(FRAMEWORKS_DIR);
+    let helper = fw_dir.join(HELPER_DYLIB);
+    let legacy: Vec<PathBuf> = LEGACY_HELPER_DYLIBS.iter().map(|n| fw_dir.join(n)).filter(|p| p.exists()).collect();
+    if plan_apply(needs_helper, helper.exists(), !legacy.is_empty()) == ApplyPlan::Clear {
+        remove_any(&app.path.join(SETTINGS_FILE));
+        return Ok(());
+    }
+
+    // A helper from an older PaPlay is replaced so every app gets the current behaviour
+    let stale = fs::read(&helper).map_or(true, |b| b != HELPER_BYTES);
+    if stale {
+        fs::create_dir_all(&fw_dir)?;
+        write_over_or_create(&helper, HELPER_BYTES)?;
+        let _ = run("xattr", &["-c", s(&helper)]);
+        codesign(&helper, None)?;
+    }
+
+    let backup = patch_executable(app)?;
+    run_with_rollback(&app.executable, backup.as_ref().map(|(_, saved)| saved.as_path()), || {
+        for p in &legacy {
+            remove_any(p);
+        }
+        fs::write(app.path.join(SETTINGS_FILE), settings_json)?;
+        resign_keeping_entitlements(&app.path)
+    })
+}
+
+/// Runs `work`; when it fails, puts the saved copy of the executable back so the app is not
+/// left with an executable whose signature no longer matches.
+fn run_with_rollback(executable: &Path, saved: Option<&Path>, work: impl FnOnce() -> Res<()>) -> Res<()> {
+    let finished = work();
+    if let (Err(_), Some(saved)) = (&finished, saved) {
+        if let Ok(original) = fs::read(saved) {
+            let _ = write_over(executable, &original);
+        }
+    }
+    finished
+}
+
+fn write_over_or_create(path: &Path, data: &[u8]) -> Res<()> {
+    if path.exists() {
+        write_over(path, data)
+    } else {
+        Ok(fs::write(path, data)?)
+    }
+}
+
+/// Adds the helper's weak load command to the main executable unless it is already there.
+/// Returns a copy of the original executable when it was changed, for rolling back.
+fn patch_executable(app: &AppInfo) -> Res<Option<(TempDir, PathBuf)>> {
+    let data = fs::read(&app.executable)
+        .map_err(|e| format!("can't read main executable {}: {e}", app.executable.display()))?;
+    let mut main = MachO::from_vec(data).map_err(|e| format!("main executable: {e}"))?;
+    let rep = main.patch(&[helper_install_name()]).map_err(|e| format!("main executable: {e}"))?;
+    if !rep.changed() {
+        return Ok(None);
+    }
+    let dir = TempDir::new()?;
+    let saved = dir.0.join("executable");
+    fs::copy(&app.executable, &saved)?;
+    write_over(&app.executable, &main.data)?;
+    Ok(Some((dir, saved)))
+}
+
+/// Re-signs ad-hoc after the bundle changed. The entitlements come from the app's current
+/// signature: without `--preserve-metadata` codesign drops them (and with them the sandbox).
+fn resign_keeping_entitlements(app: &Path) -> Res<()> {
+    let _ = run("xattr", &["-crs", s(app)]);
+    run(
+        "codesign",
+        &["-f", "-s", "-", "--timestamp=none", "--preserve-metadata=entitlements", s(app)],
+    )?;
     Ok(())
 }
 
@@ -836,7 +959,99 @@ pub fn uninstall(app: &AppInfo, with_data: bool) -> Res<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{is_safe_bundle_id, zip_literal};
+    use super::*;
+    use crate::macho::tests::fake_ios;
+
+    /// A fake installed app (no Info.plist) whose executable is a synthetic iOS Mach-O.
+    fn fake_app(tmp: &TempDir) -> (AppInfo, Vec<u8>) {
+        let path = tmp.0.join("Demo.app");
+        fs::create_dir_all(&path).unwrap();
+        let original = fake_ios(0);
+        fs::write(path.join("Demo"), &original).unwrap();
+        let info = AppInfo {
+            executable: path.join("Demo"),
+            path,
+            name: "Demo".into(),
+            bundle_id: "com.example.demo".into(),
+            version: "1".into(),
+        };
+        (info, original)
+    }
+
+    #[test]
+    fn plan_apply_only_clears_when_nothing_ever_needed_the_helper() {
+        assert_eq!(plan_apply(false, false, false), ApplyPlan::Clear);
+        for (needs, helper, legacy) in
+            [(true, false, false), (true, true, true), (false, true, false), (false, false, true), (false, true, true)]
+        {
+            assert_eq!(plan_apply(needs, helper, legacy), ApplyPlan::Embed, "{needs} {helper} {legacy}");
+        }
+    }
+
+    #[test]
+    fn default_settings_without_helper_remove_the_file_and_touch_nothing_else() {
+        let tmp = TempDir::new().unwrap();
+        let (app, original) = fake_app(&tmp);
+        fs::write(app.path.join(SETTINGS_FILE), "{}").unwrap();
+        // Would fail (no Info.plist to sign) if it tried to re-sign
+        apply_settings(&app, "{}", false).unwrap();
+        assert!(!app.path.join(SETTINGS_FILE).exists());
+        assert!(!app.path.join(FRAMEWORKS_DIR).exists(), "no helper embedded");
+        assert_eq!(fs::read(&app.executable).unwrap(), original, "executable untouched");
+        // Nothing to remove the second time is fine too
+        apply_settings(&app, "{}", false).unwrap();
+    }
+
+    #[test]
+    fn failed_work_puts_the_original_executable_back() {
+        let tmp = TempDir::new().unwrap();
+        let exe = tmp.0.join("exe");
+        let saved = tmp.0.join("saved");
+        fs::write(&exe, b"patched").unwrap();
+        fs::write(&saved, b"original").unwrap();
+        let err = run_with_rollback(&exe, Some(&saved), || Err("codesign failed".into())).unwrap_err();
+        assert_eq!(err.to_string(), "codesign failed");
+        assert_eq!(fs::read(&exe).unwrap(), b"original");
+    }
+
+    #[test]
+    fn successful_work_or_no_backup_leaves_the_executable_alone() {
+        let tmp = TempDir::new().unwrap();
+        let exe = tmp.0.join("exe");
+        let saved = tmp.0.join("saved");
+        fs::write(&exe, b"patched").unwrap();
+        fs::write(&saved, b"original").unwrap();
+        run_with_rollback(&exe, Some(&saved), || Ok(())).unwrap();
+        assert_eq!(fs::read(&exe).unwrap(), b"patched");
+        assert!(run_with_rollback(&exe, None, || Err("boom".into())).is_err());
+        assert_eq!(fs::read(&exe).unwrap(), b"patched");
+        // A missing backup file must not clobber or panic
+        assert!(run_with_rollback(&exe, Some(&tmp.0.join("gone")), || Err("boom".into())).is_err());
+        assert_eq!(fs::read(&exe).unwrap(), b"patched");
+    }
+
+    /// End to end: the helper gets embedded and the executable patched, then re-signing the
+    /// fake app (no Info.plist) fails, and the executable must be back to its original bytes.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn apply_settings_restores_the_executable_when_resigning_fails() {
+        let tmp = TempDir::new().unwrap();
+        let (app, original) = fake_app(&tmp);
+        let err = apply_settings(&app, "{}", true).unwrap_err();
+        assert!(err.to_string().contains("codesign"), "{err}");
+        assert_eq!(fs::read(&app.executable).unwrap(), original);
+    }
+
+    #[test]
+    fn patch_executable_adds_the_helper_once_and_keeps_a_backup() {
+        let tmp = TempDir::new().unwrap();
+        let (app, original) = fake_app(&tmp);
+        let (_keep, saved) = patch_executable(&app).unwrap().expect("first patch changes the file");
+        assert_eq!(fs::read(&saved).unwrap(), original);
+        let patched = MachO::parse(&fs::read(&app.executable).unwrap()).unwrap();
+        assert!(patched.dylibs().unwrap().iter().any(|(_, n)| *n == helper_install_name()));
+        assert!(patch_executable(&app).unwrap().is_none(), "second patch is a no-op");
+    }
 
     #[test]
     fn zip_literal_escapes_unzip_wildcards() {

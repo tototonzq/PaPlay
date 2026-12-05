@@ -34,10 +34,26 @@ cp src-tauri/target/release/paplay /usr/local/bin/   # optional
 
 | Page | What it does |
 |---|---|
-| Library | Every installed app; click one for details, hover for Launch |
-| App | Launch, Show in Finder, Remove (optionally with its saved data), and the matching CLI command |
+| Library | Every installed app; click one for details, hover for Launch, right-click for Launch, Show in Finder, Settings… and Remove… |
+| App | Launch, Show in Finder, Settings…, Remove (optionally with its saved data), and the matching CLI command |
 | Install IPA | Drop an `.ipa` anywhere on the window (or ⌘O), see its platform/encryption/header space, set options, and follow each install step |
 | Settings (⌘,) | Install folder, theme (System/Light/Dark), CLI reference |
+
+### Per-app settings
+
+Right-click an app in the library (or in the sidebar) and choose **Settings…** to change how that one app launches:
+
+- **Window size**: a width and height in points (200 to 10000 each). Converted iOS apps can open in a window far larger than they were designed for. Set both, or leave both empty to keep the app's own size. The presets fill in an iPhone (430×932) or iPad (1024×1366) size.
+- **Device model**: *App default*, *iPhone* or *iPad*. This is the device the app thinks it is running on, for apps that lay themselves out differently per device.
+- **Hide title bar**: hides the Mac title bar. Use it for apps whose top buttons are cut off under it.
+
+Changes apply the next time the app launches. Press Enter in a field to save, Esc to cancel.
+
+How it works: the first time you save something other than the defaults, PaPlay embeds a small helper library (`Frameworks/PaPlayHelper.dylib`) into the app, makes the app load it, writes the choices to `paplay-settings.json` in the app bundle, and signs the app again. This takes a few seconds and can't be interrupted, so the dialog stays open until it finishes. Saving all-default settings on an app that never had the helper changes nothing. At launch the helper reads `paplay-settings.json` and applies the window size, device model and title bar.
+
+Your choices are also kept outside the app, in `~/Library/Application Support/com.paplay.app/app-settings/<bundle-id>.json`. If you reinstall or update the app, PaPlay puts them back into the new copy.
+
+The same settings are available from the command line (see [Commands](#commands)).
 
 The design follows Morrow (`../scratch`): the same color tokens, sidebar, buttons and dialogs, in light and dark.
 
@@ -53,11 +69,13 @@ src/                         React + TypeScript + Tailwind v4
   types/app.ts               the shapes the commands return
 src-tauri/
   src/lib.rs                 Tauri commands: list_apps, inspect_ipa, install_ipa, launch_app,
-                             uninstall_app, get/set_install_dir; emits "install-progress"
+                             uninstall_app, get/set_app_settings, get/set_install_dir; emits "install-progress"
   src/main.rs                CLI when given arguments, window otherwise
   src/cli.rs                 the command line
   src/install.rs             IPA → .app pipeline (std only)
+  src/settings.rs            per-app settings: saved copy, restore after reinstall
   src/macho.rs               Mach-O reader/patcher (std only)
+  helpers/paplay_helper.m    PaPlayHelper.dylib, embedded into apps that have settings
   capabilities/default.json  Tauri permissions
 ```
 
@@ -72,6 +90,7 @@ Settings are saved in `~/Library/Application Support/com.paplay.app/config.json`
 | `paplay list` | Lists installed apps |
 | `paplay run <name or bundle-id>` | Launches an app (partial names work) |
 | `paplay remove <app> [--data]` | Uninstalls the app. `--data` also deletes `~/Library/Containers/<bundle-id>` |
+| `paplay settings <app> [options]` | Shows or changes an app's settings (see below) |
 | `paplay info <binary>` | Inspects one Mach-O file: platform, encryption, linked dylibs, free header space |
 | `paplay patch <binary> [-o out]` | Converts one Mach-O file to Mac Catalyst (no signing) |
 
@@ -80,10 +99,30 @@ Settings are saved in `~/Library/Application Support/com.paplay.app/config.json`
 - `--inject <file.dylib | X.framework>` embeds a library and makes the app load it at launch (weak link). This is the hook for adding keymapping/tweaks such as PlayCover's PlayTools. The library must already be built for macOS or Mac Catalyst arm64. Repeatable.
 - `--keep-extensions` keeps `PlugIns/` (widgets, share extensions). These are removed by default because they're the most common cause of signing and launch problems.
 - `--no-sandbox` signs without the App Sandbox. By default apps are sandboxed, so their data lives in `~/Library/Containers/<bundle-id>`, the same way iOS gives each app its own home folder.
-- `--hide-titlebar` hides the Mac title bar. Use it for apps whose top buttons are cut off under it.
+- `--hide-titlebar` turns on the app's *Hide title bar* setting (see [Per-app settings](#per-app-settings)) as part of the install. Use it for apps whose top buttons are cut off under it. It embeds `PaPlayHelper.dylib`, the same helper the Settings… dialog uses, and the choice survives a reinstall.
 - `--entitlements file.plist` uses your own entitlements.
-- `--dest <dir>` installs somewhere else. This also works with `list`, `run` and `remove`.
+- `--dest <dir>` installs somewhere else. This also works with `list`, `run`, `remove` and `settings`.
 - `--force` installs even when the binary is encrypted.
+
+`settings` usage:
+
+```
+paplay settings <app> [--width N --height N] [--device default|iphone|ipad] [--hide-titlebar|--show-titlebar] [--reset] [--show]
+```
+
+- `<app>` is a name, a bundle ID or the path of a `.app`, like for `run`.
+- With no options (or with `--show`) it only prints the app's current settings.
+- `--width N --height N` sets the window size in points. Give both; each must be from 200 to 10000.
+- `--device default|iphone|ipad` sets the device model the app believes it runs on.
+- `--hide-titlebar` / `--show-titlebar` hides or shows the Mac title bar.
+- `--reset` goes back to the defaults, before the other options in the same command are applied.
+- Changes apply the next time the app launches, and they are saved the same way as in the Settings… dialog.
+
+```bash
+paplay settings "My Game" --width 430 --height 932 --device iphone
+paplay settings "My Game" --reset --hide-titlebar
+paplay settings "My Game" --show
+```
 
 ## How it works
 
@@ -101,6 +140,7 @@ The `install` pipeline (`src-tauri/src/install.rs`):
 5. **Edit Info.plist.** It removes `UISupportedDevices`, sets `UIDeviceFamily = [1,2]` (Catalyst needs the iPad family) and sets `LSMinimumSystemVersion = 12.0`.
 6. **Sign ad-hoc**, innermost first: loose binaries, then `.framework`s, then the app with entitlements. Before signing it runs `xattr -cr` so quarantine flags don't block the app.
 7. **Move** the app to `~/Applications/PaPlay/<Name>.app`, where it shows up in Launchpad and Spotlight.
+8. **Restore settings.** If you saved per-app settings for this app before (or passed `--hide-titlebar`), they are applied to the new copy.
 
 ## PaPlay vs PlayCover
 
@@ -117,7 +157,6 @@ The `install` pipeline (`src-tauri/src/install.rs`):
 
 - Real app icons in the library (iOS PNGs are CgBI-compressed and need decoding first).
 - A Rust keymapping dylib (`cdylib` + `objc2` crate) that swizzles `UIApplication.sendEvent:` and turns key presses into fake touches, to inject with `--inject`.
-- Per-app settings (resolution, iPad/iPhone model spoofing) stored in a JSON next to each app.
 
 ## Troubleshooting
 

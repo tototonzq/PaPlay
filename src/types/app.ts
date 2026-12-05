@@ -37,3 +37,15 @@ export interface InstallDirInfo {
   path: string;
   isDefault: boolean;
 }
+
+/** The device the app believes it runs on (`default` leaves the app's own choice alone). */
+export type DeviceModel = "default" | "iphone" | "ipad";
+
+/** Per-app launch settings (`get_app_settings` / `set_app_settings`). */
+export interface AppSettings {
+  /** Window size in points; both set, or both `null` for the app's default. */
+  windowWidth: number | null;
+  windowHeight: number | null;
+  hideTitlebar: boolean;
+  deviceModel: DeviceModel;
+}
