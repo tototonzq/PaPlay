@@ -1,3 +1,6 @@
+## Rule force
+- All prompts must be use split agents for fast work, and all agents must be used in the project.
+
 <!-- knowledge-graph:start -->
 ## Knowledge base (`kg`)
 This repo remembers what proved correct in conversations with AI as free-form Markdown notes in `.kg/learning/`. CLI: `kg`; MCP server: `kg mcp` (tools kg_search, kg_show, kg_template, kg_save, kg_approve, kg_feedback, kg_affected, kg_check, kg_graph, kg_code, kg_team, kg_report).
