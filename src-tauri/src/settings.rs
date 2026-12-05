@@ -23,6 +23,16 @@ pub enum DeviceModel {
     Ipad,
 }
 
+/// Which window orientation the app should be held to.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Orientation {
+    #[default]
+    Default,
+    Portrait,
+    Landscape,
+}
+
 /// Field names and values are what the helper dylib reads; keep them in step with it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -32,6 +42,7 @@ pub struct AppSettings {
     pub window_height: Option<u32>,
     pub hide_titlebar: bool,
     pub device_model: DeviceModel,
+    pub orientation: Orientation,
 }
 
 impl DeviceModel {
@@ -42,6 +53,27 @@ impl DeviceModel {
             "iphone" => Ok(Self::Iphone),
             "ipad" => Ok(Self::Ipad),
             other => Err(format!("unknown device {other:?} (use default, iphone or ipad)")),
+        }
+    }
+}
+
+impl Orientation {
+    /// The names `--orientation` and the saved JSON use.
+    pub fn parse(name: &str) -> Result<Self, String> {
+        match name {
+            "default" => Ok(Self::Default),
+            "portrait" => Ok(Self::Portrait),
+            "landscape" => Ok(Self::Landscape),
+            other => Err(format!("unknown orientation {other:?} (use default, portrait or landscape)")),
+        }
+    }
+
+    /// The name the saved JSON and `paplay settings` use.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Portrait => "portrait",
+            Self::Landscape => "landscape",
         }
     }
 }
@@ -200,6 +232,7 @@ mod tests {
         assert_eq!(d.window_width, None);
         assert!(!d.hide_titlebar);
         assert_eq!(d.device_model, DeviceModel::Default);
+        assert_eq!(d.orientation, Orientation::Default);
         assert!(d.is_default());
     }
 
@@ -210,26 +243,75 @@ mod tests {
             window_height: Some(600),
             hide_titlebar: true,
             device_model: DeviceModel::Ipad,
+            orientation: Orientation::Landscape,
         };
         let v: serde_json::Value = serde_json::from_str(&s.to_json().unwrap()).unwrap();
         assert_eq!(v["windowWidth"], 800);
         assert_eq!(v["windowHeight"], 600);
         assert_eq!(v["hideTitlebar"], true);
         assert_eq!(v["deviceModel"], "ipad");
+        assert_eq!(v["orientation"], "landscape");
         let default: serde_json::Value = serde_json::to_value(AppSettings::default()).unwrap();
         assert!(default["windowWidth"].is_null());
         assert_eq!(default["deviceModel"], "default");
+        assert_eq!(default["orientation"], "default");
     }
 
     #[test]
     fn roundtrips_and_fills_missing_fields() {
         for model in [DeviceModel::Default, DeviceModel::Iphone, DeviceModel::Ipad] {
-            let s = AppSettings { window_width: Some(300), window_height: Some(400), hide_titlebar: true, device_model: model };
-            assert_eq!(serde_json::from_str::<AppSettings>(&s.to_json().unwrap()).unwrap(), s);
+            for orientation in [Orientation::Default, Orientation::Portrait, Orientation::Landscape] {
+                let s = AppSettings {
+                    window_width: Some(300),
+                    window_height: Some(400),
+                    hide_titlebar: true,
+                    device_model: model,
+                    orientation,
+                };
+                assert_eq!(serde_json::from_str::<AppSettings>(&s.to_json().unwrap()).unwrap(), s);
+            }
         }
         let partial: AppSettings = serde_json::from_str(r#"{"hideTitlebar":true}"#).unwrap();
         assert!(partial.hide_titlebar && partial.window_width.is_none());
         assert!(serde_json::from_str::<AppSettings>(r#"{"deviceModel":"tablet"}"#).is_err());
+        assert!(serde_json::from_str::<AppSettings>(r#"{"orientation":"sideways"}"#).is_err());
+    }
+
+    #[test]
+    fn files_saved_before_orientation_existed_still_load_as_default() {
+        let old = r#"{"windowWidth":800,"windowHeight":600,"hideTitlebar":true,"deviceModel":"ipad"}"#;
+        let loaded: AppSettings = serde_json::from_str(old).unwrap();
+        assert_eq!(loaded.orientation, Orientation::Default);
+        assert_eq!(loaded.device_model, DeviceModel::Ipad);
+        // Also through the real load path
+        let tmp = TempDir::new().unwrap();
+        fs::write(tmp.0.join("com.example.old.json"), old).unwrap();
+        assert_eq!(load(&tmp.0, "com.example.old"), Some(loaded));
+        let only: AppSettings = serde_json::from_str(r#"{"orientation":"portrait"}"#).unwrap();
+        assert_eq!(only, AppSettings { orientation: Orientation::Portrait, ..Default::default() });
+    }
+
+    #[test]
+    fn a_non_default_orientation_alone_makes_settings_non_default() {
+        for o in [Orientation::Portrait, Orientation::Landscape] {
+            let s = AppSettings { orientation: o, ..Default::default() };
+            assert!(!s.is_default());
+            // Orientation needs no window size, and works with one
+            assert!(s.validate().is_ok());
+            assert!(AppSettings { orientation: o, ..sized() }.validate().is_ok());
+        }
+    }
+
+    #[test]
+    fn orientation_names() {
+        assert_eq!(Orientation::parse("default"), Ok(Orientation::Default));
+        assert_eq!(Orientation::parse("portrait"), Ok(Orientation::Portrait));
+        assert_eq!(Orientation::parse("landscape"), Ok(Orientation::Landscape));
+        assert!(Orientation::parse("Portrait").is_err() && Orientation::parse("").is_err());
+        for o in [Orientation::Default, Orientation::Portrait, Orientation::Landscape] {
+            assert_eq!(Orientation::parse(o.name()), Ok(o));
+            assert_eq!(serde_json::to_string(&o).unwrap(), format!("\"{}\"", o.name()));
+        }
     }
 
     #[test]
@@ -325,6 +407,14 @@ mod tests {
         assert_eq!(plan(Some(hidden()), false), RestorePlan { save: None, apply: Some(hidden()) });
         assert_eq!(plan(Some(both.clone()), true), RestorePlan { save: None, apply: Some(both) });
         assert_eq!(plan(Some(sized()), false), RestorePlan { save: None, apply: Some(sized()) });
+        // A saved orientation is carried over and counts as non-default on its own
+        let landscape = AppSettings { orientation: Orientation::Landscape, ..Default::default() };
+        assert_eq!(plan(Some(landscape.clone()), false), RestorePlan { save: None, apply: Some(landscape.clone()) });
+        let landscape_hidden = AppSettings { hide_titlebar: true, ..landscape.clone() };
+        assert_eq!(
+            plan(Some(landscape), true),
+            RestorePlan { save: Some(landscape_hidden.clone()), apply: Some(landscape_hidden) }
+        );
     }
 
     #[test]

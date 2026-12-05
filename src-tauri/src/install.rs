@@ -40,7 +40,7 @@ const LEGACY_HELPER_DYLIBS: [&str; 2] = ["PaPlayHideTitlebar.dylib", "RustCoverH
 pub const SETTINGS_FILE: &str = "paplay-settings.json";
 /// Same shape as `AppSettings` (src/settings.rs, which has a test pinning this string).
 pub const HIDE_TITLEBAR_SETTINGS_JSON: &str =
-    r#"{"windowWidth":null,"windowHeight":null,"hideTitlebar":true,"deviceModel":"default"}"#;
+    r#"{"windowWidth":null,"windowHeight":null,"hideTitlebar":true,"deviceModel":"default","orientation":"default"}"#;
 
 pub fn default_dest() -> PathBuf {
     home().join("Applications").join("PaPlay")

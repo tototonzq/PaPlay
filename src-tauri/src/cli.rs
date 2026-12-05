@@ -2,7 +2,7 @@
 
 use crate::install::{self, InstallOpts, Res};
 use crate::macho;
-use crate::settings::{self, AppSettings, DeviceModel};
+use crate::settings::{self, AppSettings, DeviceModel, Orientation};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -33,6 +33,8 @@ COMMANDS:
         --width <n> --height <n>  Window size in points (give both, or have both set)
         --device <default|iphone|ipad>
                               Device the app believes it runs on
+        --orientation <default|portrait|landscape>
+                              Orientation the app's window is held to
         --hide-titlebar       Hide the Mac title bar
         --show-titlebar       Show the Mac title bar again
         --reset               Back to the defaults (applied before the options above)
@@ -61,7 +63,7 @@ struct Args {
     opts: Vec<(String, String)>,
 }
 
-const VALUE_OPTS: &[&str] = &["--inject", "--entitlements", "--dest", "-o", "--width", "--height", "--device"];
+const VALUE_OPTS: &[&str] = &["--inject", "--entitlements", "--dest", "-o", "--width", "--height", "--device", "--orientation"];
 
 fn parse(raw: Vec<String>) -> Res<Args> {
     let mut a = Args { pos: vec![], flags: vec![], opts: vec![] };
@@ -217,6 +219,7 @@ struct SettingsEdit {
     width: Option<u32>,
     height: Option<u32>,
     device: Option<DeviceModel>,
+    orientation: Option<Orientation>,
     hide_titlebar: Option<bool>,
 }
 
@@ -240,6 +243,7 @@ impl SettingsEdit {
             width: side("--width")?,
             height: side("--height")?,
             device: a.opt("--device").map(|d| DeviceModel::parse(&d)).transpose()?,
+            orientation: a.opt("--orientation").map(|o| Orientation::parse(&o)).transpose()?,
             hide_titlebar,
         };
         if edit.show && (edit.changes_anything()) {
@@ -249,7 +253,7 @@ impl SettingsEdit {
     }
 
     fn changes_anything(&self) -> bool {
-        self.reset || self.width.is_some() || self.height.is_some() || self.device.is_some() || self.hide_titlebar.is_some()
+        self.reset || self.width.is_some() || self.height.is_some() || self.device.is_some() || self.orientation.is_some() || self.hide_titlebar.is_some()
     }
 
     /// `current` with this edit applied (`--reset` first, then the other options).
@@ -263,6 +267,9 @@ impl SettingsEdit {
         }
         if let Some(d) = self.device {
             s.device_model = d;
+        }
+        if let Some(o) = self.orientation {
+            s.orientation = o;
         }
         if let Some(h) = self.hide_titlebar {
             s.hide_titlebar = h;
@@ -291,7 +298,8 @@ fn describe(s: &AppSettings) -> String {
         DeviceModel::Ipad => "ipad",
     };
     format!(
-        "  window size: {size}\n  device:      {device}\n  title bar:   {}",
+        "  window size: {size}\n  device:      {device}\n  orientation: {}\n  title bar:   {}",
+        s.orientation.name(),
         if s.hide_titlebar { "hidden" } else { "shown" }
     )
 }
@@ -369,19 +377,25 @@ mod tests {
 
     #[test]
     fn parses_every_settings_option() {
-        let e = parse_edit(&["settings", "Demo", "--width", "800", "--height", "600", "--device", "ipad", "--hide-titlebar"]).unwrap();
+        let e = parse_edit(&["settings", "Demo", "--width", "800", "--height", "600", "--device", "ipad", "--orientation", "landscape", "--hide-titlebar"]).unwrap();
         assert_eq!(
             e,
             SettingsEdit {
                 width: Some(800),
                 height: Some(600),
                 device: Some(DeviceModel::Ipad),
+                orientation: Some(Orientation::Landscape),
                 hide_titlebar: Some(true),
                 ..Default::default()
             }
         );
         let e = parse_edit(&["settings", "Demo", "--show-titlebar", "--reset"]).unwrap();
         assert!(e.reset && e.hide_titlebar == Some(false));
+        for (name, want) in [("default", Orientation::Default), ("portrait", Orientation::Portrait), ("landscape", Orientation::Landscape)] {
+            let e = parse_edit(&["settings", "Demo", "--orientation", name]).unwrap();
+            assert_eq!(e, SettingsEdit { orientation: Some(want), ..Default::default() });
+            assert!(e.changes_anything());
+        }
         let none = parse_edit(&["settings", "Demo"]).unwrap();
         assert!(!none.changes_anything());
     }
@@ -393,6 +407,10 @@ mod tests {
             &["settings", "A", "--width", "-5"],
             &["settings", "A", "--width"],
             &["settings", "A", "--device", "tablet"],
+            &["settings", "A", "--orientation", "sideways"],
+            &["settings", "A", "--orientation", "Portrait"],
+            &["settings", "A", "--orientation"],
+            &["settings", "A", "--show", "--orientation", "portrait"],
             &["settings", "A", "--hide-titlebar", "--show-titlebar"],
             &["settings", "A", "--show", "--reset"],
             &["settings", "A", "--show", "--width", "300"],
@@ -410,6 +428,7 @@ mod tests {
             window_height: Some(600),
             hide_titlebar: true,
             device_model: DeviceModel::Iphone,
+            orientation: Orientation::Portrait,
         };
         let e = parse_edit(&["settings", "A", "--width", "1000", "--show-titlebar"]).unwrap();
         assert_eq!(
@@ -417,7 +436,25 @@ mod tests {
             AppSettings { window_width: Some(1000), hide_titlebar: false, ..current.clone() }
         );
         let e = parse_edit(&["settings", "A", "--reset", "--device", "ipad"]).unwrap();
-        assert_eq!(e.apply_to(current), AppSettings { device_model: DeviceModel::Ipad, ..Default::default() });
+        assert_eq!(e.apply_to(current.clone()), AppSettings { device_model: DeviceModel::Ipad, ..Default::default() });
+        // Orientation is merged on its own, leaving everything else alone
+        let e = parse_edit(&["settings", "A", "--orientation", "landscape"]).unwrap();
+        assert_eq!(e.apply_to(current.clone()), AppSettings { orientation: Orientation::Landscape, ..current.clone() });
+        // Without --orientation it is kept; --reset alone clears it
+        let e = parse_edit(&["settings", "A", "--width", "900", "--height", "700"]).unwrap();
+        assert_eq!(e.apply_to(current.clone()).orientation, Orientation::Portrait);
+        let e = parse_edit(&["settings", "A", "--reset"]).unwrap();
+        assert_eq!(e.apply_to(current.clone()), AppSettings::default());
+        // --reset is applied first, so an orientation given with it wins
+        let e = parse_edit(&["settings", "A", "--reset", "--orientation", "landscape"]).unwrap();
+        assert_eq!(e.apply_to(current), AppSettings { orientation: Orientation::Landscape, ..Default::default() });
+    }
+
+    #[test]
+    fn describe_prints_the_orientation_line() {
+        assert!(describe(&AppSettings::default()).contains("orientation: default"));
+        let s = AppSettings { orientation: Orientation::Portrait, ..Default::default() };
+        assert!(describe(&s).contains("orientation: portrait"));
     }
 
     #[test]

@@ -44,6 +44,7 @@ cp src-tauri/target/release/paplay /usr/local/bin/   # optional
 Right-click an app in the library (or in the sidebar) and choose **Settings…** to change how that one app launches:
 
 - **Window size**: a width and height in points (200 to 10000 each). Converted iOS apps can open in a window far larger than they were designed for. Set both, or leave both empty to keep the app's own size. Sizes are UIKit points: a Mac Catalyst window shows them at about 0.77×, so 430×932 appears as roughly 332×717 on screen. The window can still be resized afterwards. The presets fill in an iPhone (430×932) or iPad (1024×1366) size.
+- **Orientation**: *App default*, *Portrait* or *Landscape*. Portrait makes the window taller than wide, Landscape wider than tall. It is applied to the size above, or to the app's own default size if none is set, so it works with or without a size. In the dialog, the iPhone and iPad presets swap their width and height when Landscape is selected (for example iPhone 932×430).
 - **Device model**: *App default*, *iPhone* or *iPad*. This is the device the app thinks it is running on, for apps that lay themselves out differently per device. It changes the model string the app reads (`UIDevice.model`, `uname`, `sysctl hw.machine`/`hw.model`) but not the UI idiom: telling an app it is on an iPhone idiom made the tested app hang at launch, so the idiom is left alone.
 - **Hide title bar**: hides the Mac title bar. Use it for apps whose top buttons are cut off under it.
 
@@ -107,19 +108,21 @@ Settings are saved in `~/Library/Application Support/com.paplay.app/config.json`
 `settings` usage:
 
 ```
-paplay settings <app> [--width N --height N] [--device default|iphone|ipad] [--hide-titlebar|--show-titlebar] [--reset] [--show]
+paplay settings <app> [--width N --height N] [--device default|iphone|ipad] [--orientation default|portrait|landscape] [--hide-titlebar|--show-titlebar] [--reset] [--show]
 ```
 
 - `<app>` is a name, a bundle ID or the path of a `.app`, like for `run`.
 - With no options (or with `--show`) it only prints the app's current settings.
 - `--width N --height N` sets the window size in points. Give both; each must be from 200 to 10000.
 - `--device default|iphone|ipad` sets the device model the app believes it runs on.
+- `--orientation default|portrait|landscape` makes the window taller than wide (`portrait`) or wider than tall (`landscape`). It applies to the size from `--width`/`--height`, or to the app's own default size if none is set.
 - `--hide-titlebar` / `--show-titlebar` hides or shows the Mac title bar.
 - `--reset` goes back to the defaults, before the other options in the same command are applied.
 - Changes apply the next time the app launches, and they are saved the same way as in the Settings… dialog.
 
 ```bash
 paplay settings "My Game" --width 430 --height 932 --device iphone
+paplay settings "My Game" --orientation landscape
 paplay settings "My Game" --reset --hide-titlebar
 paplay settings "My Game" --show
 ```

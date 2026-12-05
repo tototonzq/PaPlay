@@ -4,14 +4,14 @@ type: learning
 title: "PaPlayHelper runtime facts on a converted app: window size, title bar and uname/sysctl spoof work; spoofing idiom=phone hangs the app; UIWindow-transform zoom clips content"
 status: approved
 tags: [paplay, helper, catalyst]
-keys: [helper spoof iphone app hangs, window size points 0.77, ui zoom catalyst, paplay_helper runtime test, interpose works]
-files: ["src-tauri/helpers/paplay_helper.m:85"]
-verified: ["code:src-tauri/helpers/paplay_helper.m:85", "query:launched a scratchpad copy of PineDrama (fake bundle id) with settings JSON and read window bounds via CGWindowListCopyWindowInfo plus an in-app probe dylib"]
+keys: [helper spoof iphone app hangs, window size points 0.77, ui zoom catalyst, paplay_helper runtime test, interpose works, orientation portrait landscape, window orientation setting, paplay orientation]
+files: ["src-tauri/helpers/paplay_helper.m:85", "src-tauri/helpers/paplay_helper.m:71"]
+verified: ["code:src-tauri/helpers/paplay_helper.m:71", "query:launched a scratchpad copy of PineDrama with orientation settings and measured window bounds"]
 verifiedAt: 2026-12-05
 author: txnq
 costTokens: 100147
 costMinutes: 11
-commit: 8e26e32e9a61
+commit: 662ac906e2d2
 created: 2026-12-05
 updated: 2026-12-05
 ---
@@ -25,3 +25,11 @@ updated: 2026-12-05
 - "UI zoom" by setting UIWindow.bounds = scene/z plus transform scale z (z=1.3) does enlarge text but the app's login sheet got clipped (buttons cut off) and it needs a 0.5s re-apply timer. Not shipped; the 0.77 scale itself is applied by macOS and is not changeable from the app.
 ## Watch out
 - Test only on a copy with a different CFBundleIdentifier so the real app's container is untouched; re-sign with --preserve-metadata=entitlements (see learning-2026-011-50e4).
+
+## Update 2026-12-05 — PaPlayHelper orientation: portrait/landscape reshape the window size (explicit size or the app's opening window)
+
+## Decided
+- A Catalyst window has no device rotation, so "orientation" = window shape: PPSizeWindow (paplay_helper.m) swaps the explicit width/height, or the scene bounds at launch when no size is set, so portrait is taller-than-wide and landscape wider-than-tall.
+- Measured on the copy: portrait with no size -> 592x788 on screen (scene 768x1024 x0.77); landscape+430x932 -> 718x332 (932x430 pts); portrait+1024x768 -> 592x788.
+## Watch out
+- Without an explicit size the base is the window the app opens with (about 1024x768 in the tested app), not its later size; an empty scene at connect time is skipped until a later notification.

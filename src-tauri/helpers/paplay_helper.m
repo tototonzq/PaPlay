@@ -1,7 +1,8 @@
 // Injected into converted apps by `paplay install` (copied to Frameworks/PaPlayHelper.dylib).
 // Applies the per-app settings stored in the bundle's `paplay-settings.json` at launch:
 //   { "windowWidth": number|null, "windowHeight": number|null,
-//     "hideTitlebar": bool, "deviceModel": "default"|"iphone"|"ipad" }
+//     "hideTitlebar": bool, "deviceModel": "default"|"iphone"|"ipad",
+//     "orientation": "default"|"portrait"|"landscape" }
 // Every key is optional; a missing file, missing key or invalid JSON means "do nothing".
 #import <TargetConditionals.h>
 #import <UIKit/UIKit.h>
@@ -19,6 +20,7 @@
 // without touching ObjC (they may run before our constructor, so every field defaults to "off").
 static BOOL gHideTitlebar = NO;
 static CGFloat gWinW = 0, gWinH = 0;
+static int gOrient = 0;                  // 0 = leave as is, 1 = portrait (taller than wide), 2 = landscape
 static const char *gMachine = NULL;      // spoofed hw.machine / utsname.machine, NULL = real one
 static const char *gBoard = NULL;        // spoofed hw.model (board id), NULL = real one
 static NSString *gModel = nil;           // spoofed -[UIDevice model]
@@ -52,12 +54,25 @@ static void PPHideTitlebar(UIWindowScene *scene) {
 
 // Window size: macOS only resizes the window when the restrictions force it, so pin min == max
 // to the requested size first, then relax the limits so the user can still resize freely.
+// Orientation reshapes that size (the explicit one, or the app's own default window when none is
+// set): a Catalyst window has no device rotation, so "portrait"/"landscape" is just taller-than-wide
+// or wider-than-tall.
 static void PPSizeWindow(UIWindowScene *scene) {
     static NSHashTable *done;   // once per scene; weak so closed windows don't leak
     if (!done) done = [NSHashTable weakObjectsHashTable];
     if ([done containsObject:scene]) return;
-    [done addObject:scene];
     CGSize size = CGSizeMake(gWinW, gWinH);
+    if (!(size.width > 0 && size.height > 0)) {
+        // No explicit size: start from the window the app opened with. Early notifications can still
+        // report an empty scene, so wait for a later one instead of marking it done.
+        size = scene.coordinateSpace.bounds.size;
+        if (size.width < 100 || size.height < 100) return;
+    }
+    if (gOrient) {
+        CGFloat lo = MIN(size.width, size.height), hi = MAX(size.width, size.height);
+        size = gOrient == 1 ? CGSizeMake(lo, hi) : CGSizeMake(hi, lo);
+    }
+    [done addObject:scene];
     UISceneSizeRestrictions *r = scene.sizeRestrictions;
     if (!r) return;
     r.minimumSize = size;
@@ -77,7 +92,7 @@ static void PPApplyScene(UIScene *scene) {
     if (![scene.session.role isEqualToString:UIWindowSceneSessionRoleApplication]) return;
     UIWindowScene *ws = (UIWindowScene *)scene;
     if (gHideTitlebar) PPHideTitlebar(ws);
-    if (gWinW > 0 && gWinH > 0) PPSizeWindow(ws);
+    if ((gWinW > 0 && gWinH > 0) || gOrient) PPSizeWindow(ws);
 }
 
 // Device spoof: apps branch on the model string to pick phone vs tablet layouts.
@@ -210,10 +225,15 @@ __attribute__((constructor)) static void PPHelperInit(void) {
         gHideTitlebar = [s[@"hideTitlebar"] isKindOfClass:NSNumber.class] && [s[@"hideTitlebar"] boolValue];
         gWinW = PPNumber(s[@"windowWidth"]);
         gWinH = PPNumber(s[@"windowHeight"]);
+        id ori = s[@"orientation"];
+        if ([ori isKindOfClass:NSString.class]) {
+            NSString *o = [ori lowercaseString];
+            gOrient = [o isEqualToString:@"portrait"] ? 1 : [o isEqualToString:@"landscape"] ? 2 : 0;
+        }
         id dm = s[@"deviceModel"];
         if ([dm isKindOfClass:NSString.class]) PPSpoofDevice([dm lowercaseString]);
 
-        if (!gHideTitlebar && !(gWinW > 0 && gWinH > 0)) return;
+        if (!gHideTitlebar && !(gWinW > 0 && gWinH > 0) && !gOrient) return;
         NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
         void (^handler)(NSNotification *) = ^(NSNotification *n) { PPApplyScene(n.object); };
         [nc addObserverForName:UISceneWillConnectNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:handler];
