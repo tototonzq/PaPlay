@@ -6,6 +6,7 @@ import { Tooltip } from "./Tooltip";
 export { Tooltip, TooltipProvider, TooltipRoot, TooltipTrigger, TooltipContent } from "./Tooltip";
 export { Button } from "./Button";
 export { Input } from "./Input";
+export { ContextMenu, type ContextMenuEntry } from "./ContextMenu";
 export { Switch } from "./Switch";
 export { SwitchRow } from "./SwitchRow";
 export { Toaster } from "./Toaster";

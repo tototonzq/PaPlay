@@ -1,5 +1,5 @@
 {
-  "0": "AboutSettingsSection.tsx",
+  "0": "SettingsPage.tsx",
   "1": "macho.rs",
   "2": "learning-2026-005-e233-paplay-install-hardening-bundle-id-check-before-da.md",
   "3": "package.json",
@@ -7,7 +7,7 @@
   "5": "PaPlay",
   "6": "paplay",
   "7": "install.rs",
-  "8": "AppDetailPage.tsx",
+  "8": "GeneralSettingsSection.tsx",
   "9": "tauri.conf.json",
   "10": "ui/index.tsx",
   "11": "compilerOptions",
@@ -30,10 +30,11 @@
   "28": "AppearanceSettingsSection.tsx",
   "29": "icons/index.tsx",
   "30": "MachError",
-  "31": "GeneralSettingsSection.tsx",
+  "31": "IpaCard.tsx",
   "32": "learning-2026-004-8508-rustcover-was-renamed-paplay-cli-paplay-id-com-pap.md",
-  "33": "InstallPage.tsx",
+  "33": "App.tsx",
   "34": "learning-2026-009-11c9-paplay-app-icons-ios-icon-pngs-are-cgbi-so-app-ico.md",
-  "35": "App.tsx",
-  "36": "apps.ts"
+  "35": "InstallPage.tsx",
+  "36": "AppDetailPage.tsx",
+  "37": "learning-2026-010-a4e0-paplay-right-click-native-webview-menu-is-hidden-i.md"
 }

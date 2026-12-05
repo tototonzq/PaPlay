@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApps } from "../../context/AppsContext";
+import { useAppMenu } from "../../context/AppMenuContext";
 import { IconButton, Input } from "../ui";
 import { DownloadIcon, LayoutGridIcon, PlusIcon, SearchIcon, SearchOffIcon, XIcon } from "../icons";
 import { SidebarRow, SidebarSectionHeader, useCollapsedSection } from "../sidebar/SidebarSection";
@@ -16,6 +17,7 @@ interface SidebarProps {
 
 export const Sidebar = memo(function Sidebar({ view, onNavigate, onOpenSettings }: SidebarProps) {
   const { apps } = useApps();
+  const openAppMenu = useAppMenu();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -143,6 +145,7 @@ export const Sidebar = memo(function Sidebar({ view, onNavigate, onOpenSettings 
                   label={app.name}
                   isSelected={view.kind === "app" && view.path === app.path}
                   onClick={() => onNavigate({ kind: "app", path: app.path })}
+                  onContextMenu={(event) => openAppMenu(event, app)}
                 />
               ))}
               {visibleApps.length === 0 && (

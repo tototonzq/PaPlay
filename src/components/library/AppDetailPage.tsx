@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useAppsActions } from "../../context/AppsContext";
+import { useAppMenu } from "../../context/AppMenuContext";
 import { Button, IconButton } from "../ui";
 import { ExternalLinkIcon, FolderIcon, PlayIcon, TerminalIcon, TrashIcon } from "../icons";
 import { Page, Section } from "../layout/Page";
@@ -16,6 +17,7 @@ interface AppDetailPageProps {
 export function AppDetailPage({ app, onRemoved }: AppDetailPageProps) {
   const { launch, uninstall, reveal } = useAppsActions();
   const [removeOpen, setRemoveOpen] = useState(false);
+  const openAppMenu = useAppMenu();
 
   const handleRemove = async (withData: boolean) => {
     if (await uninstall(app, withData)) onRemoved();
@@ -23,7 +25,7 @@ export function AppDetailPage({ app, onRemoved }: AppDetailPageProps) {
 
   return (
     <Page>
-      <div className="flex items-center gap-4 pb-6">
+      <div className="flex items-center gap-4 pb-6" onContextMenu={(e) => openAppMenu(e, app)}>
         <AppAvatar name={app.name} bundleId={app.bundleId} path={app.path} version={app.version} size="lg" />
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl font-medium text-text truncate">{app.name}</h1>

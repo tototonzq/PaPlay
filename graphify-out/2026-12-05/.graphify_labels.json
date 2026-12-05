@@ -1,5 +1,4 @@
 {
-  "0": "SidebarSection.tsx",
   "1": "macho.rs",
   "2": "learning-2026-005-e233-paplay-install-hardening-bundle-id-check-before-da.md",
   "3": "package.json",
@@ -7,7 +6,6 @@
   "5": "PaPlay",
   "6": "paplay",
   "7": "install.rs",
-  "8": "App.tsx",
   "9": "tauri.conf.json",
   "10": "ui/index.tsx",
   "11": "compilerOptions",
@@ -27,13 +25,10 @@
   "25": "vite-env.d.ts",
   "26": "learning-2026-007-bf77-paplay-build-run-tauri-build-command-cli-vs-gui-by.md",
   "27": "learning-2026-008-32aa-paplay-performance-zero-copy-mach-o-parse-no-doubl.md",
-  "28": "AppearanceSettingsSection.tsx",
-  "29": "SettingsPage.tsx",
+  "28": "ThemeContext.tsx",
+  "29": "icons/index.tsx",
   "30": "MachError",
-  "31": "GeneralSettingsSection.tsx",
+  "31": "InstallPage.tsx",
   "32": "learning-2026-004-8508-rustcover-was-renamed-paplay-cli-paplay-id-com-pap.md",
-  "33": "icons/index.tsx",
-  "34": "learning-2026-009-11c9-paplay-app-icons-ios-icon-pngs-are-cgbi-so-app-ico.md",
-  "35": "InstallPage.tsx",
-  "36": "AppAvatar.tsx"
+  "34": "learning-2026-009-11c9-paplay-app-icons-ios-icon-pngs-are-cgbi-so-app-ico.md"
 }

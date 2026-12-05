@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1796414579.0065098,
-    "seen": 1796414615.867867,
-    "ast_hash": "45b037dee741d819a85b73716587d071",
+    "mtime": 1796444544.3475156,
+    "seen": 1796444564.279868,
+    "ast_hash": "d8d53312bb7896bbdac75450f168e4ad",
     "semantic_hash": ""
   },
   "src/components/icons/index.tsx": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/Sidebar.tsx": {
-    "mtime": 1796444096.8759315,
-    "seen": 1796444116.849838,
-    "ast_hash": "fc2e084d7f1ccbd55ea0f7d0e4a0aa5b",
+    "mtime": 1796444550.6651669,
+    "seen": 1796444564.2798731,
+    "ast_hash": "f2af77fe57e39bec27f1a8383932980c",
     "semantic_hash": ""
   },
   "src/components/library/AppAvatar.tsx": {
@@ -126,15 +126,15 @@
     "semantic_hash": ""
   },
   "src/components/library/AppDetailPage.tsx": {
-    "mtime": 1796444096.8782315,
-    "seen": 1796444116.8498392,
-    "ast_hash": "5e66c8e46eb43da5ada196258a8cbfb9",
+    "mtime": 1796444544.348126,
+    "seen": 1796444564.279874,
+    "ast_hash": "13e1bded989d8d84a0e75d871bdbbe22",
     "semantic_hash": ""
   },
   "src/components/library/LibraryPage.tsx": {
-    "mtime": 1796444096.8738623,
-    "seen": 1796444116.8498392,
-    "ast_hash": "9d1e3694178e4267dfc4f9d19d12e6db",
+    "mtime": 1796444544.3480487,
+    "seen": 1796444564.279875,
+    "ast_hash": "3fa2ede383ffcc5ace1d4e66d28f0e76",
     "semantic_hash": ""
   },
   "src/components/library/RemoveAppDialog.tsx": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "src/components/sidebar/SidebarSection.tsx": {
-    "mtime": 1796412956.8359268,
-    "seen": 1796413101.532567,
-    "ast_hash": "cb533bd23baea7889bea5ff323e9fe4d",
+    "mtime": 1796444547.4505436,
+    "seen": 1796444564.279878,
+    "ast_hash": "a6f855d1604d3d4488667dd75f20969a",
     "semantic_hash": ""
   },
   "src/components/ui/AlertDialog.tsx": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "src/components/ui/index.tsx": {
-    "mtime": 1796413729.7007413,
-    "seen": 1796413906.293914,
-    "ast_hash": "6bb9928b0b0998b0665fbc6fbd2746be",
+    "mtime": 1796444544.329851,
+    "seen": 1796444564.279883,
+    "ast_hash": "239ae27aa924935181890336d34ed90b",
     "semantic_hash": ""
   },
   "src/context/AppsContext.tsx": {
@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "src/main.tsx": {
-    "mtime": 1796411075.6928494,
-    "seen": 1796412523.2561128,
-    "ast_hash": "a4ee2d533e847d121f0bdc60ae2b0161",
+    "mtime": 1796444389.4747055,
+    "seen": 1796444564.2798872,
+    "ast_hash": "aa300f9d9abd1bb5d2600812c9b5dac4",
     "semantic_hash": ""
   },
   "src/services/apps.ts": {
@@ -444,9 +444,27 @@
     "semantic_hash": ""
   },
   ".kg/learning/learning-2026-009-11c9-paplay-app-icons-ios-icon-pngs-are-cgbi-so-app-ico.md": {
-    "mtime": 1796444124.9734666,
-    "seen": 1796444133.114872,
-    "ast_hash": "15bc967fe23ad668f6f226b77353a519",
+    "mtime": 1796444221.2523417,
+    "seen": 1796444225.092056,
+    "ast_hash": "4001a2dd2b8af63987b869851c1515ee",
+    "semantic_hash": ""
+  },
+  "CleanShot 2026-12-05 at 11.17.59@2x.png": {
+    "mtime": 1796444287.4859266,
+    "seen": 1796444315.6754282,
+    "ast_hash": "2677018c03fb9ca40babc85bfadc86b3",
+    "semantic_hash": ""
+  },
+  "src/components/ui/ContextMenu.tsx": {
+    "mtime": 1796444544.3160121,
+    "seen": 1796444564.27988,
+    "ast_hash": "7ffb49d9647254303d2e6160099a7ea9",
+    "semantic_hash": ""
+  },
+  "src/context/AppMenuContext.tsx": {
+    "mtime": 1796444544.333754,
+    "seen": 1796444564.279883,
+    "ast_hash": "695bbefe43f1edcc5722c0b474c4e2ac",
     "semantic_hash": ""
   }
 }

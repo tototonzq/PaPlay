@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { useApps, useAppsActions } from "../../context/AppsContext";
+import { useAppMenu } from "../../context/AppMenuContext";
 import { Button, IconButton } from "../ui";
 import { PackageIcon, PlayIcon, PlusIcon, SpinnerIcon } from "../icons";
 import { Page, PageTitle } from "../layout/Page";
@@ -48,11 +49,13 @@ export function LibraryPage({ onNavigate }: LibraryPageProps) {
 
 const AppCard = memo(function AppCard({ app, onOpen }: { app: InstalledApp; onOpen: () => void }) {
   const { launch } = useAppsActions();
+  const openAppMenu = useAppMenu();
   return (
     <div
       role="button"
       tabIndex={0}
       onClick={onOpen}
+      onContextMenu={(e) => openAppMenu(e, app)}
       onKeyDown={(e) => e.key === "Enter" && onOpen()}
       className="group flex items-center gap-2.5 p-2.5 rounded-[10px] border border-border hover:bg-bg-muted cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent animate-fade-in-up"
     >

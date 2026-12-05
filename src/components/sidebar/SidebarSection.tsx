@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { ChevronDownIcon } from "../icons";
 
@@ -72,9 +72,10 @@ interface SidebarRowProps {
   meta?: string;
   isSelected?: boolean;
   onClick?: () => void;
+  onContextMenu?: (event: MouseEvent<HTMLDivElement>) => void;
 }
 
-export const SidebarRow = memo(function SidebarRow({ icon, label, meta, isSelected = false, onClick }: SidebarRowProps) {
+export const SidebarRow = memo(function SidebarRow({ icon, label, meta, isSelected = false, onClick, onContextMenu }: SidebarRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -87,6 +88,7 @@ export const SidebarRow = memo(function SidebarRow({ icon, label, meta, isSelect
       role="button"
       tabIndex={-1}
       onClick={onClick}
+      onContextMenu={onContextMenu}
       className={cn(
         "flex items-center gap-1.5 py-1.5 pl-2 pr-2 rounded-md select-none",
         onClick ? "cursor-pointer" : "cursor-default",

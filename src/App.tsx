@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { toast } from "sonner";
 import { AppsProvider, useApps } from "./context/AppsContext";
+import { AppMenuProvider } from "./context/AppMenuContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { Toaster, TooltipProvider } from "./components/ui";
 import { Sidebar } from "./components/layout/Sidebar";
@@ -135,7 +136,9 @@ export default function App() {
     <ThemeProvider>
       <TooltipProvider>
         <AppsProvider>
-          <AppContent />
+          <AppMenuProvider>
+            <AppContent />
+          </AppMenuProvider>
           <Toaster />
         </AppsProvider>
       </TooltipProvider>
