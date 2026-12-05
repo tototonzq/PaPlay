@@ -1,5 +1,5 @@
 {
-  "0": "GeneralSettingsSection.tsx",
+  "0": "InstallPage.tsx",
   "1": "macho.rs",
   "2": "learning-2026-005-e233-paplay-install-hardening-bundle-id-check-before-da.md",
   "3": "package.json",
@@ -28,13 +28,16 @@
   "26": "learning-2026-007-bf77-paplay-build-run-tauri-build-command-cli-vs-gui-by.md",
   "27": "learning-2026-008-32aa-paplay-performance-zero-copy-mach-o-parse-no-doubl.md",
   "28": "settings.rs",
-  "29": "AppSettingsDialog.tsx",
+  "29": "GeneralSettingsSection.tsx",
   "30": "MachError",
-  "31": "IpaCard.tsx",
+  "31": "apps.ts",
   "32": "learning-2026-004-8508-rustcover-was-renamed-paplay-cli-paplay-id-com-pap.md",
   "33": "icons/index.tsx",
   "34": "learning-2026-009-11c9-paplay-app-icons-ios-icon-pngs-are-cgbi-so-app-ico.md",
-  "35": "InstallPage.tsx",
-  "36": "AppDetailPage.tsx",
-  "37": "learning-2026-010-a4e0-paplay-right-click-native-webview-menu-is-hidden-i.md"
+  "35": "AppDetailPage.tsx",
+  "36": "App.tsx",
+  "37": "learning-2026-010-a4e0-paplay-right-click-native-webview-menu-is-hidden-i.md",
+  "38": "SidebarSection.tsx",
+  "39": "ls-cat-kglearning-grep.md",
+  "40": "learning-2026-011-50e4-re-signing-an-installed-paplay-app-must-use-preser.md"
 }

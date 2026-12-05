@@ -1,8 +1,8 @@
 {
   "README.md": {
-    "mtime": 1796446445.2540822,
-    "seen": 1796446473.019982,
-    "ast_hash": "b032d38c37e326bfc66da92ee5c004ad",
+    "mtime": 1796449065.8196757,
+    "seen": 1796449082.8545349,
+    "ast_hash": "e286952eb9c82d2c367184850b7fd47d",
     "semantic_hash": ""
   },
   ".claude/settings.local.json": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "src-tauri/helpers/paplay_helper.m": {
-    "mtime": 1796447944.3268647,
-    "seen": 1796448247.5052748,
-    "ast_hash": "259f8f0c813e69ac5f336cb4516eae4d",
+    "mtime": 1796448668.5494833,
+    "seen": 1796449082.854497,
+    "ast_hash": "e28ec925565c1e6770596e95e9ba3e95",
     "semantic_hash": ""
   },
   "src/components/library/AppSettingsDialog.tsx": {
@@ -495,6 +495,18 @@
     "mtime": 1796447716.973038,
     "seen": 1796447721.015336,
     "ast_hash": "ff497a0677c8b46dd22ceb5812743640",
+    "semantic_hash": ""
+  },
+  ".kg/learning/learning-2026-011-50e4-re-signing-an-installed-paplay-app-must-use-preser.md": {
+    "mtime": 1796448393.8833318,
+    "seen": 1796448398.738013,
+    "ast_hash": "9574e416b59c3a790a152281c1706fd3",
+    "semantic_hash": ""
+  },
+  ".kg/learning/learning-2026-012-53bb-paplayhelper-runtime-facts-on-a-converted-app-wind.md": {
+    "mtime": 1796449076.0529883,
+    "seen": 1796449082.8545332,
+    "ast_hash": "4264f692f9432b6f85d19442a81cc5eb",
     "semantic_hash": ""
   }
 }
