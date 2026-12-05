@@ -56,7 +56,7 @@ const AppCard = memo(function AppCard({ app, onOpen }: { app: InstalledApp; onOp
       onKeyDown={(e) => e.key === "Enter" && onOpen()}
       className="group flex items-center gap-2.5 p-2.5 rounded-[10px] border border-border hover:bg-bg-muted cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent animate-fade-in-up"
     >
-      <AppAvatar name={app.name} bundleId={app.bundleId} />
+      <AppAvatar name={app.name} bundleId={app.bundleId} path={app.path} version={app.version} />
       <div className="flex-1 min-w-0">
         <div className="text-sm font-medium text-text truncate">{app.name}</div>
         <div className="text-xs text-text-muted truncate">

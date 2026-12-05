@@ -1,21 +1,21 @@
 # Graph Report - rustcover  (2026-12-05)
 
 ## Corpus Check
-- 66 files · ~24,585 words
+- 68 files · ~25,923 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 523 nodes · 1283 edges · 37 communities (22 shown, 13 thin omitted)
+- 541 nodes · 1328 edges · 37 communities (21 shown, 14 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 11 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `eb2e0e35`
+- Built from commit: `c1b91308`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- icons/index.tsx
+- SidebarSection.tsx
 - macho.rs
 - learning-2026-005-e233-paplay-install-hardening-bundle-id-check-before-da.md
 - package.json
@@ -23,9 +23,9 @@
 - PaPlay
 - paplay
 - install.rs
-- ui/index.tsx
+- App.tsx
 - tauri.conf.json
-- GeneralSettingsSection.tsx
+- ui/index.tsx
 - compilerOptions
 - cli.rs
 - learning-2026-006-d685-paplay-gui-installpage-kept-mounted-backend-single.md
@@ -40,16 +40,16 @@
 - AGENTS.md
 - CLAUDE.md
 - learning-2026-007-bf77-paplay-build-run-tauri-build-command-cli-vs-gui-by.md
-- InstallPage.tsx
+- learning-2026-008-32aa-paplay-performance-zero-copy-mach-o-parse-no-doubl.md
 - AppearanceSettingsSection.tsx
-- AppDetailPage.tsx
+- SettingsPage.tsx
 - MachError
-- IpaCard.tsx
+- GeneralSettingsSection.tsx
 - learning-2026-004-8508-rustcover-was-renamed-paplay-cli-paplay-id-com-pap.md
-- dependencies
-- apps.ts
-- devDependencies
-- scripts
+- icons/index.tsx
+- learning-2026-009-11c9-paplay-app-icons-ios-icon-pngs-are-cgbi-so-app-ico.md
+- InstallPage.tsx
+- AppAvatar.tsx
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 33 edges
@@ -60,8 +60,8 @@
 6. `install()` - 16 edges
 7. `compilerOptions` - 16 edges
 8. `Args` - 15 edges
-9. `run()` - 13 edges
-10. `sign_app()` - 13 edges
+9. `run()` - 14 edges
+10. `s()` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `macho_kind()` --calls--> `classify()`  [INFERRED]
@@ -78,23 +78,23 @@
 ## Import Cycles
 - None detected.
 
-## Communities (37 total, 13 thin omitted)
+## Communities (37 total, 14 thin omitted)
 
-### Community 0 - "icons/index.tsx"
-Cohesion: 0.11
-Nodes (26): ArrowLeftIcon(), DownloadIcon(), FolderIcon(), IconProps, InfoIcon(), LayoutGridIcon(), PlusIcon(), SearchIcon() (+18 more)
+### Community 0 - "SidebarSection.tsx"
+Cohesion: 0.25
+Nodes (8): ChevronDownIcon(), loadCollapsedSections(), SidebarRow, SidebarRowProps, SidebarSectionHeader(), SidebarSectionHeaderProps, SidebarSectionId, useCollapsedSection()
 
 ### Community 1 - "macho.rs"
 Cohesion: 0.13
 Nodes (33): R, Range, arm64_range(), be32(), be64(), build_version_cmd(), classify(), Cmd (+25 more)
 
 ### Community 3 - "package.json"
-Cohesion: 0.11
-Nodes (18): name, private, type, version, clsx, @radix-ui/react-alert-dialog, @radix-ui/react-tooltip, react-dom (+10 more)
+Cohesion: 0.05
+Nodes (44): dependencies, clsx, @radix-ui/react-alert-dialog, @radix-ui/react-tooltip, react, react-dom, sonner, tailwind-merge (+36 more)
 
 ### Community 4 - "lib.rs"
-Cohesion: 0.14
-Nodes (36): AppHandle, AtomicBool, FnOnce, From, Mutex, Send, AppConfig, AppState (+28 more)
+Cohesion: 0.13
+Nodes (39): AppHandle, AtomicBool, FnOnce, From, Mutex, Send, app_icon(), app_in_dest() (+31 more)
 
 ### Community 5 - "PaPlay"
 Cohesion: 0.18
@@ -102,19 +102,19 @@ Nodes (10): Build, Commands, Desktop app, How it works, PaPlay, PaPlay vs PlayCo
 
 ### Community 7 - "install.rs"
 Cohesion: 0.13
-Nodes (56): Drop, FnMut, AppInfo, BinaryReport, bundle_executable(), check(), check_main_executable(), check_symlinks() (+48 more)
+Nodes (58): Drop, FnMut, app_icon_png(), AppInfo, BinaryReport, bundle_executable(), check(), check_main_executable() (+50 more)
 
-### Community 8 - "ui/index.tsx"
-Cohesion: 0.10
-Nodes (36): react, ChevronDownIcon(), DropZone(), loadCollapsedSections(), SidebarRow, SidebarRowProps, SidebarSectionHeader(), SidebarSectionHeaderProps (+28 more)
+### Community 8 - "App.tsx"
+Cohesion: 0.17
+Nodes (17): react, App(), AppContent(), DownloadIcon(), LayoutGridIcon(), PlusIcon(), SearchIcon(), SearchOffIcon() (+9 more)
 
 ### Community 9 - "tauri.conf.json"
 Cohesion: 0.10
 Nodes (20): app, security, windows, build, beforeBuildCommand, beforeDevCommand, devUrl, frontendDist (+12 more)
 
-### Community 10 - "GeneralSettingsSection.tsx"
-Cohesion: 0.18
-Nodes (16): FoldersIcon(), InstallPageProps, AppDetailPageProps, RemoveAppDialogProps, GeneralSettingsSection(), AppsActions, AppsActionsContext, AppsData (+8 more)
+### Community 10 - "ui/index.tsx"
+Cohesion: 0.15
+Nodes (25): AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter(), AlertDialogHeader(), AlertDialogOverlay, AlertDialogTitle (+17 more)
 
 ### Community 11 - "compilerOptions"
 Cohesion: 0.11
@@ -136,57 +136,53 @@ Nodes (7): compilerOptions, allowSyntheticDefaultImports, composite, module, mod
 Cohesion: 0.33
 Nodes (5): description, identifier, permissions, $schema, windows
 
-### Community 27 - "InstallPage.tsx"
-Cohesion: 0.14
-Nodes (22): @tauri-apps/plugin-dialog, App(), AppContent(), FileIcon(), PackageIcon(), PlayIcon(), InstallPage(), Phase (+14 more)
-
 ### Community 28 - "AppearanceSettingsSection.tsx"
 Cohesion: 0.17
 Nodes (14): sonner, MonitorIcon(), MoonIcon(), SunIcon(), AppearanceSettingsSection(), options, Toaster(), loadTheme() (+6 more)
 
-### Community 29 - "AppDetailPage.tsx"
+### Community 29 - "SettingsPage.tsx"
 Cohesion: 0.16
-Nodes (11): AlertTriangleIcon(), CheckIcon(), ExternalLinkIcon(), SpinnerIcon(), TrashIcon(), InstallProgress(), Page(), PageTitleProps (+3 more)
+Nodes (15): SettingsIcon(), TerminalIcon(), Footer, FooterProps, AboutSettingsSection(), COMMANDS, SettingsPage(), SettingsPageProps (+7 more)
 
 ### Community 30 - "MachError"
 Cohesion: 0.33
 Nodes (5): Display, Error, Formatter, MachError, Result
 
-### Community 31 - "IpaCard.tsx"
+### Community 31 - "GeneralSettingsSection.tsx"
+Cohesion: 0.10
+Nodes (20): @tauri-apps/plugin-opener, FoldersIcon(), InstallPageProps, AppDetailPageProps, RemoveAppDialogProps, GeneralSettingsSection(), AppsActions, AppsActionsContext (+12 more)
+
+### Community 33 - "icons/index.tsx"
+Cohesion: 0.13
+Nodes (19): AlertTriangleIcon(), ArrowLeftIcon(), CheckIcon(), CircleCheckIcon(), ExternalLinkIcon(), FolderIcon(), IconProps, InfoIcon() (+11 more)
+
+### Community 35 - "InstallPage.tsx"
 Cohesion: 0.19
-Nodes (10): CircleCheckIcon(), FileRow(), IpaCard(), AppAvatar, AppAvatarProps, colorIndex(), sizes, RemoveAppDialog() (+2 more)
+Nodes (15): FileIcon(), PackageIcon(), DropZone(), InstallPage(), Phase, InstallProgress(), Page(), PageTitle() (+7 more)
 
-### Community 33 - "dependencies"
-Cohesion: 0.18
-Nodes (11): dependencies, clsx, @radix-ui/react-alert-dialog, @radix-ui/react-tooltip, react, react-dom, sonner, tailwind-merge (+3 more)
-
-### Community 35 - "devDependencies"
-Cohesion: 0.22
-Nodes (9): devDependencies, tailwindcss, @tailwindcss/vite, @tauri-apps/cli, @types/react, @types/react-dom, typescript, vite (+1 more)
-
-### Community 36 - "scripts"
-Cohesion: 0.40
-Nodes (5): scripts, build, dev, preview, tauri
+### Community 36 - "AppAvatar.tsx"
+Cohesion: 0.43
+Nodes (6): AppAvatar, AppAvatarProps, colorIndex(), sizes, useAppIcon(), getAppIcon()
 
 ## Knowledge Gaps
-- **140 isolated node(s):** `name`, `private`, `version`, `type`, `dev` (+135 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 176 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **147 isolated node(s):** `name`, `private`, `version`, `type`, `dev` (+142 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 183 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `ui/index.tsx` to `icons/index.tsx`, `package.json`, `GeneralSettingsSection.tsx`, `InstallPage.tsx`, `AppearanceSettingsSection.tsx`, `AppDetailPage.tsx`, `IpaCard.tsx`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+- **Why does `react` connect `App.tsx` to `SidebarSection.tsx`, `icons/index.tsx`, `package.json`, `AppAvatar.tsx`, `InstallPage.tsx`, `ui/index.tsx`, `AppearanceSettingsSection.tsx`, `SettingsPage.tsx`, `GeneralSettingsSection.tsx`?**
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Why does `AppInfo` connect `install.rs` to `cli.rs`, `lib.rs`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **Why does `installed_app_at()` connect `lib.rs` to `install.rs`?**
   _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **What connects `name`, `private`, `version` to the rest of the system?**
-  _140 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `icons/index.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11363636363636363 - nodes in this community are weakly interconnected._
+  _147 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `macho.rs` be split into smaller, more focused modules?**
   _Cohesion score 0.12784313725490196 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.11052631578947368 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04541062801932367 - nodes in this community are weakly interconnected._
+- **Should `lib.rs` be split into smaller, more focused modules?**
+  _Cohesion score 0.1276595744680851 - nodes in this community are weakly interconnected._

@@ -229,6 +229,61 @@ pub fn read_app_info(app: &Path) -> Res<AppInfo> {
     })
 }
 
+/// The app's home-screen icon as a standard PNG at most `max` pixels wide, or `None` when the
+/// bundle has no icon PNG at its top level (some keep it only in Assets.car). iOS ships icons
+/// in Apple's CgBI PNG variant, which web views can't decode, so `sips` re-encodes them.
+pub fn app_icon_png(app: &Path, max: u32) -> Option<Vec<u8>> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+
+    let src = icon_file(app)?;
+    let n = NEXT.fetch_add(1, Ordering::Relaxed);
+    let out = std::env::temp_dir().join(format!("paplay-icon-{}-{n}.png", std::process::id()));
+    let size = max.to_string();
+    let converted = run("sips", &["-s", "format", "png", "-Z", &size, s(&src), "--out", s(&out)]);
+    let bytes = converted.ok().and_then(|_| fs::read(&out).ok());
+    let _ = fs::remove_file(&out);
+    bytes
+}
+
+/// The largest PNG at the top of the bundle whose name starts with an icon name from
+/// Info.plist (`AppIcon60x60` matches `AppIcon60x60@2x.png`).
+fn icon_file(app: &Path) -> Option<PathBuf> {
+    let plist = app.join("Info.plist");
+    let mut prefixes: Vec<String> = [
+        "CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName",
+        "CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconFiles.0",
+        "CFBundleIcons~ipad.CFBundlePrimaryIcon.CFBundleIconFiles.0",
+        "CFBundleIcons~ipad.CFBundlePrimaryIcon.CFBundleIconFiles.1",
+        "CFBundleIconFiles.0",
+        "CFBundleIconFile",
+    ]
+    .iter()
+    .filter_map(|key| plist_get(&plist, key))
+    .map(|name| name.trim_end_matches(".png").to_lowercase())
+    .filter(|name| !name.is_empty())
+    .collect();
+    if prefixes.is_empty() {
+        prefixes = vec!["appicon".into(), "icon".into()];
+    }
+    fs::read_dir(app)
+        .ok()?
+        .flatten()
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().to_lowercase();
+            // After the prefix only a size/scale suffix may follow, so `icon` doesn't match `iconShare.png`
+            let matches = name.ends_with(".png")
+                && prefixes.iter().any(|p| {
+                    name.strip_prefix(p.as_str())
+                        .is_some_and(|rest| rest.starts_with(|c: char| !c.is_alphabetic()))
+                });
+            matches.then(|| (e.metadata().map(|m| m.len()).unwrap_or(0), e.path()))
+        })
+        .max_by_key(|(len, _)| *len)
+        .map(|(_, path)| path)
+}
+
 /// Unzip the IPA into `tmp` and return the `Payload/*.app` path.
 pub fn extract_ipa(ipa: &Path, tmp: &Path) -> Res<PathBuf> {
     if !ipa.is_file() {

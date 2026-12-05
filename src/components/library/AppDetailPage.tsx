@@ -24,7 +24,7 @@ export function AppDetailPage({ app, onRemoved }: AppDetailPageProps) {
   return (
     <Page>
       <div className="flex items-center gap-4 pb-6">
-        <AppAvatar name={app.name} bundleId={app.bundleId} size="lg" />
+        <AppAvatar name={app.name} bundleId={app.bundleId} path={app.path} version={app.version} size="lg" />
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl font-medium text-text truncate">{app.name}</h1>
           <p className="text-sm text-text-muted truncate">

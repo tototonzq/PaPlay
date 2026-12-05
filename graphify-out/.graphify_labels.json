@@ -1,5 +1,5 @@
 {
-  "0": "icons/index.tsx",
+  "0": "AboutSettingsSection.tsx",
   "1": "macho.rs",
   "2": "learning-2026-005-e233-paplay-install-hardening-bundle-id-check-before-da.md",
   "3": "package.json",
@@ -7,9 +7,9 @@
   "5": "PaPlay",
   "6": "paplay",
   "7": "install.rs",
-  "8": "InstallPage.tsx",
+  "8": "AppDetailPage.tsx",
   "9": "tauri.conf.json",
-  "10": "vite.config.ts",
+  "10": "ui/index.tsx",
   "11": "compilerOptions",
   "12": "cli.rs",
   "13": "learning-2026-006-d685-paplay-gui-installpage-kept-mounted-backend-single.md",
@@ -27,11 +27,13 @@
   "25": "vite-env.d.ts",
   "26": "learning-2026-007-bf77-paplay-build-run-tauri-build-command-cli-vs-gui-by.md",
   "27": "learning-2026-008-32aa-paplay-performance-zero-copy-mach-o-parse-no-doubl.md",
-  "28": "ThemeContext.tsx",
+  "28": "AppearanceSettingsSection.tsx",
+  "29": "icons/index.tsx",
   "30": "MachError",
+  "31": "GeneralSettingsSection.tsx",
   "32": "learning-2026-004-8508-rustcover-was-renamed-paplay-cli-paplay-id-com-pap.md",
-  "33": "dependencies",
-  "34": "apps.ts",
-  "35": "devDependencies",
-  "36": "scripts"
+  "33": "InstallPage.tsx",
+  "34": "learning-2026-009-11c9-paplay-app-icons-ios-icon-pngs-are-cgbi-so-app-ico.md",
+  "35": "App.tsx",
+  "36": "apps.ts"
 }

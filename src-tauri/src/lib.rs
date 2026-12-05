@@ -163,6 +163,36 @@ fn installed_app_at(dest: &Path, path: &str) -> Result<install::AppInfo, String>
         .ok_or_else(|| format!("{path} is not an app installed by PaPlay"))
 }
 
+/// `path` when it is a `.app` directly inside the install folder. Cheaper than
+/// `installed_app_at`, which reads every app's Info.plist, for calls made once per app.
+fn app_in_dest(dest: &Path, path: &str) -> Result<PathBuf, String> {
+    let p = PathBuf::from(path);
+    let is_app = p.extension().is_some_and(|x| x == "app")
+        && p.parent() == Some(dest)
+        && std::fs::symlink_metadata(&p).is_ok_and(|m| m.is_dir());
+    if is_app {
+        Ok(p)
+    } else {
+        Err(format!("{path} is not an app installed by PaPlay"))
+    }
+}
+
+fn base64(bytes: &[u8]) -> String {
+    const ABC: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let n = chunk.iter().enumerate().fold(0u32, |n, (i, &b)| n | (b as u32) << (16 - 8 * i));
+        for i in 0..4 {
+            if i <= chunk.len() {
+                out.push(ABC[(n >> (18 - 6 * i) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
 fn install_dir_info(state: &AppState) -> InstallDirInfo {
     let is_default = state
         .config
@@ -214,6 +244,17 @@ async fn list_apps(state: State<'_, AppState>) -> Result<Vec<InstalledApp>, Stri
         install::installed(&dest)
             .map(|apps| apps.into_iter().map(InstalledApp::from).collect())
             .map_err(|e| e.to_string())
+    })
+    .await
+}
+
+/// The app's own icon as a `data:image/png` URL, or `None` to fall back to a letter avatar.
+#[tauri::command]
+async fn app_icon(state: State<'_, AppState>, path: String) -> Result<Option<String>, String> {
+    let dest = state.install_dir();
+    blocking(move || {
+        let app = app_in_dest(&dest, &path)?;
+        Ok(install::app_icon_png(&app, 128).map(|png| format!("data:image/png;base64,{}", base64(&png))))
     })
     .await
 }
@@ -322,6 +363,7 @@ pub fn run() {
             get_install_dir,
             set_install_dir,
             list_apps,
+            app_icon,
             inspect_ipa,
             install_ipa,
             launch_app,
@@ -330,4 +372,25 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running PaPlay");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{app_in_dest, base64};
+    use std::path::Path;
+
+    #[test]
+    fn base64_matches_rfc4648() {
+        for (raw, enc) in [("", ""), ("f", "Zg=="), ("fo", "Zm8="), ("foo", "Zm9v"), ("foobar", "Zm9vYmFy")] {
+            assert_eq!(base64(raw.as_bytes()), enc, "{raw}");
+        }
+    }
+
+    #[test]
+    fn app_in_dest_rejects_paths_outside_the_install_folder() {
+        let dest = Path::new("/nonexistent-paplay-dest");
+        for bad in ["/etc", "/nonexistent-paplay-dest/A.txt", "/nonexistent-paplay-dest/x/A.app", "/other/A.app"] {
+            assert!(app_in_dest(dest, bad).is_err(), "{bad}");
+        }
+    }
 }

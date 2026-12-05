@@ -139,7 +139,7 @@ export const Sidebar = memo(function Sidebar({ view, onNavigate, onOpenSettings 
               {visibleApps.map((app) => (
                 <SidebarRow
                   key={app.path}
-                  icon={<AppAvatar name={app.name} bundleId={app.bundleId} size="sm" />}
+                  icon={<AppAvatar name={app.name} bundleId={app.bundleId} path={app.path} version={app.version} size="sm" />}
                   label={app.name}
                   isSelected={view.kind === "app" && view.path === app.path}
                   onClick={() => onNavigate({ kind: "app", path: app.path })}

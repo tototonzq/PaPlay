@@ -7,11 +7,28 @@ export async function listApps(): Promise<InstalledApp[]> {
   return invoke("list_apps");
 }
 
+/** One lookup per app path, shared by the sidebar, library and detail page. */
+const iconCache = new Map<string, Promise<string | null>>();
+
+/** The app's own icon as a `data:` URL, or `null` when its bundle has no icon PNG. */
+export function getAppIcon(path: string): Promise<string | null> {
+  let request = iconCache.get(path);
+  if (!request) {
+    request = invoke<string | null>("app_icon", { path });
+    iconCache.set(path, request);
+    // A failed lookup is retried on the next request instead of staying a letter for the session
+    request.catch(() => iconCache.delete(path));
+  }
+  return request;
+}
+
 export async function inspectIpa(path: string): Promise<IpaInfo> {
   return invoke("inspect_ipa", { path });
 }
 
 export async function installIpa(request: InstallRequest): Promise<InstalledApp> {
+  // Reinstalling replaces the bundle, and with it possibly the icon
+  iconCache.clear();
   return invoke("install_ipa", { request });
 }
 
@@ -25,6 +42,7 @@ export async function launchApp(path: string): Promise<void> {
 }
 
 export async function uninstallApp(path: string, withData: boolean): Promise<void> {
+  iconCache.delete(path);
   return invoke("uninstall_app", { path, withData });
 }
 
