@@ -3,14 +3,14 @@ import { toast } from "sonner";
 import { Button } from "../ui";
 import { FolderIcon, FoldersIcon } from "../icons";
 import { useAppsActions } from "../../context/AppsContext";
-import { getInstallDir, pickFolder, setInstallDir } from "../../services/settings";
-import { revealInFinder } from "../../services/apps";
+import { getInstallDir, setInstallDir } from "../../services/settings";
+import { pickFolder } from "../../services/files";
 import { errorText } from "../../lib/errors";
 import { shortenPath } from "../../lib/utils";
 import type { InstallDirInfo } from "../../types/app";
 
 export function GeneralSettingsSection() {
-  const { refresh } = useAppsActions();
+  const { refresh, reveal } = useAppsActions();
   const [dir, setDir] = useState<InstallDirInfo | null>(null);
 
   useEffect(() => {
@@ -34,8 +34,9 @@ export function GeneralSettingsSection() {
     if (path) await save(path);
   };
 
-  const open = () =>
-    dir && revealInFinder(dir.path).catch((error) => toast.error(`Couldn't open Finder: ${errorText(error)}`));
+  const open = () => {
+    if (dir) void reveal(dir.path);
+  };
 
   return (
     <section className="pb-2">
@@ -56,7 +57,7 @@ export function GeneralSettingsSection() {
           <FoldersIcon className="w-4.5 h-4.5 stroke-[1.5]" />
           Change…
         </Button>
-        <Button onClick={() => void open()} variant="ghost" size="md" className="gap-1.25 text-text">
+        <Button onClick={open} variant="ghost" size="md" className="gap-1.25 text-text">
           Show in Finder
         </Button>
         {dir && !dir.isDefault && (

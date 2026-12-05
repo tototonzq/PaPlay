@@ -7,6 +7,7 @@ pub mod macho;
 
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, State};
 
@@ -23,9 +24,10 @@ struct AppConfig {
     install_dir: Option<String>,
 }
 
-#[derive(Default)]
 struct AppState {
     config: Mutex<AppConfig>,
+    /// Set while `install_ipa` runs: installs share one progress event, so only one at a time.
+    installing: AtomicBool,
 }
 
 impl AppState {
@@ -78,12 +80,14 @@ pub struct InstalledApp {
 impl From<install::AppInfo> for InstalledApp {
     fn from(info: install::AppInfo) -> Self {
         let data_dir = install::data_dir(&info.bundle_id);
+        // An unsafe id never offers its data for deletion: uninstall would refuse it anyway
+        let has_data = install::is_safe_bundle_id(&info.bundle_id) && data_dir.is_dir();
         InstalledApp {
             name: info.name,
             bundle_id: info.bundle_id,
             version: info.version,
             path: info.path.to_string_lossy().into_owned(),
-            has_data: data_dir.is_dir(),
+            has_data,
             data_dir: data_dir.to_string_lossy().into_owned(),
         }
     }
@@ -176,6 +180,8 @@ fn install_dir_info(state: &AppState) -> InstallDirInfo {
 // --------------------------------------------------------------------------
 #[tauri::command]
 fn get_install_dir(state: State<'_, AppState>) -> InstallDirInfo {
+    // "Show in Finder" needs the folder to exist
+    let _ = std::fs::create_dir_all(state.install_dir());
     install_dir_info(&state)
 }
 
@@ -191,12 +197,13 @@ fn set_install_dir(
             return Err("Choose a full folder path".into());
         }
     }
-    let config = {
-        let mut config = state.config.lock().map_err(|e| e.to_string())?;
-        config.install_dir = path;
-        config.clone()
-    };
-    save_app_config(&app, &config)?;
+    let mut config = state.config.lock().map_err(|e| e.to_string())?;
+    let mut next = config.clone();
+    next.install_dir = path;
+    save_app_config(&app, &next)?;
+    *config = next;
+    drop(config);
+    let _ = std::fs::create_dir_all(state.install_dir());
     Ok(install_dir_info(&state))
 }
 
@@ -239,6 +246,9 @@ async fn install_ipa(
     state: State<'_, AppState>,
     request: InstallRequest,
 ) -> Result<InstalledApp, String> {
+    if state.installing.swap(true, Ordering::SeqCst) {
+        return Err("Another install is still running".into());
+    }
     let opts = install::InstallOpts {
         ipa: PathBuf::from(request.ipa),
         dest: state.install_dir(),
@@ -249,7 +259,7 @@ async fn install_ipa(
         force: request.force,
         hide_titlebar: request.hide_titlebar,
     };
-    blocking(move || {
+    let result = blocking(move || {
         let mut log = |line: &str| {
             let _ = app.emit(INSTALL_PROGRESS_EVENT, InstallProgress { line: line.to_string() });
         };
@@ -258,7 +268,9 @@ async fn install_ipa(
             .map(InstalledApp::from)
             .map_err(|e| e.to_string())
     })
-    .await
+    .await;
+    state.installing.store(false, Ordering::SeqCst);
+    result
 }
 
 #[tauri::command]
@@ -302,6 +314,7 @@ pub fn run() {
             }
             app.manage(AppState {
                 config: Mutex::new(config),
+                installing: AtomicBool::new(false),
             });
             Ok(())
         })

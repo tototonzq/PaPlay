@@ -10,6 +10,7 @@ import { AppDetailPage } from "./components/library/AppDetailPage";
 import { InstallPage } from "./components/install/InstallPage";
 import { SettingsPage } from "./components/settings/SettingsPage";
 import { isIpa, pickIpa } from "./services/files";
+import { cn } from "./lib/utils";
 import type { View } from "./lib/view";
 
 const SIDEBAR_WIDTH_PX = 256;
@@ -71,7 +72,9 @@ function AppContent() {
         toggleSettings();
       } else if (e.key.toLowerCase() === "o") {
         e.preventDefault();
-        void pickIpa().then((path) => path && openIpa(path));
+        void pickIpa()
+          .catch(() => null)
+          .then((path) => path && openIpa(path));
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -93,27 +96,28 @@ function AppContent() {
   return (
     <div className="h-full min-h-0 flex flex-col bg-bg text-text overflow-hidden">
       <div className="flex-1 min-h-0 flex overflow-hidden">
-        {view.kind === "settings" ? (
-          <SettingsPage onBack={toggleSettings} />
-        ) : (
-          <>
-            <div className="relative shrink-0" style={{ width: SIDEBAR_WIDTH_PX }}>
-              <Sidebar view={sidebarView} onNavigate={navigate} onOpenSettings={toggleSettings} />
-            </div>
-            {view.kind === "install" ? (
-              <InstallPage
-                pendingIpa={pendingIpa}
-                onPendingIpaTaken={takePendingIpa}
-                isDragging={isDragging}
-                onOpenApp={(app) => navigate({ kind: "app", path: app.path })}
-              />
-            ) : selectedApp ? (
+        {view.kind === "settings" && <SettingsPage onBack={toggleSettings} />}
+        {/* Kept mounted behind Settings so a running install survives opening it */}
+        <div className={cn("flex flex-1 min-w-0 min-h-0 overflow-hidden", view.kind === "settings" && "hidden")}>
+          <div className="relative shrink-0" style={{ width: SIDEBAR_WIDTH_PX }}>
+            <Sidebar view={sidebarView} onNavigate={navigate} onOpenSettings={toggleSettings} />
+          </div>
+          {/* Kept mounted so an install keeps running (and reporting) while other pages show */}
+          <div className={cn("flex flex-1 min-w-0", view.kind !== "install" && "hidden")}>
+            <InstallPage
+              pendingIpa={pendingIpa}
+              onPendingIpaTaken={takePendingIpa}
+              isDragging={isDragging}
+              onOpenApp={(app) => navigate({ kind: "app", path: app.path })}
+            />
+          </div>
+          {view.kind !== "install" &&
+            (selectedApp ? (
               <AppDetailPage key={selectedApp.path} app={selectedApp} onRemoved={() => navigate({ kind: "library" })} />
             ) : (
               <LibraryPage onNavigate={navigate} />
-            )}
-          </>
-        )}
+            ))}
+        </div>
       </div>
       {isDragging && view.kind !== "install" && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-bg/60 backdrop-blur-sm pointer-events-none animate-fade-in">

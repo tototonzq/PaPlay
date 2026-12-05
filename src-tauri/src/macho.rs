@@ -43,7 +43,15 @@ pub const LC_BUILD_VERSION: u32 = 0x32;
 // ---- platforms -----------------------------------------------------------
 pub const PLATFORM_MACOS: u32 = 1;
 pub const PLATFORM_IOS: u32 = 2;
+pub const PLATFORM_TVOS: u32 = 3;
+pub const PLATFORM_WATCHOS: u32 = 4;
 pub const PLATFORM_MACCATALYST: u32 = 6;
+pub const PLATFORM_IOSSIMULATOR: u32 = 7;
+
+// ---- file types (mach_header_64.filetype) ----------------------------------
+pub const MH_EXECUTE: u32 = 2;
+pub const MH_DYLIB: u32 = 6;
+pub const MH_BUNDLE: u32 = 8;
 
 /// Versions PlayCover writes into the new LC_BUILD_VERSION (minos 11.0, sdk 14.0).
 pub const CATALYST_MINOS: u32 = 0x000b_0000;
@@ -53,6 +61,21 @@ pub const SWIFT_UIKIT_RPATH: &str = "@rpath/libswiftUIKit.dylib";
 pub const SWIFT_UIKIT_SYSTEM: &str = "/System/iOSSupport/usr/lib/swift/libswiftUIKit.dylib";
 
 const HEADER_SIZE: usize = 32; // sizeof(mach_header_64)
+
+// Field offsets inside segment_command_64 / section_64 / dylib_command
+const SEG_FILEOFF: usize = 40;
+const SEG_FILESIZE: usize = 48;
+const SEG_NSECTS: usize = 64;
+const SEG_SIZE: usize = 72; // sizeof(segment_command_64); sections follow
+const SECT_SIZE: usize = 80; // sizeof(section_64)
+const SECT_OFFSET: usize = 48;
+const SECT_FLAGS: usize = 64;
+const SECTION_TYPE_MASK: u32 = 0xff;
+const S_ZEROFILL: u32 = 0x1;
+const S_GB_ZEROFILL: u32 = 0xc;
+const S_THREAD_LOCAL_ZEROFILL: u32 = 0x12;
+const DYLIB_CMD_SIZE: usize = 24; // sizeof(dylib_command); the name follows
+const ENCRYPTION_CRYPTID: usize = 16;
 
 // ---- errors --------------------------------------------------------------
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -144,12 +167,17 @@ pub fn classify(head: &[u8]) -> Kind {
 /// Return a thin arm64 image. Fat files are reduced to their arm64 slice
 /// (plain arm64 preferred over arm64e).
 pub fn thin_arm64(data: &[u8]) -> R<Vec<u8>> {
+    Ok(data[arm64_range(data)?].to_vec())
+}
+
+/// Where the thin arm64 image lies in `data`: all of it for a thin file, else its fat slice.
+fn arm64_range(data: &[u8]) -> R<std::ops::Range<usize>> {
     match classify(data) {
         Kind::Thin64 => {
             if le32(data, 4)? != CPU_TYPE_ARM64 {
                 return Err(MachError::NotArm64);
             }
-            Ok(data.to_vec())
+            Ok(0..data.len())
         }
         Kind::Thin32 => Err(MachError::Only32Bit),
         Kind::Other => Err(MachError::NotMachO),
@@ -176,13 +204,12 @@ pub fn thin_arm64(data: &[u8]) -> R<Vec<u8>> {
                 }
             }
             let (off, size, _) = best.ok_or(MachError::NoArm64Slice)?;
-            let slice = data
-                .get(off..off.checked_add(size).ok_or(MachError::Corrupt("slice overflow"))?)
-                .ok_or(MachError::Corrupt("fat slice outside file"))?;
+            let range = off..off.checked_add(size).ok_or(MachError::Corrupt("slice overflow"))?;
+            let slice = data.get(range.clone()).ok_or(MachError::Corrupt("fat slice outside file"))?;
             if classify(slice) != Kind::Thin64 {
                 return Err(MachError::Corrupt("fat slice is not a 64-bit Mach-O"));
             }
-            Ok(slice.to_vec())
+            Ok(range)
         }
     }
 }
@@ -201,7 +228,6 @@ pub struct MachO {
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct PatchReport {
-    pub stripped_fat: bool,
     pub platform_before: Option<u32>,
     pub converted_platform: bool,
     pub rewrote_swift_uikit: bool,
@@ -210,8 +236,7 @@ pub struct PatchReport {
 
 impl PatchReport {
     pub fn changed(&self) -> bool {
-        self.stripped_fat
-            || self.converted_platform
+        self.converted_platform
             || self.rewrote_swift_uikit
             || !self.injected.is_empty()
     }
@@ -220,7 +245,22 @@ impl PatchReport {
 impl MachO {
     /// Parse a thin (or fat — it is thinned) arm64 Mach-O.
     pub fn parse(data: &[u8]) -> R<Self> {
-        let data = thin_arm64(data)?;
+        Self::validated(thin_arm64(data)?)
+    }
+
+    /// Like `parse`, but takes the buffer instead of copying it: a fat file is thinned in
+    /// place. Use for large binaries, where a copy would double the memory needed.
+    pub fn from_vec(mut data: Vec<u8>) -> R<Self> {
+        let range = arm64_range(&data)?;
+        if range.len() != data.len() {
+            let len = range.len();
+            data.copy_within(range, 0);
+            data.truncate(len);
+        }
+        Self::validated(data)
+    }
+
+    fn validated(data: Vec<u8>) -> R<Self> {
         let m = MachO { data };
         m.commands()?; // validate early
         Ok(m)
@@ -242,7 +282,7 @@ impl MachO {
         if HEADER_SIZE + total > self.data.len() {
             return Err(MachError::Corrupt("load commands larger than file"));
         }
-        let mut out = Vec::with_capacity(n);
+        let mut out = Vec::with_capacity(n.min(total / 8));
         let mut off = HEADER_SIZE;
         for _ in 0..n {
             let cmd = le32(&self.data, off)?;
@@ -268,18 +308,17 @@ impl MachO {
                 continue;
             }
             let b = self.cmd_bytes(&c);
-            let fileoff = le64(b, 40)? as usize;
-            let filesize = le64(b, 48)? as usize;
-            let nsects = le32(b, 64)? as usize;
+            let fileoff = le64(b, SEG_FILEOFF)? as usize;
+            let filesize = le64(b, SEG_FILESIZE)? as usize;
+            let nsects = le32(b, SEG_NSECTS)? as usize;
             if fileoff > 0 && filesize > 0 {
                 limit = limit.min(fileoff);
             }
             for s in 0..nsects {
-                let so = 72 + s * 80;
-                let offset = le32(b, so + 48)? as usize;
-                let flags = le32(b, so + 64)?;
-                let ty = flags & 0xff;
-                let zerofill = ty == 0x1 || ty == 0xc || ty == 0x12;
+                let so = SEG_SIZE + s * SECT_SIZE;
+                let offset = le32(b, so + SECT_OFFSET)? as usize;
+                let ty = le32(b, so + SECT_FLAGS)? & SECTION_TYPE_MASK;
+                let zerofill = matches!(ty, S_ZEROFILL | S_GB_ZEROFILL | S_THREAD_LOCAL_ZEROFILL);
                 if offset > 0 && !zerofill {
                     limit = limit.min(offset);
                 }
@@ -301,8 +340,8 @@ impl MachO {
                 LC_BUILD_VERSION => return Ok(Some(le32(self.cmd_bytes(&c), 8)?)),
                 LC_VERSION_MIN_IPHONEOS => return Ok(Some(PLATFORM_IOS)),
                 LC_VERSION_MIN_MACOSX => return Ok(Some(PLATFORM_MACOS)),
-                LC_VERSION_MIN_TVOS => return Ok(Some(3)),
-                LC_VERSION_MIN_WATCHOS => return Ok(Some(4)),
+                LC_VERSION_MIN_TVOS => return Ok(Some(PLATFORM_TVOS)),
+                LC_VERSION_MIN_WATCHOS => return Ok(Some(PLATFORM_WATCHOS)),
                 _ => {}
             }
         }
@@ -313,7 +352,7 @@ impl MachO {
     pub fn is_encrypted(&self) -> R<bool> {
         for c in self.commands()? {
             if c.cmd == LC_ENCRYPTION_INFO_64 {
-                return Ok(le32(self.cmd_bytes(&c), 16)? != 0);
+                return Ok(le32(self.cmd_bytes(&c), ENCRYPTION_CRYPTID)? != 0);
             }
         }
         Ok(false)
@@ -339,8 +378,8 @@ impl MachO {
         let limit = self.commands_limit()?;
         if new_end > limit {
             return Err(MachError::NoHeaderSpace {
-                needed: new_size,
-                available: limit - HEADER_SIZE,
+                needed: new_end.saturating_sub(old_end),
+                available: limit.saturating_sub(old_end),
             });
         }
         if new_end > old_end && self.data[old_end..new_end].iter().any(|&b| b != 0) {
@@ -362,8 +401,9 @@ impl MachO {
         Ok(())
     }
 
-    /// Apply all PlayCover-style fixes. `inject` = extra dylib install names to add.
-    pub fn patch(&mut self, inject: &[String], weak: bool) -> R<PatchReport> {
+    /// Apply all PlayCover-style fixes. `inject` = extra dylib install names to add, as weak
+    /// loads so the app still launches if one is missing.
+    pub fn patch(&mut self, inject: &[String]) -> R<PatchReport> {
         let mut rep = PatchReport {
             platform_before: self.platform()?,
             ..Default::default()
@@ -406,12 +446,11 @@ impl MachO {
         }
         for name in inject {
             if !existing.iter().any(|e| e == name) {
-                let ty = if weak { LC_LOAD_WEAK_DYLIB } else { LC_LOAD_DYLIB };
-                cmds.push(new_dylib_cmd(ty, name));
+                cmds.push(new_dylib_cmd(LC_LOAD_WEAK_DYLIB, name));
                 rep.injected.push(name.clone());
             }
         }
-        if rep.converted_platform || rep.rewrote_swift_uikit || !rep.injected.is_empty() {
+        if rep.changed() {
             self.write_commands(&cmds)?;
         }
         Ok(rep)
@@ -444,20 +483,20 @@ fn pad8(n: usize) -> usize {
 /// dylib_command with a new name, keeping timestamp/versions from `orig`.
 fn dylib_cmd(cmd: u32, name: &str, orig: &[u8]) -> Vec<u8> {
     let mut v = new_dylib_cmd(cmd, name);
-    v[12..24].copy_from_slice(&orig[12..24]);
+    v[12..DYLIB_CMD_SIZE].copy_from_slice(&orig[12..DYLIB_CMD_SIZE]);
     v
 }
 
 fn new_dylib_cmd(cmd: u32, name: &str) -> Vec<u8> {
-    let size = pad8(24 + name.len() + 1);
+    let size = pad8(DYLIB_CMD_SIZE + name.len() + 1);
     let mut v = vec![0u8; size];
     put32(&mut v, 0, cmd);
     put32(&mut v, 4, size as u32);
-    put32(&mut v, 8, 24); // name offset
+    put32(&mut v, 8, DYLIB_CMD_SIZE as u32); // name offset
     put32(&mut v, 12, 2); // timestamp
     put32(&mut v, 16, 0x0001_0000); // current_version 1.0.0
     put32(&mut v, 20, 0x0001_0000); // compatibility_version 1.0.0
-    v[24..24 + name.len()].copy_from_slice(name.as_bytes());
+    v[DYLIB_CMD_SIZE..DYLIB_CMD_SIZE + name.len()].copy_from_slice(name.as_bytes());
     v
 }
 
@@ -474,12 +513,12 @@ fn build_version_cmd(platform: u32, minos: u32, sdk: u32) -> Vec<u8> {
 
 pub fn platform_name(p: Option<u32>) -> &'static str {
     match p {
-        Some(1) => "macOS",
-        Some(2) => "iOS",
-        Some(3) => "tvOS",
-        Some(4) => "watchOS",
-        Some(6) => "Mac Catalyst",
-        Some(7) => "iOS Simulator",
+        Some(PLATFORM_MACOS) => "macOS",
+        Some(PLATFORM_IOS) => "iOS",
+        Some(PLATFORM_TVOS) => "tvOS",
+        Some(PLATFORM_WATCHOS) => "watchOS",
+        Some(PLATFORM_MACCATALYST) => "Mac Catalyst",
+        Some(PLATFORM_IOSSIMULATOR) => "iOS Simulator",
         Some(_) => "other",
         None => "none",
     }
@@ -560,7 +599,7 @@ mod tests {
     fn converts_ios_to_catalyst() {
         let mut m = MachO::parse(&fake_ios(0)).unwrap();
         assert_eq!(m.platform().unwrap(), Some(PLATFORM_IOS));
-        let rep = m.patch(&[], true).unwrap();
+        let rep = m.patch(&[]).unwrap();
         assert!(rep.converted_platform && rep.rewrote_swift_uikit);
         assert_eq!(m.platform().unwrap(), Some(PLATFORM_MACCATALYST));
         let libs: Vec<String> = m.dylibs().unwrap().into_iter().map(|d| d.1).collect();
@@ -569,7 +608,7 @@ mod tests {
         // section data untouched
         assert_eq!(&m.data[0x1000..0x1004], &[0xde, 0xad, 0xbe, 0xef]);
         // second run is a no-op
-        let rep2 = m.patch(&[], true).unwrap();
+        let rep2 = m.patch(&[]).unwrap();
         assert!(!rep2.changed());
     }
 
@@ -583,9 +622,9 @@ mod tests {
     fn injects_dylib_once() {
         let mut m = MachO::parse(&fake_ios(0)).unwrap();
         let name = "@executable_path/Frameworks/Keys.dylib".to_string();
-        let rep = m.patch(&[name.clone()], true).unwrap();
+        let rep = m.patch(std::slice::from_ref(&name)).unwrap();
         assert_eq!(rep.injected, vec![name.clone()]);
-        let rep2 = m.patch(&[name.clone()], true).unwrap();
+        let rep2 = m.patch(std::slice::from_ref(&name)).unwrap();
         assert!(rep2.injected.is_empty());
         assert!(m
             .dylibs()
@@ -598,10 +637,20 @@ mod tests {
     fn refuses_when_no_room() {
         let mut m = MachO::parse(&fake_ios(0)).unwrap();
         let huge = "x".repeat(5000);
+        let padding = m.header_padding().unwrap();
         assert!(matches!(
-            m.patch(&[huge], true),
-            Err(MachError::NoHeaderSpace { .. })
+            m.patch(&[huge]),
+            Err(MachError::NoHeaderSpace { available, .. }) if available == padding
         ));
+    }
+
+    #[test]
+    fn refuses_instead_of_panicking_when_data_starts_inside_header() {
+        let mut d = fake_ios(0);
+        d[32 + SEG_FILEOFF..32 + SEG_FILEOFF + 8].copy_from_slice(&16u64.to_le_bytes());
+        let mut m = MachO::parse(&d).unwrap();
+        assert_eq!(m.header_padding().unwrap(), 0);
+        assert!(matches!(m.patch(&[]), Err(MachError::NoHeaderSpace { .. })));
     }
 
     #[test]
@@ -613,6 +662,7 @@ mod tests {
         let f = fat(&[(0x0100_0007, 3, &x86), (CPU_TYPE_ARM64, 2, &e), (CPU_TYPE_ARM64, 0, &a)]);
         assert_eq!(classify(&f), Kind::Fat);
         let thin = thin_arm64(&f).unwrap();
+        assert_eq!(MachO::from_vec(f.clone()).unwrap().data, thin);
         assert_eq!(thin, a);
         let only_x86 = fat(&[(0x0100_0007, 3, &x86)]);
         assert_eq!(thin_arm64(&only_x86), Err(MachError::NoArm64Slice));

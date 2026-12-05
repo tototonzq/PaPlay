@@ -26,6 +26,11 @@ export async function pickEntitlements(): Promise<string | null> {
   return typeof selected === "string" ? selected : null;
 }
 
+export async function pickFolder(defaultPath?: string): Promise<string | null> {
+  const selected = await open({ directory: true, multiple: false, defaultPath });
+  return typeof selected === "string" ? selected : null;
+}
+
 export function isIpa(path: string): boolean {
   return path.toLowerCase().endsWith(".ipa");
 }

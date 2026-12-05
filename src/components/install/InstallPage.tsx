@@ -1,24 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAppsActions } from "../../context/AppsContext";
-import { Button, IconButton, Switch } from "../ui";
-import {
-  AlertTriangleIcon,
-  CheckIcon,
-  CircleCheckIcon,
-  FileIcon,
-  PackageIcon,
-  PlayIcon,
-  PlusIcon,
-  SpinnerIcon,
-  XIcon,
-} from "../icons";
+import { Button, SwitchRow } from "../ui";
+import { FileIcon, PackageIcon, PlayIcon, PlusIcon } from "../icons";
 import { Page, PageTitle, Section } from "../layout/Page";
-import { AppAvatar } from "../library/AppAvatar";
+import { DropZone } from "./DropZone";
+import { FileRow } from "./FileRow";
+import { InstallProgress } from "./InstallProgress";
+import { IpaCard } from "./IpaCard";
 import * as appsService from "../../services/apps";
 import { pickEntitlements, pickInjectLibrary, pickIpa } from "../../services/files";
 import { errorText } from "../../lib/errors";
-import { baseName, cn, shortenPath } from "../../lib/utils";
+import { baseName } from "../../lib/utils";
 import type { InstalledApp, IpaInfo } from "../../types/app";
 
 type Phase =
@@ -54,6 +47,8 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
     setPhase({ kind: "inspecting", path });
     setForce(false);
     setLog([]);
+    setInject([]);
+    setEntitlements(null);
     try {
       const info = await appsService.inspectIpa(path);
       if (request === inspectRequest.current) setPhase({ kind: "ready", info });
@@ -67,7 +62,8 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
   useEffect(() => {
     if (!pendingIpa) return;
     onPendingIpaTaken();
-    if (phase.kind !== "installing") void loadIpa(pendingIpa);
+    if (phase.kind === "installing") toast.error("Wait for the current install to finish");
+    else void loadIpa(pendingIpa);
   }, [pendingIpa, onPendingIpaTaken, loadIpa, phase.kind]);
 
   const chooseIpa = useCallback(async () => {
@@ -98,8 +94,9 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
     if (!info || blocked) return;
     setPhase({ kind: "installing", info });
     setLog([]);
-    const unlisten = await appsService.onInstallProgress((line) => setLog((current) => [...current, line]));
+    let unlisten: (() => void) | undefined;
     try {
+      unlisten = await appsService.onInstallProgress((line) => setLog((current) => [...current, line]));
       const app = await appsService.installIpa({
         ipa: info.path,
         inject,
@@ -109,13 +106,14 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
         force,
         hideTitlebar,
       });
+      await refresh();
       setPhase({ kind: "done", info, app });
       toast.success(`Installed ${app.name}`);
-      await refresh();
     } catch (error) {
       setPhase({ kind: "failed", info, error: errorText(error) });
+      toast.error(`Couldn't install ${info.name}: ${errorText(error)}`);
     } finally {
-      unlisten();
+      unlisten?.();
     }
   };
 
@@ -150,26 +148,31 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
             <>
               <Section title="Options" description="The defaults suit most apps.">
                 <div className="rounded-[10px] border border-border divide-y divide-border">
-                  <OptionRow
+                  <SwitchRow
                     title="App Sandbox"
-                    description="Keep the app's data in its own container, the way iOS does."
+                    description={
+                      entitlements
+                        ? "Set by your custom entitlements."
+                        : "Keep the app's data in its own container, the way iOS does."
+                    }
                     checked={sandbox}
                     onChange={setSandbox}
+                    disabled={entitlements !== null}
                   />
-                  <OptionRow
+                  <SwitchRow
                     title="Keep app extensions"
                     description="Widgets and share extensions are removed by default; they often break signing."
                     checked={keepExtensions}
                     onChange={setKeepExtensions}
                   />
-                  <OptionRow
+                  <SwitchRow
                     title="Hide title bar"
                     description="For apps whose top buttons are cut off under the Mac title bar."
                     checked={hideTitlebar}
                     onChange={setHideTitlebar}
                   />
                   {encrypted && (
-                    <OptionRow
+                    <SwitchRow
                       title="Install even though it's encrypted"
                       description="The app will install but won't launch until you use a decrypted IPA."
                       checked={force}
@@ -233,7 +236,7 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
           )}
 
           {(phase.kind === "installing" || phase.kind === "done" || phase.kind === "failed") && (
-            <Progress
+            <InstallProgress
               log={log}
               state={phase.kind}
               error={phase.kind === "failed" ? phase.error : null}
@@ -267,234 +270,5 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
         </>
       )}
     </Page>
-  );
-}
-
-function DropZone({
-  isDragging,
-  inspecting,
-  onChoose,
-}: {
-  isDragging: boolean;
-  inspecting: string | null;
-  onChoose: () => void;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex flex-col items-center text-center gap-3 py-16 px-6 rounded-[10px] border-2 border-dashed transition-colors",
-        isDragging ? "border-accent bg-bg-muted" : "border-border",
-      )}
-    >
-      <div className="p-3 rounded-xl bg-bg-muted text-text-muted">
-        {inspecting ? (
-          <SpinnerIcon className="w-6 h-6 animate-spin" />
-        ) : (
-          <PackageIcon className="w-6 h-6 stroke-[1.5]" />
-        )}
-      </div>
-      {inspecting ? (
-        <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-medium text-text">Reading {baseName(inspecting)}…</h2>
-          <p className="text-sm text-text-muted">Checking the app's architecture and encryption.</p>
-        </div>
-      ) : (
-        <>
-          <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-medium text-text">
-              {isDragging ? "Drop to read this IPA" : "Drop an .ipa file here"}
-            </h2>
-            <p className="text-sm text-text-muted max-w-md">
-              It must be decrypted: App Store downloads are FairPlay-encrypted and won't launch.
-            </p>
-          </div>
-          <Button variant="outline" onClick={onChoose}>
-            Choose file…
-          </Button>
-        </>
-      )}
-    </div>
-  );
-}
-
-function IpaCard({ info, onChange, onClear }: { info: IpaInfo; onChange?: () => void; onClear?: () => void }) {
-  const status: { tone: "ok" | "bad"; text: string } = info.binaryError
-    ? { tone: "bad", text: info.binaryError }
-    : info.encrypted
-      ? { tone: "bad", text: "FairPlay-encrypted — use a decrypted IPA" }
-      : { tone: "ok", text: "Ready to install" };
-
-  return (
-    <div className="rounded-[10px] border border-border mb-8 animate-fade-in-up">
-      <div className="flex items-center gap-3 p-3.5">
-        <AppAvatar name={info.name} bundleId={info.bundleId} />
-        <div className="flex-1 min-w-0">
-          <div className="text-base font-medium text-text truncate">{info.name}</div>
-          <div className="text-xs text-text-muted truncate" title={info.path}>
-            {info.version} · {info.bundleId} · {shortenPath(info.path, 40)}
-          </div>
-        </div>
-        {onChange && (
-          <Button variant="ghost" size="sm" onClick={onChange} className="text-text">
-            Change…
-          </Button>
-        )}
-        {onClear && (
-          <IconButton title="Clear" onClick={onClear}>
-            <XIcon className="w-4.5 h-4.5 stroke-[1.5]" />
-          </IconButton>
-        )}
-      </div>
-      <div className="grid grid-cols-3 border-t border-border divide-x divide-border">
-        <Fact label="Platform" value={info.platform ?? "—"} />
-        <Fact label="Architecture" value={info.binaryError ? "—" : "arm64"} />
-        <Fact label="Header space" value={info.padding === null ? "—" : `${info.padding.toLocaleString()} bytes`} />
-      </div>
-      <div
-        className={cn(
-          "flex items-center gap-2 px-3.5 py-2.5 border-t border-border text-sm",
-          status.tone === "ok" ? "text-emerald-600 dark:text-emerald-400" : "text-red-500",
-        )}
-      >
-        {status.tone === "ok" ? (
-          <CircleCheckIcon className="w-4.5 h-4.5 stroke-[1.6] shrink-0" />
-        ) : (
-          <AlertTriangleIcon className="w-4.5 h-4.5 stroke-[1.6] shrink-0" />
-        )}
-        <span className="truncate">{status.text}</span>
-      </div>
-    </div>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-0.5 px-3.5 py-2.5 min-w-0">
-      <span className="text-xs text-text-muted">{label}</span>
-      <span className="text-sm text-text truncate">{value}</span>
-    </div>
-  );
-}
-
-function OptionRow({
-  title,
-  description,
-  checked,
-  onChange,
-}: {
-  title: string;
-  description: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <label className="flex items-center justify-between gap-6 px-3.5 py-3 cursor-pointer">
-      <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="text-sm font-medium text-text">{title}</span>
-        <span className="text-xs text-text-muted">{description}</span>
-      </div>
-      <Switch checked={checked} onCheckedChange={onChange} aria-label={title} />
-    </label>
-  );
-}
-
-function FileRow({ icon, name, path, onRemove }: { icon: ReactNode; name: string; path: string; onRemove: () => void }) {
-  return (
-    <div className="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-border">
-      <div className="p-2 rounded-md bg-bg-muted">{icon}</div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm text-text truncate">{name}</p>
-        <p className="text-xs text-text-muted truncate" title={path}>
-          {shortenPath(path)}
-        </p>
-      </div>
-      <IconButton title="Remove" onClick={onRemove}>
-        <XIcon className="w-4.5 h-4.5 stroke-[1.5]" />
-      </IconButton>
-    </div>
-  );
-}
-
-const STEP_PREFIX = "==> ";
-
-function Progress({
-  log,
-  state,
-  error,
-  footer,
-}: {
-  log: string[];
-  state: "installing" | "done" | "failed";
-  error: string | null;
-  footer: ReactNode;
-}) {
-  const [showLog, setShowLog] = useState(false);
-  const steps = useMemo(
-    () => log.filter((line) => line.startsWith(STEP_PREFIX)).map((line) => line.slice(STEP_PREFIX.length)),
-    [log],
-  );
-  const details = useMemo(() => log.filter((line) => line.trim() && !line.startsWith(STEP_PREFIX)), [log]);
-
-  return (
-    <Section
-      title={state === "done" ? "Installed" : state === "failed" ? "Install failed" : "Installing…"}
-      description={
-        state === "done"
-          ? "It's in your library, Launchpad and Spotlight."
-          : state === "failed"
-            ? "Nothing was installed. The error is below."
-            : "This takes a few seconds for most apps."
-      }
-    >
-      <div className="rounded-[10px] border border-border overflow-hidden">
-        <ol className="flex flex-col py-1.5">
-          {steps.map((step, index) => {
-            const isLast = index === steps.length - 1;
-            const status = !isLast || state === "done" ? "done" : state === "failed" ? "failed" : "running";
-            return (
-              <li key={step} className="flex items-center gap-2.5 px-3.5 py-1.5 text-sm animate-fade-in">
-                {status === "done" ? (
-                  <CheckIcon className="w-4 h-4 stroke-[2] text-emerald-600 dark:text-emerald-400 shrink-0" />
-                ) : status === "failed" ? (
-                  <XIcon className="w-4 h-4 stroke-[2] text-red-500 shrink-0" />
-                ) : (
-                  <SpinnerIcon className="w-4 h-4 animate-spin text-text-muted shrink-0" />
-                )}
-                <span className={status === "running" ? "text-text" : "text-text-muted"}>{step}</span>
-              </li>
-            );
-          })}
-          {steps.length === 0 && (
-            <li className="flex items-center gap-2.5 px-3.5 py-1.5 text-sm text-text-muted">
-              <SpinnerIcon className="w-4 h-4 animate-spin shrink-0" />
-              Starting…
-            </li>
-          )}
-        </ol>
-        {error && (
-          <div className="flex items-start gap-2 px-3.5 py-2.5 border-t border-border text-sm text-red-500 select-text">
-            <AlertTriangleIcon className="w-4.5 h-4.5 stroke-[1.6] shrink-0 mt-px" />
-            <span className="break-words min-w-0">{error}</span>
-          </div>
-        )}
-        {details.length > 0 && (
-          <div className="border-t border-border">
-            <button
-              type="button"
-              onClick={() => setShowLog((v) => !v)}
-              className="w-full text-left px-3.5 py-2 text-xs text-text-muted hover:text-text hover:bg-bg-muted cursor-pointer"
-            >
-              {showLog ? "Hide details" : `Show details (${details.length} lines)`}
-            </button>
-            {showLog && (
-              <pre className="max-h-56 overflow-auto px-3.5 pb-3 text-xs font-mono text-text-muted whitespace-pre-wrap select-text">
-                {details.map((line) => line.trim()).join("\n")}
-              </pre>
-            )}
-          </div>
-        )}
-      </div>
-      {footer && <div className="pt-4">{footer}</div>}
-    </Section>
   );
 }

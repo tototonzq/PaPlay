@@ -15,7 +15,11 @@ fn build_hide_titlebar_helper() {
         .args(["--sdk", "macosx", "--show-sdk-path"])
         .output()
         .expect("failed to run `xcrun` (install Xcode or the Command Line Tools)");
-    let sdk = String::from_utf8_lossy(&sdk.stdout).trim().to_string();
+    let sdk_path = String::from_utf8_lossy(&sdk.stdout).trim().to_string();
+    if !sdk.status.success() || sdk_path.is_empty() {
+        panic!("`xcrun --show-sdk-path` failed (install Xcode or the Command Line Tools)");
+    }
+    let sdk = sdk_path;
     let status = Command::new("xcrun")
         .args(["--sdk", "macosx", "clang", "-target", "arm64-apple-ios14.0-macabi"])
         .args(["-dynamiclib", "-fobjc-arc"])

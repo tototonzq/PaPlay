@@ -7,6 +7,7 @@ export { Tooltip, TooltipProvider, TooltipRoot, TooltipTrigger, TooltipContent }
 export { Button } from "./Button";
 export { Input } from "./Input";
 export { Switch } from "./Switch";
+export { SwitchRow } from "./SwitchRow";
 export { Toaster } from "./Toaster";
 export {
   AlertDialog,

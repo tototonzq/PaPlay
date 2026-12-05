@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -21,6 +22,7 @@ interface AppsActions {
   refresh: () => Promise<void>;
   launch: (app: InstalledApp) => Promise<void>;
   uninstall: (app: InstalledApp, withData: boolean) => Promise<boolean>;
+  reveal: (path: string) => Promise<void>;
 }
 
 // Data and actions are split so components that only act never re-render on list changes
@@ -31,9 +33,13 @@ export function AppsProvider({ children }: { children: ReactNode }) {
   const [apps, setApps] = useState<InstalledApp[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const refreshRequest = useRef(0);
+
   const refresh = useCallback(async () => {
+    const request = ++refreshRequest.current;
     try {
-      setApps(await appsService.listApps());
+      const list = await appsService.listApps();
+      if (request === refreshRequest.current) setApps(list);
     } catch (error) {
       toast.error(`Couldn't read installed apps: ${errorText(error)}`);
     } finally {
@@ -67,14 +73,23 @@ export function AppsProvider({ children }: { children: ReactNode }) {
         return true;
       } catch (error) {
         toast.error(`Couldn't remove ${app.name}: ${errorText(error)}`);
+        await refresh();
         return false;
       }
     },
     [refresh],
   );
 
+  const reveal = useCallback(async (path: string) => {
+    try {
+      await appsService.revealInFinder(path);
+    } catch (error) {
+      toast.error(`Couldn't open Finder: ${errorText(error)}`);
+    }
+  }, []);
+
   const data = useMemo(() => ({ apps, isLoading }), [apps, isLoading]);
-  const actions = useMemo(() => ({ refresh, launch, uninstall }), [refresh, launch, uninstall]);
+  const actions = useMemo(() => ({ refresh, launch, uninstall, reveal }), [refresh, launch, uninstall, reveal]);
 
   return (
     <AppsActionsContext.Provider value={actions}>

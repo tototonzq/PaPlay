@@ -5,13 +5,13 @@ title: "RustCover was renamed PaPlay: CLI paplay, id com.paplay.app, apps auto-m
 status: approved
 tags: [paplay, rename, install]
 keys: [paplay rename, rustcover renamed, install folder moved, where are my apps, com.paplay.app]
-files: [src-tauri/src/install.rs, "src-tauri/src/install.rs:45", "src-tauri/src/cli.rs:101", "src-tauri/src/lib.rs:301"]
-verified: ["code:src-tauri/src/install.rs:45", "code:src-tauri/src/cli.rs:101", "code:src-tauri/src/lib.rs:301", "test:paplay list → 'Moved PineDrama.app from ~/Applications/RustCover to ~/Applications/PaPlay' + codesign -v OK", "test:npm run tauri build -- --bundles app → PaPlay.app (CFBundleIdentifier com.paplay.app)"]
+files: ["src-tauri/src/install.rs:45", "src-tauri/src/cli.rs:130", "src-tauri/src/lib.rs:313"]
+verified: ["code:src-tauri/src/install.rs:45", "code:src-tauri/src/cli.rs:130", "code:src-tauri/src/lib.rs:313"]
 verifiedAt: 2026-12-05
 author: txnq
 costTokens: 54444
 costMinutes: 10
-commit: 487f814aea87
+commit: eb2e0e356705
 created: 2026-12-05
 updated: 2026-12-05
 ---

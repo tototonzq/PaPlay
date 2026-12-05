@@ -3,7 +3,7 @@
 use crate::install::{self, InstallOpts, Res};
 use crate::macho;
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 const HELP: &str = "\
@@ -94,109 +94,149 @@ impl Args {
 
 fn real_main(raw: Vec<String>) -> Res<()> {
     let a = parse(raw)?;
-    let cmd = a.pos.first().cloned().unwrap_or_else(|| "help".into());
-    let dest = match a.opt("--dest") {
-        Some(d) => PathBuf::from(d),
-        None => {
-            for name in install::migrate_legacy_dest() {
-                eprintln!("Moved {name} from ~/Applications/RustCover to ~/Applications/PaPlay");
-            }
-            install::default_dest()
-        }
+    let cmd = match a.pos.first() {
+        Some(c) => c.clone(),
+        None if a.flag("--version") || a.flag("-V") => "version".into(),
+        None => "help".into(),
     };
 
     match cmd.as_str() {
-        "install" => {
-            a.check_flags(&["--keep-extensions", "--no-sandbox", "--force", "--hide-titlebar"])?;
-            let opts = InstallOpts {
-                ipa: PathBuf::from(a.arg(1, "path to .ipa")?),
-                dest,
-                inject: a.all("--inject").into_iter().map(PathBuf::from).collect(),
-                keep_extensions: a.flag("--keep-extensions"),
-                sandbox: !a.flag("--no-sandbox"),
-                entitlements: a.opt("--entitlements").map(PathBuf::from),
-                force: a.flag("--force"),
-                hide_titlebar: a.flag("--hide-titlebar"),
-            };
-            install::install(&opts, &mut |line| println!("{line}"))?;
+        "install" => cmd_install(&a, install_dir(&a)),
+        "check" => {
+            a.check_flags(&[])?;
+            install::check(&PathBuf::from(a.arg(1, "path to .ipa")?))
         }
-        "check" => install::check(&PathBuf::from(a.arg(1, "path to .ipa")?))?,
         "list" | "ls" => {
-            let apps = install::installed(&dest)?;
-            if apps.is_empty() {
-                println!("No apps installed in {}", dest.display());
-            }
-            for app in apps {
-                println!("{:<30} {:<12} {}", app.name, app.version, app.bundle_id);
-            }
+            a.check_flags(&[])?;
+            cmd_list(&install_dir(&a))
         }
-        "run" | "open" => {
-            let app = install::find_app(&dest, &a.arg(1, "app name or bundle id")?)?;
-            println!("Launching {}…", app.name);
-            install::launch(&app)?;
+        "run" | "open" => cmd_run(&a, &install_dir(&a)),
+        "remove" | "uninstall" | "rm" => cmd_remove(&a, &install_dir(&a)),
+        "info" => cmd_info(&a),
+        "patch" => cmd_patch(&a),
+        "help" | "-h" | "--help" => {
+            print!("{HELP}");
+            Ok(())
         }
-        "remove" | "uninstall" | "rm" => {
-            a.check_flags(&["--data", "-y", "--yes"])?;
-            let app = install::find_app(&dest, &a.arg(1, "app name or bundle id")?)?;
-            let with_data = a.flag("--data");
-            if with_data && !(a.flag("-y") || a.flag("--yes")) {
-                print!(
-                    "Delete {} AND its saved data in {}? [y/N] ",
-                    app.name,
-                    install::data_dir(&app.bundle_id).display()
-                );
-                std::io::stdout().flush()?;
-                let mut line = String::new();
-                std::io::stdin().read_line(&mut line)?;
-                if !line.trim().eq_ignore_ascii_case("y") {
-                    println!("Cancelled.");
-                    return Ok(());
-                }
-            }
-            install::uninstall(&app, with_data)?;
+        "version" | "-V" | "--version" => {
+            println!("paplay {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
         }
-        "info" => {
-            let path = a.arg(1, "path to a Mach-O binary")?;
-            let data = std::fs::read(&path)?;
-            println!("File type:  {:?}", macho::classify(&data));
-            let m = macho::MachO::parse(&data)?;
-            let ft = match m.filetype() {
-                2 => "executable",
-                6 => "dylib",
-                8 => "bundle",
-                _ => "other",
-            };
-            println!("Mach-O:     arm64 {ft}");
-            println!("Platform:   {}", macho::platform_name(m.platform()?));
-            println!("Encrypted:  {}", m.is_encrypted()?);
-            println!("Padding:    {} bytes", m.header_padding()?);
-            println!("Dylibs:");
-            for (_, d) in m.dylibs()? {
-                println!("  {d}");
-            }
-        }
-        "patch" => {
-            let path = a.arg(1, "path to a Mach-O binary")?;
-            let out = a.opt("-o").unwrap_or_else(|| path.clone());
-            let data = std::fs::read(&path)?;
-            let mut m = macho::MachO::parse(&data)?;
-            let rep = m.patch(&a.all("--inject"), true)?;
-            if rep.changed() || m.data.len() != data.len() {
-                std::fs::write(&out, &m.data)?;
-                println!(
-                    "{} → Mac Catalyst{}{}  ({out})",
-                    macho::platform_name(rep.platform_before),
-                    if rep.rewrote_swift_uikit { ", libswiftUIKit fixed" } else { "" },
-                    if rep.injected.is_empty() { String::new() } else { format!(", injected {}", rep.injected.join(", ")) }
-                );
-                println!("Note: re-sign before running (codesign -f -s - <file>).");
-            } else {
-                println!("Already a Mac Catalyst binary — nothing to do.");
-            }
-        }
-        "help" | "-h" | "--help" => print!("{HELP}"),
-        "version" | "-V" | "--version" => println!("paplay {}", env!("CARGO_PKG_VERSION")),
-        other => return Err(format!("unknown command `{other}`. Try `paplay help`.").into()),
+        other => Err(format!("unknown command `{other}`. Try `paplay help`.").into()),
     }
+}
+
+/// `--dest`, or the default folder after moving apps over from the pre-rename one.
+fn install_dir(a: &Args) -> PathBuf {
+    if let Some(d) = a.opt("--dest") {
+        return PathBuf::from(d);
+    }
+    for name in install::migrate_legacy_dest() {
+        eprintln!("Moved {name} from ~/Applications/RustCover to ~/Applications/PaPlay");
+    }
+    install::default_dest()
+}
+
+fn cmd_install(a: &Args, dest: PathBuf) -> Res<()> {
+    a.check_flags(&["--keep-extensions", "--no-sandbox", "--force", "--hide-titlebar"])?;
+    let opts = InstallOpts {
+        ipa: PathBuf::from(a.arg(1, "path to .ipa")?),
+        dest,
+        inject: a.all("--inject").into_iter().map(PathBuf::from).collect(),
+        keep_extensions: a.flag("--keep-extensions"),
+        sandbox: !a.flag("--no-sandbox"),
+        entitlements: a.opt("--entitlements").map(PathBuf::from),
+        force: a.flag("--force"),
+        hide_titlebar: a.flag("--hide-titlebar"),
+    };
+    install::install(&opts, &mut |line| println!("{line}"))?;
+    Ok(())
+}
+
+fn cmd_list(dest: &Path) -> Res<()> {
+    let apps = install::installed(dest)?;
+    if apps.is_empty() {
+        println!("No apps installed in {}", dest.display());
+    }
+    for app in apps {
+        println!("{:<30} {:<12} {}", app.name, app.version, app.bundle_id);
+    }
+    Ok(())
+}
+
+fn cmd_run(a: &Args, dest: &Path) -> Res<()> {
+    a.check_flags(&[])?;
+    let app = install::find_app(dest, &a.arg(1, "app name or bundle id")?)?;
+    println!("Launching {}…", app.name);
+    install::launch(&app)
+}
+
+fn cmd_remove(a: &Args, dest: &Path) -> Res<()> {
+    a.check_flags(&["--data", "-y", "--yes"])?;
+    let app = install::find_app(dest, &a.arg(1, "app name or bundle id")?)?;
+    let with_data = a.flag("--data");
+    let confirmed = a.flag("-y") || a.flag("--yes");
+    if with_data && !confirmed && !confirm_delete_with_data(&app)? {
+        println!("Cancelled.");
+        return Ok(());
+    }
+    install::uninstall(&app, with_data)
+}
+
+fn confirm_delete_with_data(app: &install::AppInfo) -> Res<bool> {
+    print!(
+        "Delete {} AND its saved data in {}? [y/N] ",
+        app.name,
+        install::data_dir(&app.bundle_id).display()
+    );
+    std::io::stdout().flush()?;
+    let mut line = String::new();
+    std::io::stdin().read_line(&mut line)?;
+    Ok(line.trim().eq_ignore_ascii_case("y"))
+}
+
+fn cmd_info(a: &Args) -> Res<()> {
+    a.check_flags(&[])?;
+    let path = a.arg(1, "path to a Mach-O binary")?;
+    let data = std::fs::read(&path)?;
+    println!("File type:  {:?}", macho::classify(&data));
+    let m = macho::MachO::parse(&data)?;
+    let ft = match m.filetype() {
+        macho::MH_EXECUTE => "executable",
+        macho::MH_DYLIB => "dylib",
+        macho::MH_BUNDLE => "bundle",
+        _ => "other",
+    };
+    println!("Mach-O:     arm64 {ft}");
+    println!("Platform:   {}", macho::platform_name(m.platform()?));
+    println!("Encrypted:  {}", m.is_encrypted()?);
+    println!("Padding:    {} bytes", m.header_padding()?);
+    println!("Dylibs:");
+    for (_, d) in m.dylibs()? {
+        println!("  {d}");
+    }
+    Ok(())
+}
+
+fn cmd_patch(a: &Args) -> Res<()> {
+    a.check_flags(&[])?;
+    let path = a.arg(1, "path to a Mach-O binary")?;
+    let out = a.opt("-o").unwrap_or_else(|| path.clone());
+    let data = std::fs::read(&path)?;
+    let original_len = data.len();
+    let mut m = macho::MachO::from_vec(data)?;
+    let rep = m.patch(&a.all("--inject"))?;
+    if !rep.changed() && m.data.len() == original_len {
+        if out != path {
+            std::fs::copy(&path, &out)?;
+        }
+        println!("Already a Mac Catalyst binary — nothing to do.");
+        return Ok(());
+    }
+    std::fs::write(&out, &m.data)?;
+    let uikit = if rep.rewrote_swift_uikit { ", libswiftUIKit fixed" } else { "" };
+    let injected = if rep.injected.is_empty() { String::new() } else { format!(", injected {}", rep.injected.join(", ")) };
+    println!("{} → Mac Catalyst{uikit}{injected}  ({out})", macho::platform_name(rep.platform_before));
+    println!("Note: re-sign before running (codesign -f -s - <file>).");
     Ok(())
 }

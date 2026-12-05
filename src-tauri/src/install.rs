@@ -7,7 +7,7 @@ use std::error::Error;
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 pub type Res<T> = Result<T, Box<dyn Error>>;
 
@@ -169,7 +169,15 @@ fn copy_recursive(src: &Path, dst: &Path) -> Res<()> {
         fs::create_dir_all(dst)?;
         for e in fs::read_dir(src)? {
             let e = e?;
-            copy_recursive(&e.path(), &dst.join(e.file_name()))?;
+            let to = dst.join(e.file_name());
+            let ft = e.file_type()?;
+            if ft.is_symlink() {
+                std::os::unix::fs::symlink(fs::read_link(e.path())?, to)?;
+            } else if ft.is_dir() {
+                copy_recursive(&e.path(), &to)?;
+            } else {
+                fs::copy(e.path(), to)?;
+            }
         }
     } else {
         fs::copy(src, dst)?;
@@ -229,6 +237,7 @@ pub fn extract_ipa(ipa: &Path, tmp: &Path) -> Res<PathBuf> {
     if run("ditto", &["-x", "-k", s(ipa), s(tmp)]).is_err() {
         run("unzip", &["-q", "-o", s(ipa), "-d", s(tmp)])?;
     }
+    check_symlinks(tmp, tmp)?;
     let payload = tmp.join("Payload");
     let app = fs::read_dir(&payload)
         .map_err(|_| "this .ipa has no Payload folder")?
@@ -236,6 +245,35 @@ pub fn extract_ipa(ipa: &Path, tmp: &Path) -> Res<PathBuf> {
         .find(|p| p.extension().is_some_and(|x| x == "app"))
         .ok_or("no .app inside Payload/")?;
     Ok(app)
+}
+
+/// Rejects symlinks under `dir` that point outside `root`, since plutil/codesign would follow them.
+fn check_symlinks(root: &Path, dir: &Path) -> Res<()> {
+    for e in fs::read_dir(dir)? {
+        let p = e?.path();
+        let md = fs::symlink_metadata(&p)?;
+        if md.file_type().is_symlink() {
+            let target = fs::read_link(&p)?;
+            let mut resolved = PathBuf::new();
+            for c in p.parent().unwrap_or(root).join(&target).components() {
+                match c {
+                    std::path::Component::ParentDir => {
+                        resolved.pop();
+                    }
+                    std::path::Component::CurDir => {}
+                    c => resolved.push(c),
+                }
+            }
+            let escapes = target.is_absolute() || !resolved.starts_with(root);
+            if escapes {
+                let rel = p.strip_prefix(root).unwrap_or(&p);
+                bail!("IPA contains a symlink pointing outside the app: {}", rel.display());
+            }
+        } else if md.is_dir() {
+            check_symlinks(root, &p)?;
+        }
+    }
+    Ok(())
 }
 
 // --------------------------------------------------------------------------
@@ -258,23 +296,90 @@ pub struct IpaReport {
 
 pub fn inspect(ipa: &Path) -> Res<IpaReport> {
     let tmp = TempDir::new()?;
-    let app = extract_ipa(ipa, &tmp.0)?;
-    let info = read_app_info(&app)?;
-    let data = fs::read(&info.executable)?;
-    let binary = match MachO::parse(&data) {
-        Ok(m) => Ok(BinaryReport {
-            platform: macho::platform_name(m.platform()?),
-            encrypted: m.is_encrypted()?,
-            padding: m.header_padding()?,
-        }),
-        Err(e) => Err(e.to_string()),
+    let (info, data) = match read_main_from_zip(ipa, &tmp.0.join("entries")) {
+        Some(found) => found,
+        None => {
+            let app = extract_ipa(ipa, &tmp.0.join("full"))?;
+            let info = read_app_info(&app)?;
+            let data = fs::read(&info.executable)
+                .map_err(|e| format!("can't read main executable {}: {e}", info.executable.display()))?;
+            (info, data)
+        }
     };
+    let binary = MachO::from_vec(data).map_err(|e| e.to_string()).and_then(|m| {
+        Ok(BinaryReport {
+            platform: macho::platform_name(m.platform().map_err(|e| e.to_string())?),
+            encrypted: m.is_encrypted().map_err(|e| e.to_string())?,
+            padding: m.header_padding().map_err(|e| e.to_string())?,
+        })
+    });
     Ok(IpaReport {
         name: info.name,
         bundle_id: info.bundle_id,
         version: info.version,
         binary,
     })
+}
+
+/// Reads Info.plist and the main executable straight out of the IPA without unpacking the
+/// rest, which can be gigabytes. `None` whenever anything is unusual (no single app, odd names,
+/// a symlink or non-Mach-O entry): the caller then unpacks it all, with the full checks.
+fn read_main_from_zip(ipa: &Path, dir: &Path) -> Option<(AppInfo, Vec<u8>)> {
+    if !ipa.is_file() {
+        return None;
+    }
+    // Symlink entries need extract_ipa's check, so those IPAs take the full path
+    let long_listing = run("unzip", &["-Z", s(ipa)]).ok()?;
+    if long_listing.lines().any(|l| l.starts_with('l')) {
+        return None;
+    }
+    let listing = run("unzip", &["-Z1", s(ipa)]).ok()?;
+    let entries: Vec<&str> = listing.lines().collect();
+    let mut apps = entries.iter().filter_map(|l| {
+        let app = l.strip_prefix("Payload/")?.strip_suffix("/Info.plist")?;
+        (!app.contains('/') && app.ends_with(".app")).then_some(app)
+    });
+    let app_name = apps.next()?;
+    if apps.next().is_some() {
+        return None;
+    }
+    let app = dir.join("Payload").join(app_name);
+    fs::create_dir_all(&app).ok()?;
+    unzip_entry(ipa, &format!("Payload/{}/Info.plist", zip_literal(app_name)), &app.join("Info.plist"))?;
+    let info = read_app_info(&app).ok()?;
+    let exe_name = info.executable.strip_prefix(&app).ok()?.to_str()?;
+    let exe_entry = format!("Payload/{app_name}/{exe_name}");
+    if exe_name.contains('/') || !entries.contains(&exe_entry.as_str()) {
+        return None;
+    }
+    let exe_pattern = format!("Payload/{}/{}", zip_literal(app_name), zip_literal(exe_name));
+    unzip_entry(ipa, &exe_pattern, &info.executable)?;
+    let data = fs::read(&info.executable).ok()?;
+    (classify(&data) != Kind::Other).then_some((info, data))
+}
+
+/// Writes one archive entry to `out`. `entry` is an unzip pattern (see `zip_literal`).
+fn unzip_entry(ipa: &Path, entry: &str, out: &Path) -> Option<()> {
+    let file = fs::File::create(out).ok()?;
+    let status = Command::new("unzip")
+        .args(["-p", s(ipa), entry])
+        .stdout(file)
+        .stderr(Stdio::null())
+        .status()
+        .ok()?;
+    status.success().then_some(())
+}
+
+/// An archive name as an unzip pattern that matches only itself.
+fn zip_literal(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    for c in name.chars() {
+        if matches!(c, '[' | ']' | '*' | '?' | '\\') {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
 }
 
 pub fn check(ipa: &Path) -> Res<()> {
@@ -329,6 +434,18 @@ const DEFAULT_ENTITLEMENTS_NO_SANDBOX: &str = r#"<?xml version="1.0" encoding="U
 </plist>
 "#;
 
+/// Where embedded libraries go inside the app, and how the executable refers to them.
+const FRAMEWORKS_DIR: &str = "Frameworks";
+const FRAMEWORKS_INSTALL_PREFIX: &str = "@executable_path/Frameworks";
+
+/// Files the App Store adds that a Mac app doesn't need.
+const STORE_ONLY_FILES: [&str; 3] = ["embedded.mobileprovision", "SC_Info", "iTunesMetadata.plist"];
+/// App extensions, watch apps and app clips: not needed to run the app, and the most common
+/// reason ad-hoc signing fails.
+const EXTENSION_DIRS: [&str; 4] = ["PlugIns", "Extensions", "Watch", "AppClips"];
+/// Nested bundles that are signed on their own before the app.
+const SIGNED_BUNDLE_EXTENSIONS: [&str; 3] = ["framework", "appex", "xpc"];
+
 /// `log` receives each progress line; step headers start with "==> ".
 pub fn install(o: &InstallOpts, log: &mut dyn FnMut(&str)) -> Res<PathBuf> {
     let tmp = TempDir::new()?;
@@ -336,79 +453,113 @@ pub fn install(o: &InstallOpts, log: &mut dyn FnMut(&str)) -> Res<PathBuf> {
     let app = extract_ipa(&o.ipa, &tmp.0)?;
     let info = read_app_info(&app)?;
     log(&format!("    {} {} ({})", info.name, info.version, info.bundle_id));
+    check_main_executable(&info, o.force)?;
 
-    // --- 1. sanity checks on the main binary ---------------------------
-    let main_data = fs::read(&info.executable)
+    log("==> Cleaning bundle");
+    clean_bundle(&app, o.keep_extensions)?;
+
+    let embedded = embed_libraries(&app, o, log)?;
+
+    log("==> Converting binaries to Mac Catalyst");
+    let machos = convert_binaries(&app, &info, &embedded, log)?;
+
+    log("==> Updating Info.plist");
+    update_info_plist(&app)?;
+
+    log("==> Signing (ad-hoc)");
+    let entitlements = entitlements_file(o, &tmp.0)?;
+    sign_app(&app, &info, machos, &entitlements)?;
+
+    log("==> Installing");
+    let target = move_into_place(&app, &o.dest, &info.name)?;
+    log("");
+    log(&format!("✔ Installed {} → {}", info.name, target.display()));
+    Ok(target)
+}
+
+/// Encrypted App Store binaries install fine but never launch, so they're refused unless forced.
+fn check_main_executable(info: &AppInfo, force: bool) -> Res<()> {
+    let data = fs::read(&info.executable)
         .map_err(|e| format!("can't read main executable {}: {e}", info.executable.display()))?;
-    let main = MachO::parse(&main_data).map_err(|e| format!("main executable: {e}"))?;
-    if main.is_encrypted()? && !o.force {
+    let main = MachO::from_vec(data).map_err(|e| format!("main executable: {e}"))?;
+    if main.is_encrypted()? && !force {
         bail!(
             "the app binary is FairPlay-encrypted (cryptid=1). Use a decrypted IPA \
              (or --force to try anyway — it won't launch)."
         );
     }
+    Ok(())
+}
 
-    // --- 2. strip iOS-only bits ----------------------------------------
-    log("==> Cleaning bundle");
+/// Removes old signatures, App Store files and (unless kept) app extensions.
+fn clean_bundle(app: &Path, keep_extensions: bool) -> Res<()> {
     let mut dirs = vec![];
-    walk_dirs(&app, &mut dirs)?;
-    for d in &dirs {
-        if d.file_name().is_some_and(|n| n == "_CodeSignature") {
-            remove_any(d);
-        }
+    walk_dirs(app, &mut dirs)?;
+    for d in dirs.iter().filter(|d| d.file_name().is_some_and(|n| n == "_CodeSignature")) {
+        remove_any(d);
     }
-    for junk in ["embedded.mobileprovision", "SC_Info", "iTunesMetadata.plist"] {
+    for junk in STORE_ONLY_FILES {
         remove_any(&app.join(junk));
     }
-    if !o.keep_extensions {
-        // App extensions / watch apps / app clips aren't needed to run the app
-        // and are the most common reason ad-hoc signing fails.
-        for d in ["PlugIns", "Extensions", "Watch", "AppClips"] {
+    if !keep_extensions {
+        for d in EXTENSION_DIRS {
             remove_any(&app.join(d));
         }
     }
+    Ok(())
+}
 
-    // --- 3. embed injected libraries -----------------------------------
-    let mut install_names = vec![];
+/// Libraries copied into the app's Frameworks folder.
+struct EmbeddedLibraries {
+    /// Install names the main executable gets weak load commands for.
+    install_names: Vec<String>,
+    /// Where they sit in the app; already built for macOS, so they're signed but not patched.
+    paths: Vec<PathBuf>,
+}
+
+/// Copies the title bar helper and every `--inject` library into the app.
+fn embed_libraries(app: &Path, o: &InstallOpts, log: &mut dyn FnMut(&str)) -> Res<EmbeddedLibraries> {
+    let fw_dir = app.join(FRAMEWORKS_DIR);
+    let mut embedded = EmbeddedLibraries { install_names: vec![], paths: vec![] };
     if o.hide_titlebar {
         log("==> Embedding title bar helper");
-        let fw_dir = app.join("Frameworks");
         fs::create_dir_all(&fw_dir)?;
         fs::write(fw_dir.join(HIDE_TITLEBAR_DYLIB), HIDE_TITLEBAR_BYTES)?;
-        install_names.push(format!("@executable_path/Frameworks/{HIDE_TITLEBAR_DYLIB}"));
+        embedded.install_names.push(format!("{FRAMEWORKS_INSTALL_PREFIX}/{HIDE_TITLEBAR_DYLIB}"));
+        embedded.paths.push(fw_dir.join(HIDE_TITLEBAR_DYLIB));
     }
     if !o.inject.is_empty() {
         log("==> Embedding injected libraries");
-        let fw_dir = app.join("Frameworks");
         fs::create_dir_all(&fw_dir)?;
         for src in &o.inject {
             let fname = src.file_name().ok_or("bad --inject path")?.to_string_lossy().to_string();
             if src.is_dir() && fname.ends_with(".framework") {
                 let stem = fname.trim_end_matches(".framework");
                 copy_recursive(src, &fw_dir.join(&fname))?;
-                install_names.push(format!("@executable_path/Frameworks/{fname}/{stem}"));
+                embedded.install_names.push(format!("{FRAMEWORKS_INSTALL_PREFIX}/{fname}/{stem}"));
             } else if src.is_file() {
                 fs::copy(src, fw_dir.join(&fname))?;
-                install_names.push(format!("@executable_path/Frameworks/{fname}"));
+                embedded.install_names.push(format!("{FRAMEWORKS_INSTALL_PREFIX}/{fname}"));
             } else {
                 bail!("--inject {}: not a .dylib file or .framework folder", src.display());
             }
+            embedded.paths.push(fw_dir.join(&fname));
             log(&format!("    + {fname}"));
         }
     }
+    Ok(embedded)
+}
 
-    // --- 4. patch every Mach-O in the bundle ---------------------------
-    log("==> Converting binaries to Mac Catalyst");
+/// Patches every Mach-O in the app to Mac Catalyst (the main executable also gets the
+/// embedded libraries' load commands). Returns every Mach-O to sign.
+fn convert_binaries(
+    app: &Path,
+    info: &AppInfo,
+    embedded: &EmbeddedLibraries,
+    log: &mut dyn FnMut(&str),
+) -> Res<Vec<PathBuf>> {
     let mut files = vec![];
-    walk_files(&app, &mut files)?;
-    let mut injected_paths: Vec<PathBuf> = o
-        .inject
-        .iter()
-        .filter_map(|p| p.file_name().map(|n| app.join("Frameworks").join(n)))
-        .collect();
-    if o.hide_titlebar {
-        injected_paths.push(app.join("Frameworks").join(HIDE_TITLEBAR_DYLIB));
-    }
+    walk_files(app, &mut files)?;
     let mut machos = vec![];
     let (mut patched, mut skipped) = (0, 0);
     for f in &files {
@@ -416,11 +567,11 @@ pub fn install(o: &InstallOpts, log: &mut dyn FnMut(&str)) -> Res<PathBuf> {
         if kind == Kind::Other {
             continue;
         }
-        if injected_paths.iter().any(|ip| f.starts_with(ip)) {
-            machos.push(f.clone()); // user-supplied, already built for macOS: sign only
+        if embedded.paths.iter().any(|p| f.starts_with(p)) {
+            machos.push(f.clone());
             continue;
         }
-        let rel = f.strip_prefix(&app).unwrap_or(f).display().to_string();
+        let rel = f.strip_prefix(app).unwrap_or(f).display().to_string();
         let is_main = *f == info.executable;
         if kind == Kind::Thin32 {
             if is_main {
@@ -431,7 +582,8 @@ pub fn install(o: &InstallOpts, log: &mut dyn FnMut(&str)) -> Res<PathBuf> {
             continue;
         }
         let data = fs::read(f)?;
-        let mut m = match MachO::parse(&data) {
+        let original_len = data.len();
+        let mut m = match MachO::from_vec(data) {
             Ok(m) => m,
             Err(e) if !is_main => {
                 log(&format!("    ! skipping {rel}: {e}"));
@@ -440,77 +592,113 @@ pub fn install(o: &InstallOpts, log: &mut dyn FnMut(&str)) -> Res<PathBuf> {
             }
             Err(e) => bail!("{rel}: {e}"),
         };
-        let inject: &[String] = if is_main { &install_names } else { &[] };
-        let rep = m.patch(inject, true).map_err(|e| format!("{rel}: {e}"))?;
-        if rep.changed() || data.len() != m.data.len() {
-            let mut perm = fs::metadata(f)?.permissions();
-            #[allow(clippy::permissions_set_readonly_false)]
-            perm.set_readonly(false);
-            fs::set_permissions(f, perm)?;
-            fs::write(f, &m.data)?;
+        let inject: &[String] = if is_main { &embedded.install_names } else { &[] };
+        let rep = m.patch(inject).map_err(|e| format!("{rel}: {e}"))?;
+        // A fat binary thinned to arm64 changes size even when nothing else changed
+        if rep.changed() || original_len != m.data.len() {
+            write_over(f, &m.data)?;
             patched += 1;
         }
         machos.push(f.clone());
     }
     log(&format!("    {patched} binaries patched, {skipped} skipped"));
+    Ok(machos)
+}
 
-    // --- 5. Info.plist tweaks -------------------------------------------
-    log("==> Updating Info.plist");
+/// Writes `data` to `path` even when the file came out of the IPA read-only.
+fn write_over(path: &Path, data: &[u8]) -> Res<()> {
+    let mut perm = fs::metadata(path)?.permissions();
+    #[allow(clippy::permissions_set_readonly_false)]
+    perm.set_readonly(false);
+    fs::set_permissions(path, perm)?;
+    fs::write(path, data)?;
+    Ok(())
+}
+
+fn update_info_plist(app: &Path) -> Res<()> {
     let plist = app.join("Info.plist");
     plist_remove(&plist, "UISupportedDevices"); // device allow-list blocks launch
-    plist_set(&plist, "UIDeviceFamily", "-json", "[1,2]")?; // Catalyst needs iPad family
+    plist_set(&plist, "UIDeviceFamily", "-json", "[1,2]")?; // Catalyst needs the iPad family
     plist_set(&plist, "LSMinimumSystemVersion", "-string", "12.0")?;
+    Ok(())
+}
 
-    // --- 6. sign ----------------------------------------------------------
-    log("==> Signing (ad-hoc)");
-    let _ = run("xattr", &["-cr", s(&app)]);
-    // innermost first: loose binaries, then bundles, then the app itself
-    machos.retain(|p| *p != info.executable);
+/// The user's entitlements file, or the default one written into `tmp`.
+fn entitlements_file(o: &InstallOpts, tmp: &Path) -> Res<PathBuf> {
+    if let Some(p) = &o.entitlements {
+        return Ok(p.clone());
+    }
+    let p = tmp.join("entitlements.plist");
+    fs::write(&p, if o.sandbox { DEFAULT_ENTITLEMENTS_SANDBOX } else { DEFAULT_ENTITLEMENTS_NO_SANDBOX })?;
+    Ok(p)
+}
+
+/// Signs ad-hoc, innermost first: loose binaries, then nested bundles, then the app itself
+/// (whose signature covers the main executable) with the entitlements.
+fn sign_app(app: &Path, info: &AppInfo, mut machos: Vec<PathBuf>, entitlements: &Path) -> Res<()> {
+    let _ = run("xattr", &["-crs", s(app)]);
+    let mut bundles = vec![];
+    walk_dirs(app, &mut bundles)?;
+    bundles.retain(|d| d.extension().is_some_and(|x| SIGNED_BUNDLE_EXTENSIONS.iter().any(|e| x == *e)));
+    bundles.sort_by_key(|p| std::cmp::Reverse(depth(p)));
+    // Signing a bundle signs its main executable, so signing that file on its own first
+    // only hashes it twice (seconds for a large framework)
+    let bundle_executables: Vec<PathBuf> = bundles.iter().filter_map(|b| bundle_executable(b)).collect();
+    machos.retain(|p| *p != info.executable && !bundle_executables.contains(p));
     machos.sort_by_key(|p| std::cmp::Reverse(depth(p)));
     for m in &machos {
-        run("codesign", &["-f", "-s", "-", "--timestamp=none", s(m)])?;
+        codesign(m, None)?;
     }
-    let mut bundles = vec![];
-    walk_dirs(&app, &mut bundles)?;
-    bundles.retain(|d| {
-        d.extension()
-            .is_some_and(|x| x == "framework" || x == "appex" || x == "xpc")
-    });
-    bundles.sort_by_key(|p| std::cmp::Reverse(depth(p)));
     for b in &bundles {
-        run("codesign", &["-f", "-s", "-", "--timestamp=none", s(b)])?;
+        codesign(b, None)?;
     }
-    let ent_path = match &o.entitlements {
-        Some(p) => p.clone(),
-        None => {
-            let p = tmp.0.join("entitlements.plist");
-            fs::write(
-                &p,
-                if o.sandbox { DEFAULT_ENTITLEMENTS_SANDBOX } else { DEFAULT_ENTITLEMENTS_NO_SANDBOX },
-            )?;
-            p
-        }
-    };
-    run(
-        "codesign",
-        &["-f", "-s", "-", "--timestamp=none", "--entitlements", s(&ent_path), s(&app)],
-    )?;
+    codesign(app, Some(entitlements))
+}
 
-    // --- 7. move into place ----------------------------------------------
-    log("==> Installing");
-    fs::create_dir_all(&o.dest)?;
-    let safe_name: String = info
-        .name
-        .chars()
-        .map(|c| if c == '/' || c == ':' { '-' } else { c })
-        .collect();
-    let target = o.dest.join(format!("{safe_name}.app"));
-    remove_any(&target);
-    if fs::rename(&app, &target).is_err() {
-        run("ditto", &[s(&app), s(&target)])?;
+/// A flat bundle's main executable, named by CFBundleExecutable in its Info.plist.
+/// Versioned frameworks (Info.plist under Resources/) give `None` and keep their own signing.
+fn bundle_executable(bundle: &Path) -> Option<PathBuf> {
+    plist_get(&bundle.join("Info.plist"), "CFBundleExecutable").map(|name| bundle.join(name))
+}
+
+fn codesign(path: &Path, entitlements: Option<&Path>) -> Res<()> {
+    let mut args = vec!["-f", "-s", "-", "--timestamp=none"];
+    if let Some(e) = entitlements {
+        args.extend(["--entitlements", s(e)]);
     }
-    log("");
-    log(&format!("✔ Installed {} → {}", info.name, target.display()));
+    args.push(s(path));
+    run("codesign", &args)?;
+    Ok(())
+}
+
+/// Moves the finished app to `<dest>/<name>.app`, replacing an older install.
+fn move_into_place(app: &Path, dest: &Path, name: &str) -> Res<PathBuf> {
+    fs::create_dir_all(dest)?;
+    let safe_name: String = name.chars().map(|c| if c == '/' || c == ':' { '-' } else { c }).collect();
+    let target = dest.join(format!("{safe_name}.app"));
+    let staged = dest.join(format!(".{safe_name}.app.paplay-new"));
+    let old = dest.join(format!(".{safe_name}.app.paplay-old"));
+    remove_any(&staged);
+    if fs::rename(app, &staged).is_err() {
+        let copied = run("ditto", &[s(app), s(&staged)]).and_then(|_| run("codesign", &["--verify", s(&staged)]));
+        if let Err(e) = copied {
+            remove_any(&staged);
+            return Err(e);
+        }
+    }
+    if target.exists() {
+        remove_any(&old);
+        if let Err(e) = fs::rename(&target, &old) {
+            remove_any(&staged);
+            return Err(e.into());
+        }
+    }
+    if let Err(e) = fs::rename(&staged, &target) {
+        let _ = fs::rename(&old, &target);
+        remove_any(&staged);
+        return Err(e.into());
+    }
+    remove_any(&old);
     Ok(target)
 }
 
@@ -567,7 +755,18 @@ pub fn data_dir(bundle_id: &str) -> PathBuf {
     home().join("Library").join("Containers").join(bundle_id)
 }
 
+/// A reverse-DNS style id that can't climb out of `~/Library/Containers` when used as a folder name.
+pub fn is_safe_bundle_id(id: &str) -> bool {
+    !id.is_empty()
+        && id
+            .split('.')
+            .all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'))
+}
+
 pub fn uninstall(app: &AppInfo, with_data: bool) -> Res<()> {
+    if with_data && !is_safe_bundle_id(&app.bundle_id) {
+        bail!("refusing to delete app data: unsafe bundle id {:?}", app.bundle_id);
+    }
     fs::remove_dir_all(&app.path)?;
     println!("Removed {}", app.path.display());
     if with_data {
@@ -578,4 +777,26 @@ pub fn uninstall(app: &AppInfo, with_data: bool) -> Res<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{is_safe_bundle_id, zip_literal};
+
+    #[test]
+    fn zip_literal_escapes_unzip_wildcards() {
+        assert_eq!(zip_literal("My App.app"), "My App.app");
+        assert_eq!(zip_literal("A[1]*?.app"), "A\\[1\\]\\*\\?.app");
+        assert_eq!(zip_literal("a\\b"), "a\\\\b");
+    }
+
+    #[test]
+    fn bundle_id_safety() {
+        for ok in ["com.example.demo", "a-b_c.d"] {
+            assert!(is_safe_bundle_id(ok), "{ok}");
+        }
+        for bad in ["", "..", "../a", "/x", "a..b", ".a"] {
+            assert!(!is_safe_bundle_id(bad), "{bad}");
+        }
+    }
 }

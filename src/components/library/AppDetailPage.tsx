@@ -1,13 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { toast } from "sonner";
 import { useAppsActions } from "../../context/AppsContext";
 import { Button, IconButton } from "../ui";
 import { ExternalLinkIcon, FolderIcon, PlayIcon, TerminalIcon, TrashIcon } from "../icons";
 import { Page, Section } from "../layout/Page";
 import { AppAvatar } from "./AppAvatar";
 import { RemoveAppDialog } from "./RemoveAppDialog";
-import { revealInFinder } from "../../services/apps";
-import { errorText } from "../../lib/errors";
 import { shortenPath } from "../../lib/utils";
 import type { InstalledApp } from "../../types/app";
 
@@ -17,11 +14,8 @@ interface AppDetailPageProps {
 }
 
 export function AppDetailPage({ app, onRemoved }: AppDetailPageProps) {
-  const { launch, uninstall } = useAppsActions();
+  const { launch, uninstall, reveal } = useAppsActions();
   const [removeOpen, setRemoveOpen] = useState(false);
-
-  const reveal = (path: string) =>
-    revealInFinder(path).catch((error) => toast.error(`Couldn't open Finder: ${errorText(error)}`));
 
   const handleRemove = async (withData: boolean) => {
     if (await uninstall(app, withData)) onRemoved();
