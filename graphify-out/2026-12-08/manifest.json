@@ -1,8 +1,8 @@
 {
   "README.md": {
-    "mtime": 1796453639.9747434,
-    "seen": 1796453658.213488,
-    "ast_hash": "684ec1145e3bbd9d035f5269f24aaee5",
+    "mtime": 1796699746.5061212,
+    "seen": 1796700310.641657,
+    "ast_hash": "a8ece7524ecbeb7ff65a2160c3200cce",
     "semantic_hash": ""
   },
   ".claude/settings.local.json": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "src-tauri/helpers/paplay_helper.m": {
-    "mtime": 1796452623.1567037,
-    "seen": 1796452880.0731258,
-    "ast_hash": "7264ceb5ec152647e7d6dae4aacd1d68",
+    "mtime": 1796699732.693837,
+    "seen": 1796700310.641609,
+    "ast_hash": "809e69d41c9bf161d84a3b11399f43b8",
     "semantic_hash": ""
   },
   "src/components/library/AppSettingsDialog.tsx": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/settings.rs": {
-    "mtime": 1796452639.016715,
-    "seen": 1796452880.07313,
-    "ast_hash": "8f8c9d829bab902fad861b0b125f0589",
+    "mtime": 1796699746.5065238,
+    "seen": 1796700310.6416142,
+    "ast_hash": "36c6176a8aec8a899debb7e0c8c1046b",
     "semantic_hash": ""
   },
   "src/lib/windowSize.ts": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   ".kg/learning/learning-2026-012-53bb-paplayhelper-runtime-facts-on-a-converted-app-wind.md": {
-    "mtime": 1796452728.898893,
-    "seen": 1796452880.073167,
-    "ast_hash": "b656d2ecf25c701202b7204168393a61",
+    "mtime": 1796700320.2483404,
+    "seen": 1796700358.337395,
+    "ast_hash": "9f74ddcb0430fbbdd4c6aaf51eec1132",
     "semantic_hash": ""
   },
   "src/i18n/en/common.ts": {
@@ -534,9 +534,9 @@
     "semantic_hash": ""
   },
   "src/i18n/en/library.ts": {
-    "mtime": 1796452921.1998098,
-    "seen": 1796453078.083776,
-    "ast_hash": "ad9234a7a1bd943f2f81678a076c934c",
+    "mtime": 1796699746.5047565,
+    "seen": 1796700310.6416352,
+    "ast_hash": "e809989eb29ebdb6e628a8a88dfb918d",
     "semantic_hash": ""
   },
   "src/i18n/en/settings.ts": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "src/i18n/th/library.ts": {
-    "mtime": 1796452921.1999576,
-    "seen": 1796453078.083779,
-    "ast_hash": "366cff236165f8ef6163dfc87c0fdd05",
+    "mtime": 1796699746.5052917,
+    "seen": 1796700310.6416378,
+    "ast_hash": "8361a3662219db64ebb79e8b7590daac",
     "semantic_hash": ""
   },
   "src/i18n/th/settings.ts": {
@@ -591,6 +591,12 @@
     "mtime": 1796453640.1278222,
     "seen": 1796453658.2134862,
     "ast_hash": "9c0384c50153da6d74026a0187b46fb0",
+    "semantic_hash": ""
+  },
+  ".kg/learning/learning-2026-014-c7cf-blurry-pinedrama-video-with-devicemodel-default-th.md": {
+    "mtime": 1796699535.1376996,
+    "seen": 1796699539.54299,
+    "ast_hash": "5f77c0421a95558eac1e00d04b9ddffd",
     "semantic_hash": ""
   }
 }

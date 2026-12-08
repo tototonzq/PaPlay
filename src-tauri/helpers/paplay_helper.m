@@ -21,6 +21,7 @@
 static BOOL gHideTitlebar = NO;
 static CGFloat gWinW = 0, gWinH = 0;
 static int gOrient = 0;                  // 0 = leave as is, 1 = portrait (taller than wide), 2 = landscape
+static int gDevice = 0;                  // 0 = none, 1 = iPhone, 2 = iPad: gives the window its shape
 static const char *gMachine = NULL;      // spoofed hw.machine / utsname.machine, NULL = real one
 static const char *gBoard = NULL;        // spoofed hw.model (board id), NULL = real one
 static NSString *gModel = nil;           // spoofed -[UIDevice model]
@@ -52,17 +53,42 @@ static void PPHideTitlebar(UIWindowScene *scene) {
     PPLog(@"hid title bar of %@", scene);
 }
 
-// Window size: macOS only resizes the window when the restrictions force it, so pin min == max
-// to the requested size first, then relax the limits so the user can still resize freely.
-// Orientation reshapes that size (the explicit one, or the app's own default window when none is
-// set): a Catalyst window has no device rotation, so "portrait"/"landscape" is just taller-than-wide
-// or wider-than-tall.
+// Shrinks `size` (UIKit points), keeping its shape, until the window fits the usable screen area.
+static CGSize PPFitToScreen(UIWindowScene *scene, CGSize size) {
+    CGFloat k = 0;   // Mac points per UIKit point
+    if (@available(macCatalyst 16.0, *)) {
+        CGFloat boundsW = scene.coordinateSpace.bounds.size.width;
+        if (boundsW > 0) k = scene.effectiveGeometry.systemFrame.size.width / boundsW;
+    }
+    if (!(k > 0)) k = 0.77;                    // iPad idiom scale
+    // AppKit's screen (without menu bar and Dock) is only reachable through the runtime.
+    id screen = [(id)NSClassFromString(@"NSScreen") valueForKey:@"mainScreen"];
+    CGSize vis = [[screen valueForKey:@"visibleFrame"] CGRectValue].size;
+    if (!(vis.width > 0 && vis.height > 0)) {
+        CGSize full = scene.screen.bounds.size;
+        vis = CGSizeMake(full.width * k - 80, full.height * k - 80);
+    }
+    CGFloat f = MIN(1, MIN(vis.width / (size.width * k), vis.height / (size.height * k)));
+    PPLog(@"fit %@: visible %@, k %.4f, f %.4f", NSStringFromCGSize(size), NSStringFromCGSize(vis), k, f);
+    return CGSizeMake(floor(size.width * f), floor(size.height * f));
+}
+
+// Window size: macOS only resizes the window when the restrictions force it, so pin min == max.
+// An explicit size or a device model (iPhone/iPad preset when no size is set) fixes the window to
+// that shape, shrunk to fit the screen: the limits stay pinned, so it can't be resized.
+// With only an orientation, the app's own default window is reshaped and the limits are relaxed
+// afterwards so the user can still resize freely. A Catalyst window has no device rotation, so
+// "portrait"/"landscape" is just taller-than-wide or wider-than-tall.
 static void PPSizeWindow(UIWindowScene *scene) {
     static NSHashTable *done;   // once per scene; weak so closed windows don't leak
     if (!done) done = [NSHashTable weakObjectsHashTable];
     if ([done containsObject:scene]) return;
     CGSize size = CGSizeMake(gWinW, gWinH);
-    if (!(size.width > 0 && size.height > 0)) {
+    BOOL lock = (size.width > 0 && size.height > 0) || gDevice;
+    if (!(size.width > 0 && size.height > 0) && gDevice) {
+        // Same sizes as SIZE_PRESETS in AppSettingsDialog.tsx
+        size = gDevice == 1 ? CGSizeMake(430, 932) : CGSizeMake(1024, 1366);
+    } else if (!lock) {
         // No explicit size: start from the window the app opened with. Early notifications can still
         // report an empty scene, so wait for a later one instead of marking it done.
         size = scene.coordinateSpace.bounds.size;
@@ -75,9 +101,14 @@ static void PPSizeWindow(UIWindowScene *scene) {
     [done addObject:scene];
     UISceneSizeRestrictions *r = scene.sizeRestrictions;
     if (!r) return;
+    if (lock) size = PPFitToScreen(scene, size);
     r.minimumSize = size;
     r.maximumSize = size;
     PPLog(@"window size %@ pinned on %@", NSStringFromCGSize(size), scene);
+    if (lock) {
+        if (@available(macCatalyst 16.0, *)) r.allowsFullScreen = NO;
+        return;
+    }
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         // Set max first so min <= max always holds while the restrictions change.
         r.maximumSize = CGSizeMake(100000, 100000);
@@ -92,7 +123,7 @@ static void PPApplyScene(UIScene *scene) {
     if (![scene.session.role isEqualToString:UIWindowSceneSessionRoleApplication]) return;
     UIWindowScene *ws = (UIWindowScene *)scene;
     if (gHideTitlebar) PPHideTitlebar(ws);
-    if ((gWinW > 0 && gWinH > 0) || gOrient) PPSizeWindow(ws);
+    if ((gWinW > 0 && gWinH > 0) || gOrient || gDevice) PPSizeWindow(ws);
 }
 
 // Device spoof: apps branch on the model string to pick phone vs tablet layouts.
@@ -231,9 +262,13 @@ __attribute__((constructor)) static void PPHelperInit(void) {
             gOrient = [o isEqualToString:@"portrait"] ? 1 : [o isEqualToString:@"landscape"] ? 2 : 0;
         }
         id dm = s[@"deviceModel"];
-        if ([dm isKindOfClass:NSString.class]) PPSpoofDevice([dm lowercaseString]);
+        if ([dm isKindOfClass:NSString.class]) {
+            NSString *d = [dm lowercaseString];
+            gDevice = [d isEqualToString:@"iphone"] ? 1 : [d isEqualToString:@"ipad"] ? 2 : 0;
+            PPSpoofDevice(d);
+        }
 
-        if (!gHideTitlebar && !(gWinW > 0 && gWinH > 0) && !gOrient) return;
+        if (!gHideTitlebar && !(gWinW > 0 && gWinH > 0) && !gOrient && !gDevice) return;
         NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
         void (^handler)(NSNotification *) = ^(NSNotification *n) { PPApplyScene(n.object); };
         [nc addObserverForName:UISceneWillConnectNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:handler];

@@ -1,16 +1,16 @@
-# Graph Report - rustcover  (2026-12-05)
+# Graph Report - rustcover  (2026-12-08)
 
 ## Corpus Check
-- 91 files · ~38,878 words
+- 92 files · ~39,870 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 716 nodes · 1831 edges · 45 communities (26 shown, 17 thin omitted)
+- 727 nodes · 1841 edges · 45 communities (26 shown, 17 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7492ccbf`
+- Built from commit: `7ba35e7b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -44,19 +44,19 @@
 - settings.rs
 - GeneralSettingsSection.tsx
 - learning-2026-012-53bb-paplayhelper-runtime-facts-on-a-converted-app-wind.md
-- useI18n
+- AppDetailPage.tsx
 - learning-2026-004-8508-rustcover-was-renamed-paplay-cli-paplay-id-com-pap.md
 - icons/index.tsx
 - learning-2026-009-11c9-paplay-app-icons-ios-icon-pngs-are-cgbi-so-app-ico.md
 - InstallPage.tsx
-- apps.ts
+- AppsContext.tsx
 - learning-2026-010-a4e0-paplay-right-click-native-webview-menu-is-hidden-i.md
 - MachError
 - ls-cat-kglearning-grep.md
 - learning-2026-011-50e4-re-signing-an-installed-paplay-app-must-use-preser.md
 - AppearanceSettingsSection.tsx
 - i18n/index.tsx
-- AppsContext.tsx
+- learning-2026-014-c7cf-blurry-pinedrama-video-with-devicemodel-default-th.md
 - learning-2026-013-f0dc-ui-language-english-thai-lives-in-src-i18n-english.md
 
 ## God Nodes (most connected - your core abstractions)
@@ -80,8 +80,8 @@
   src-tauri/src/settings.rs → src-tauri/src/install.rs
 - `fake_app()` --calls--> `fake_ios()`  [INFERRED]
   src-tauri/src/install.rs → src-tauri/src/macho.rs
-- `AppDetailPageProps` --references--> `InstalledApp`  [EXTRACTED]
-  src/components/library/AppDetailPage.tsx → src/types/app.ts
+- `EmptyLibrary()` --calls--> `useI18n()`  [EXTRACTED]
+  src/components/library/LibraryPage.tsx → src/i18n/index.tsx
 
 ## Import Cycles
 - None detected.
@@ -89,8 +89,8 @@
 ## Communities (45 total, 17 thin omitted)
 
 ### Community 0 - "App.tsx"
-Cohesion: 0.18
-Nodes (16): @tauri-apps/plugin-dialog, App(), AppContent(), PackageIcon(), InstallPage(), Sidebar, SidebarProps, EmptyLibrary() (+8 more)
+Cohesion: 0.22
+Nodes (12): @tauri-apps/plugin-dialog, App(), AppContent(), Sidebar, SidebarProps, EmptyLibrary(), LibraryPage(), LibraryPageProps (+4 more)
 
 ### Community 1 - "macho.rs"
 Cohesion: 0.13
@@ -121,8 +121,8 @@ Cohesion: 0.10
 Nodes (20): app, security, windows, build, beforeBuildCommand, beforeDevCommand, devUrl, frontendDist (+12 more)
 
 ### Community 10 - "ui/index.tsx"
-Cohesion: 0.07
-Nodes (53): react, ChevronDownIcon(), SpinnerIcon(), DropZone(), AppSettingsDialog(), DEVICE_OPTIONS, ORIENTATION_OPTIONS, SegmentedControl() (+45 more)
+Cohesion: 0.05
+Nodes (68): react, @tauri-apps/plugin-opener, ChevronDownIcon(), XIcon(), FileRow(), IpaCard(), AppAvatar, AppAvatarProps (+60 more)
 
 ### Community 11 - "compilerOptions"
 Cohesion: 0.11
@@ -149,65 +149,65 @@ Cohesion: 0.10
 Nodes (31): AppSettings, config_base(), config_dir(), current(), current_prefers_saved_then_legacy_helper_then_defaults(), DeviceModel, fake_app(), hidden() (+23 more)
 
 ### Community 29 - "GeneralSettingsSection.tsx"
-Cohesion: 0.21
-Nodes (12): FolderIcon(), FoldersIcon(), GeneralSettingsSection(), LOCALES, pickFolder(), getInstallDir(), setInstallDir(), AppSettings (+4 more)
+Cohesion: 0.26
+Nodes (10): FoldersIcon(), TerminalIcon(), AboutSettingsSection(), COMMANDS, GeneralSettingsSection(), pickFolder(), getAppVersion(), getInstallDir() (+2 more)
 
 ### Community 30 - "learning-2026-012-53bb-paplayhelper-runtime-facts-on-a-converted-app-wind.md"
-Cohesion: 0.29
-Nodes (6): Decided, Decided, Tried and ruled out, Update 2026-12-05 — PaPlayHelper orientation: portrait/landscape reshape the window size (explicit size or the app's opening window), Watch out, Watch out
+Cohesion: 0.20
+Nodes (9): Decided, Decided, Decided, Tried and ruled out, Update 2026-12-05 — PaPlayHelper orientation: portrait/landscape reshape the window size (explicit size or the app's opening window), Update 2026-12-08 — PaPlayHelper: explicit size or device iPhone/iPad now locks the window (min=max, fitted to screen); only orientation-only still relaxes limits, Watch out, Watch out (+1 more)
 
-### Community 31 - "useI18n"
-Cohesion: 0.19
-Nodes (17): ExternalLinkIcon(), PlayIcon(), TrashIcon(), FileRow(), IpaCard(), AppDetailPage(), AppDetailPageProps, DetailRowProps (+9 more)
+### Community 31 - "AppDetailPage.tsx"
+Cohesion: 0.21
+Nodes (13): ExternalLinkIcon(), FolderIcon(), PlayIcon(), TrashIcon(), AppDetailPage(), DetailRowProps, AppCard, RemoveAppDialog() (+5 more)
 
 ### Community 33 - "icons/index.tsx"
 Cohesion: 0.14
-Nodes (21): ArrowLeftIcon(), DownloadIcon(), IconProps, InfoIcon(), LayoutGridIcon(), PlusIcon(), SearchIcon(), SearchOffIcon() (+13 more)
+Nodes (20): ArrowLeftIcon(), CircleCheckIcon(), DownloadIcon(), IconProps, InfoIcon(), LayoutGridIcon(), PlusIcon(), SearchIcon() (+12 more)
 
 ### Community 34 - "learning-2026-009-11c9-paplay-app-icons-ios-icon-pngs-are-cgbi-so-app-ico.md"
 Cohesion: 0.33
 Nodes (5): Decided, Decided, Update 2026-12-05 — PaPlay app icons: iOS icon PNGs are CgBI, so app_icon re-encodes them with sips and returns a data: URL, Watch out, Watch out
 
 ### Community 35 - "InstallPage.tsx"
-Cohesion: 0.16
-Nodes (13): AlertTriangleIcon(), CheckIcon(), CircleCheckIcon(), FileIcon(), Phase, InstallProgress(), STEP_LABELS, Page() (+5 more)
-
-### Community 36 - "apps.ts"
 Cohesion: 0.15
-Nodes (8): @tauri-apps/plugin-opener, AppAvatar, AppAvatarProps, colorIndex(), sizes, useAppIcon(), getAppIcon(), iconCache
+Nodes (22): AlertTriangleIcon(), CheckIcon(), FileIcon(), PackageIcon(), SpinnerIcon(), DropZone(), InstallPage(), Phase (+14 more)
+
+### Community 36 - "AppsContext.tsx"
+Cohesion: 0.22
+Nodes (10): sonner, InstallPageProps, AppDetailPageProps, AppSettingsDialogProps, RemoveAppDialogProps, AppsActions, AppsActionsContext, AppsData (+2 more)
 
 ### Community 38 - "MachError"
 Cohesion: 0.33
 Nodes (5): Display, Error, Formatter, MachError, Result
 
 ### Community 41 - "AppearanceSettingsSection.tsx"
-Cohesion: 0.17
-Nodes (14): sonner, MonitorIcon(), MoonIcon(), SunIcon(), AppearanceSettingsSection(), options, Toaster(), loadTheme() (+6 more)
+Cohesion: 0.18
+Nodes (13): MonitorIcon(), MoonIcon(), SunIcon(), AppearanceSettingsSection(), options, Toaster(), loadTheme(), systemPrefersDark() (+5 more)
 
 ### Community 42 - "i18n/index.tsx"
-Cohesion: 0.18
-Nodes (13): TerminalIcon(), AboutSettingsSection(), COMMANDS, MessageKey, detectLocale(), format(), I18nContext, I18nContextValue (+5 more)
+Cohesion: 0.24
+Nodes (10): MessageKey, detectLocale(), format(), I18nContext, I18nContextValue, I18nProvider(), Locale, LOCALES (+2 more)
 
-### Community 43 - "AppsContext.tsx"
-Cohesion: 0.22
-Nodes (11): InstallPageProps, AppSettingsDialogProps, RemoveAppDialogProps, AppsActions, AppsActionsContext, AppsData, AppsDataContext, AppsProvider() (+3 more)
+### Community 43 - "learning-2026-014-c7cf-blurry-pinedrama-video-with-devicemodel-default-th.md"
+Cohesion: 0.29
+Nodes (6): Decided, Decided, Tried and ruled out, Update 2026-12-08 — Setting deviceModel=ipad did not yet raise PineDrama drama above 540p; device size choice does not lock the window, Watch out, Watch out
 
 ## Knowledge Gaps
-- **176 isolated node(s):** `name`, `private`, `version`, `type`, `dev` (+171 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 230 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **185 isolated node(s):** `name`, `private`, `version`, `type`, `dev` (+180 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 240 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `AppInfo` connect `install.rs` to `settings.rs`, `cli.rs`, `lib.rs`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
-- **Why does `react` connect `ui/index.tsx` to `App.tsx`, `icons/index.tsx`, `package.json`, `InstallPage.tsx`, `apps.ts`, `AppearanceSettingsSection.tsx`, `i18n/index.tsx`, `AppsContext.tsx`, `GeneralSettingsSection.tsx`, `useI18n`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Why does `react` connect `ui/index.tsx` to `App.tsx`, `icons/index.tsx`, `package.json`, `InstallPage.tsx`, `AppsContext.tsx`, `AppearanceSettingsSection.tsx`, `i18n/index.tsx`, `GeneralSettingsSection.tsx`, `AppDetailPage.tsx`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **Why does `TempDir` connect `install.rs` to `lib.rs`, `settings.rs`?**
   _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **What connects `name`, `private`, `version` to the rest of the system?**
-  _176 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _185 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `macho.rs` be split into smaller, more focused modules?**
   _Cohesion score 0.12784313725490196 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**

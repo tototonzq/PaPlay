@@ -38,7 +38,7 @@ const library = {
   "library.settings.description": "Changes apply the next time the app launches.",
   "library.settings.windowSize": "Window size",
   "library.settings.windowSize.help":
-    "Converted iOS apps can open in a window far larger than they were designed for. Set a size in points, or leave both empty for the app's default.",
+    "Converted iOS apps can open in a window far larger than they were designed for. Set a size in points, or leave both empty for the app's default. A size fixes the window to that shape, fitted to the screen and not resizable.",
   "library.settings.width": "Width",
   "library.settings.height": "Height",
   "library.settings.sizePlaceholder": "Default",
@@ -47,12 +47,12 @@ const library = {
   "library.settings.error.range": "Width and height must each be a whole number from {min} to {max}.",
   "library.settings.orientation": "Orientation",
   "library.settings.orientation.help":
-    "Portrait makes the window taller than wide, Landscape wider than tall. Applied to the size above, or to the app's own default size if none is set.",
+    "Portrait makes the window taller than wide, Landscape wider than tall. Applied to the size above, else to the iPhone or iPad shape, else to the app's own default size, which stays resizable.",
   "library.settings.orientation.default": "App default",
   "library.settings.orientation.portrait": "Portrait",
   "library.settings.orientation.landscape": "Landscape",
   "library.settings.device": "Device model",
-  "library.settings.device.help": "The device the app thinks it is running on.",
+  "library.settings.device.help": "The device the app thinks it is running on. iPhone or iPad also fixes the window to that shape, fitted to the screen and not resizable. With App default and no size, the window stays freely resizable.",
   "library.settings.device.default": "App default",
   "library.settings.hideTitlebar": "Hide title bar",
   "library.settings.hideTitlebar.help": "For apps whose top buttons are cut off under the Mac title bar.",

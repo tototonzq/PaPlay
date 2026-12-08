@@ -40,7 +40,7 @@ const library: Record<keyof typeof en, string> = {
   "library.settings.description": "การเปลี่ยนแปลงจะมีผลเมื่อเปิดแอปครั้งถัดไป",
   "library.settings.windowSize": "ขนาดหน้าต่าง",
   "library.settings.windowSize.help":
-    "แอป iOS ที่แปลงแล้วอาจเปิดเป็นหน้าต่างที่ใหญ่กว่าที่ออกแบบไว้มาก กำหนดขนาดเป็นพอยต์ หรือเว้นว่างทั้งสองช่องเพื่อใช้ค่าเริ่มต้นของแอป",
+    "แอป iOS ที่แปลงแล้วอาจเปิดเป็นหน้าต่างที่ใหญ่กว่าที่ออกแบบไว้มาก กำหนดขนาดเป็นพอยต์ หรือเว้นว่างทั้งสองช่องเพื่อใช้ค่าเริ่มต้นของแอป เมื่อกำหนดขนาด หน้าต่างจะถูกล็อกตามสัดส่วนนั้น ย่อให้พอดีจอ และปรับขนาดไม่ได้",
   "library.settings.width": "กว้าง",
   "library.settings.height": "สูง",
   "library.settings.sizePlaceholder": "ค่าเริ่มต้น",
@@ -49,12 +49,12 @@ const library: Record<keyof typeof en, string> = {
   "library.settings.error.range": "ความกว้างและความสูงต้องเป็นจำนวนเต็มตั้งแต่ {min} ถึง {max}",
   "library.settings.orientation": "การวางแนว",
   "library.settings.orientation.help":
-    "แนวตั้งทำให้หน้าต่างสูงกว่ากว้าง แนวนอนทำให้กว้างกว่าสูง ใช้กับขนาดด้านบน หรือขนาดเริ่มต้นของแอปหากไม่ได้กำหนด",
+    "แนวตั้งทำให้หน้าต่างสูงกว่ากว้าง แนวนอนทำให้กว้างกว่าสูง ใช้กับขนาดด้านบน หากไม่ได้กำหนดจะใช้กับสัดส่วน iPhone หรือ iPad หรือไม่เช่นนั้นใช้กับขนาดเริ่มต้นของแอป ซึ่งยังปรับขนาดได้",
   "library.settings.orientation.default": "ค่าเริ่มต้นของแอป",
   "library.settings.orientation.portrait": "แนวตั้ง",
   "library.settings.orientation.landscape": "แนวนอน",
   "library.settings.device": "รุ่นอุปกรณ์",
-  "library.settings.device.help": "อุปกรณ์ที่แอปเข้าใจว่ากำลังทำงานอยู่",
+  "library.settings.device.help": "อุปกรณ์ที่แอปเข้าใจว่ากำลังทำงานอยู่ หากเลือก iPhone หรือ iPad หน้าต่างจะถูกล็อกตามสัดส่วนอุปกรณ์ ย่อให้พอดีจอ และปรับขนาดไม่ได้ หากเลือกค่าเริ่มต้นของแอปและไม่กำหนดขนาด จะปรับขนาดหน้าต่างได้อิสระ",
   "library.settings.device.default": "ค่าเริ่มต้นของแอป",
   "library.settings.hideTitlebar": "ซ่อนแถบชื่อเรื่อง",
   "library.settings.hideTitlebar.help": "สำหรับแอปที่ปุ่มด้านบนถูกบังโดยแถบชื่อเรื่องของ Mac",

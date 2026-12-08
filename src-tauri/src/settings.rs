@@ -303,6 +303,17 @@ mod tests {
     }
 
     #[test]
+    fn a_device_model_alone_is_non_default_and_restored() {
+        // The helper shapes the window from the device model, so it must survive a reinstall
+        for device in ["iphone", "ipad"] {
+            let s: AppSettings = serde_json::from_str(&format!(r#"{{"deviceModel":"{device}"}}"#)).unwrap();
+            assert!(!s.is_default());
+            assert!(s.validate().is_ok());
+            assert_eq!(plan_restore(Some(s.clone()), false), RestorePlan { save: None, apply: Some(s) });
+        }
+    }
+
+    #[test]
     fn orientation_names() {
         assert_eq!(Orientation::parse("default"), Ok(Orientation::Default));
         assert_eq!(Orientation::parse("portrait"), Ok(Orientation::Portrait));
