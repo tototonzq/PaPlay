@@ -13,3 +13,7 @@ export async function setInstallDir(path: string | null): Promise<InstallDirInfo
 export async function getAppVersion(): Promise<string> {
   return invoke("app_version");
 }
+
+export async function setDockIcon(dark: boolean): Promise<void> {
+  return invoke("set_dock_icon", { dark });
+}

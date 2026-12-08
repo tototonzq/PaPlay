@@ -374,6 +374,30 @@ fn app_version() -> &'static str {
     env!("CARGO_PKG_VERSION")
 }
 
+/// Shows the light or dark Dock icon while PaPlay runs; after quitting it is the bundle's again.
+#[tauri::command]
+fn set_dock_icon(app: AppHandle, dark: bool) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    app.run_on_main_thread(move || {
+        use objc2::{AllocAnyThread, MainThreadMarker};
+        use objc2_app_kit::{NSApplication, NSImage};
+        use objc2_foundation::NSData;
+
+        let png: &[u8] = if dark {
+            include_bytes!("../icons/dock-dark.png")
+        } else {
+            include_bytes!("../icons/dock-light.png")
+        };
+        let Some(mtm) = MainThreadMarker::new() else { return };
+        if let Some(image) = NSImage::initWithData(NSImage::alloc(), &NSData::with_bytes(png)) {
+            // SAFETY: on the main thread, with a real image (not None)
+            unsafe { NSApplication::sharedApplication(mtm).setApplicationIconImage(Some(&image)) };
+        }
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -402,6 +426,7 @@ pub fn run() {
             get_app_settings,
             set_app_settings,
             app_version,
+            set_dock_icon,
         ])
         .run(tauri::generate_context!())
         .expect("error while running PaPlay");

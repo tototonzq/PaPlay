@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "src-tauri/Cargo.toml": {
-    "mtime": 1796412956.8335946,
-    "seen": 1796413101.532554,
-    "ast_hash": "906870639674363c7ccbef5d92b43849",
+    "mtime": 1796701716.0436451,
+    "seen": 1796701842.400136,
+    "ast_hash": "3b1499153c2074fcdd11afe6ed5e81e8",
     "semantic_hash": ""
   },
   "src-tauri/build.rs": {
@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/lib.rs": {
-    "mtime": 1796446247.079348,
-    "seen": 1796446368.459904,
-    "ast_hash": "243eec45ebd2cea8a68fbedd533cdb2b",
+    "mtime": 1796701717.4367588,
+    "seen": 1796701842.400141,
+    "ast_hash": "903eb3eceba7a0f1b69578d02384c394",
     "semantic_hash": ""
   },
   "src-tauri/src/macho.rs": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "src/context/ThemeContext.tsx": {
-    "mtime": 1796412956.836103,
-    "seen": 1796413101.5325718,
-    "ast_hash": "f352ba76cca9081df7d99cad3f8641f0",
+    "mtime": 1796701726.1907022,
+    "seen": 1796701842.400183,
+    "ast_hash": "7ba0ab93bf0b378d0a2c6627a7b15cf2",
     "semantic_hash": ""
   },
   "src/lib/errors.ts": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "src/services/settings.ts": {
-    "mtime": 1796413729.7008507,
-    "seen": 1796413906.293919,
-    "ast_hash": "46bcecde435ed55e0ec3975ec08a99f8",
+    "mtime": 1796701724.7781155,
+    "seen": 1796701842.4001951,
+    "ast_hash": "3a903e0bca7f8bb944d5bec07887dd67",
     "semantic_hash": ""
   },
   "src/types/app.ts": {
@@ -348,33 +348,33 @@
     "semantic_hash": ""
   },
   "src-tauri/icons/128x128.png": {
-    "mtime": 1796411084.6498897,
-    "seen": 1796412523.256122,
-    "ast_hash": "616ded6092b88f1703b161228649bf6a",
+    "mtime": 1796701818.6644125,
+    "seen": 1796701842.4002109,
+    "ast_hash": "34f79c26247490b9b7b9aea3085915d6",
     "semantic_hash": ""
   },
   "src-tauri/icons/128x128@2x.png": {
-    "mtime": 1796411084.6574898,
-    "seen": 1796412523.256122,
-    "ast_hash": "e00b09cb1e6565debf64510014b0c6e9",
+    "mtime": 1796701818.7658722,
+    "seen": 1796701842.4002109,
+    "ast_hash": "1107a0a2be2c3b43344269d3b0292be3",
     "semantic_hash": ""
   },
   "src-tauri/icons/32x32.png": {
-    "mtime": 1796411084.6448817,
-    "seen": 1796412523.2561228,
-    "ast_hash": "a82495c59f689c3528eb76dd912ca05f",
+    "mtime": 1796701818.6431255,
+    "seen": 1796701842.400212,
+    "ast_hash": "6ec5a76baa5f1d73ba599d3458bbf881",
     "semantic_hash": ""
   },
   "src-tauri/icons/64x64.png": {
-    "mtime": 1796411084.64622,
-    "seen": 1796412523.2561228,
-    "ast_hash": "9c18d938e610d2ec31e28dd12c8d35b3",
+    "mtime": 1796701818.6472814,
+    "seen": 1796701842.400212,
+    "ast_hash": "6002864253bc32faf05f4ecc1d4c9823",
     "semantic_hash": ""
   },
   "src-tauri/icons/icon.png": {
-    "mtime": 1796411084.6760004,
-    "seen": 1796412523.2561228,
-    "ast_hash": "c877dda2a3263d8e314e7362d6c6504d",
+    "mtime": 1796701819.290333,
+    "seen": 1796701842.400214,
+    "ast_hash": "3c5593a44b3f743e50b040dc3e698ac4",
     "semantic_hash": ""
   },
   ".kg/learning/learning-2026-004-8508-rustcover-was-renamed-paplay-cli-paplay-id-com-pap.md": {
@@ -597,6 +597,36 @@
     "mtime": 1796699535.1376996,
     "seen": 1796699539.54299,
     "ast_hash": "5f77c0421a95558eac1e00d04b9ddffd",
+    "semantic_hash": ""
+  },
+  ".kg/learning/learning-2026-015-ee8d-pinedrama-drama-goes-up-to-1080p-hevc-with-devicem.md": {
+    "mtime": 1796700418.4768753,
+    "seen": 1796700433.958039,
+    "ast_hash": "a4479baa253b11424a274003ea6f55ec",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/dock-dark.png": {
+    "mtime": 1796701783.1754458,
+    "seen": 1796701842.400213,
+    "ast_hash": "c3041a092410d10774a79907ffedac51",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/dock-light.png": {
+    "mtime": 1796701786.3744557,
+    "seen": 1796701842.400213,
+    "ast_hash": "d8d558185461810dd3da12bb1c1dddd2",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/source/dark.png": {
+    "mtime": 1796701687.9225388,
+    "seen": 1796701842.400214,
+    "ast_hash": "1742970d580aa6545e49d9866f538d36",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/source/light.png": {
+    "mtime": 1796701687.9187646,
+    "seen": 1796701842.4002151,
+    "ast_hash": "5728ba8883e753076cf5ef78d45b783e",
     "semantic_hash": ""
   }
 }
