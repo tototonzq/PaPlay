@@ -387,6 +387,10 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
   const orientationLabelId = `${id}-orientation`;
   const orientationHelpId = `${id}-orientation-help`;
   const landscape = orientation === "landscape";
+  const devicePreset = SIZE_PRESETS.find((preset) => preset.id === deviceModel && preset.width);
+  const defaultSize = t("library.settings.sizePlaceholder");
+  const widthPlaceholder = (landscape ? devicePreset?.height : devicePreset?.width) ?? defaultSize;
+  const heightPlaceholder = (landscape ? devicePreset?.width : devicePreset?.height) ?? defaultSize;
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
@@ -426,7 +430,7 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
                   id={widthId}
                   ref={widthRef}
                   inputMode="numeric"
-                  placeholder={t("library.settings.sizePlaceholder")}
+                  placeholder={widthPlaceholder}
                   value={width}
                   onChange={(event) => setWidth(event.target.value)}
                   aria-invalid={sizeError !== null}
@@ -446,7 +450,7 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
                 <Input
                   id={heightId}
                   inputMode="numeric"
-                  placeholder={t("library.settings.sizePlaceholder")}
+                  placeholder={heightPlaceholder}
                   value={height}
                   onChange={(event) => setHeight(event.target.value)}
                   aria-invalid={sizeError !== null}

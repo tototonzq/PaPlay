@@ -173,19 +173,15 @@ async fn blocking<T: Send + 'static>(
         .map_err(|e| format!("Background task failed: {e}"))?
 }
 
-/// The installed app at `path`. Only apps listed in the install folder are accepted, so a
-/// command can never launch or delete an arbitrary folder the frontend names.
+/// The installed app at `path`. Only a real `.app` directly inside the install folder is
+/// accepted, so a command can never launch or delete an arbitrary folder the frontend names.
+/// Read only that app's metadata instead of enumerating every installed app for each action.
 fn installed_app_at(dest: &Path, path: &str) -> Result<install::AppInfo, String> {
-    let wanted = Path::new(path);
-    install::installed(dest)
-        .map_err(|e| e.to_string())?
-        .into_iter()
-        .find(|a| a.path == wanted)
-        .ok_or_else(|| format!("{path} is not an app installed by PaPlay"))
+    let app = app_in_dest(dest, path)?;
+    install::read_app_info(&app).map_err(|e| e.to_string())
 }
 
-/// `path` when it is a `.app` directly inside the install folder. Cheaper than
-/// `installed_app_at`, which reads every app's Info.plist, for calls made once per app.
+/// `path` when it is a real `.app` directly inside the install folder.
 fn app_in_dest(dest: &Path, path: &str) -> Result<PathBuf, String> {
     let p = PathBuf::from(path);
     let is_app = p.extension().is_some_and(|x| x == "app")
@@ -540,8 +536,25 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{app_in_dest, base64};
-    use std::path::Path;
+    use super::{app_in_dest, base64, installed_app_at};
+    use crate::install::TempDir;
+    use std::{fs, path::Path};
+
+    fn write_test_app(path: &Path, name: &str) {
+        fs::create_dir_all(path).unwrap();
+        fs::write(
+            path.join("Info.plist"),
+            format!(
+                r#"<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>{name}</string>
+<key>CFBundleIdentifier</key><string>com.example.{name}</string>
+<key>CFBundleName</key><string>{name}</string>
+</dict></plist>"#
+            ),
+        )
+        .unwrap();
+    }
 
     #[test]
     fn base64_matches_rfc4648() {
@@ -555,6 +568,36 @@ mod tests {
         let dest = Path::new("/nonexistent-paplay-dest");
         for bad in ["/etc", "/nonexistent-paplay-dest/A.txt", "/nonexistent-paplay-dest/x/A.app", "/other/A.app"] {
             assert!(app_in_dest(dest, bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn installed_app_at_reads_a_direct_child_and_rejects_other_paths() {
+        let tmp = TempDir::new().unwrap();
+        let dest = tmp.0.join("installed");
+        let direct = dest.join("Direct.app");
+        write_test_app(&direct, "Direct");
+
+        let info = installed_app_at(&dest, direct.to_str().unwrap()).unwrap();
+        assert_eq!(info.path, direct);
+        assert_eq!(info.name, "Direct");
+
+        let outside = tmp.0.join("Outside.app");
+        write_test_app(&outside, "Outside");
+        let nested = dest.join("folder/Nested.app");
+        write_test_app(&nested, "Nested");
+        let not_app = dest.join("NotApp");
+        write_test_app(&not_app, "NotApp");
+
+        for bad in [&outside, &nested, &not_app, &dest.join("Missing.app")] {
+            assert!(installed_app_at(&dest, bad.to_str().unwrap()).is_err(), "{}", bad.display());
+        }
+
+        #[cfg(unix)]
+        {
+            let linked = dest.join("Linked.app");
+            std::os::unix::fs::symlink(&outside, &linked).unwrap();
+            assert!(installed_app_at(&dest, linked.to_str().unwrap()).is_err());
         }
     }
 }

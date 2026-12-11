@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button, IconButton, Input } from "../ui";
 import { GlobeIcon, SpinnerIcon, TrashIcon } from "../icons";
@@ -124,11 +124,13 @@ export function SourcesPage({ onDownloaded, onInstall }: SourcesPageProps) {
     [t, errorText],
   );
 
-  const needle = query.trim().toLowerCase();
-  const apps = listing.kind === "ready" ? listing.catalog.apps : [];
-  const matches = needle
-    ? apps.filter((app) => [app.name, app.developer ?? "", app.bundleId].some((s) => s.toLowerCase().includes(needle)))
-    : apps;
+  const apps = useMemo(() => (listing.kind === "ready" ? listing.catalog.apps : []), [listing]);
+  const matches = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return needle
+      ? apps.filter((app) => [app.name, app.developer ?? "", app.bundleId].some((s) => s.toLowerCase().includes(needle)))
+      : apps;
+  }, [apps, query]);
   const percent = download?.total ? Math.min(100, Math.round((download.received / download.total) * 100)) : null;
 
   return (

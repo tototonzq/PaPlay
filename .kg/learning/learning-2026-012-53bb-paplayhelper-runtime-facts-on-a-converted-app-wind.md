@@ -4,16 +4,17 @@ type: learning
 title: "PaPlayHelper runtime facts on a converted app: window size, title bar and uname/sysctl spoof work; spoofing idiom=phone hangs the app; UIWindow-transform zoom clips content"
 status: approved
 tags: [paplay, helper, catalyst]
-keys: [helper spoof iphone app hangs, window size points 0.77, ui zoom catalyst, paplay_helper runtime test, interpose works, orientation portrait landscape, window orientation setting, paplay orientation, window size lock device, window not resizable, ipad window shape]
-files: ["src-tauri/helpers/paplay_helper.m:85", "src-tauri/helpers/paplay_helper.m:71", "src-tauri/helpers/paplay_helper.m:104"]
-verified: ["code:src-tauri/helpers/paplay_helper.m:104", "query:launched a scratchpad copy of PineDrama and measured window frame and styleMask per setting"]
-verifiedAt: 2026-12-08
+keys: [helper spoof iphone app hangs, window size points 0.77, ui zoom catalyst, paplay_helper runtime test, interpose works, orientation portrait landscape, window orientation setting, paplay orientation, window size lock device, window not resizable, ipad window shape, ipad mode lock, iphone mode lock, window size device, orientation resize]
+files: ["src-tauri/helpers/paplay_helper.m:81", "src-tauri/helpers/paplay_helper.m:98", "src-tauri/helpers/paplay_helper.m:618", "src/components/library/AppSettingsDialog.tsx:387"]
+verified: ["code:src-tauri/helpers/paplay_helper.m:81", "code:src-tauri/helpers/paplay_helper.m:98", "code:src-tauri/helpers/paplay_helper.m:618", "code:src/components/library/AppSettingsDialog.tsx:387", "test:cargo test --manifest-path src-tauri/Cargo.toml --locked --offline --lib"]
+verifiedAt: 2026-12-11
+anchors: ["src/components/library/AppSettingsDialog.tsx::AppSettingsDialog@9b8275b2aac2"]
 author: txnq
 costTokens: 100147
 costMinutes: 11
-commit: 7ba35e7b1274
+commit: 212d4e59fe33
 created: 2026-12-05
-updated: 2026-12-08
+updated: 2026-12-11
 ---
 ## Decided
 - Tested by launching a copy of the converted PineDrama with its own bundle id and a probe dylib (scene bounds, titlebar, uname/sysctl/UIDevice read from app code).
@@ -42,3 +43,18 @@ updated: 2026-12-08
 ## Watch out
 - At scene connect the fit logged k=0.7700 exactly, so the 0.77 fallback was in use, not effectiveGeometry.systemFrame.
 - The app swallows NSLog from an injected probe dylib after startup; write probe output to a file in the container tmp instead.
+
+## Update 2026-12-11 — PaPlay iPhone and iPad modes pin Catalyst window size and reapply the lock after activation
+
+## Decided
+- `src-tauri/helpers/paplay_helper.m::PPUsesFixedSize` treats an explicit width/height or the iPhone/iPad device modes as fixed-size. With no custom size, the presets are 430x932 points for iPhone and 1024x1366 for iPad; orientation swaps the axes.
+- `PPSizeWindow` fits the chosen size to the usable display, pins `UISceneSizeRestrictions.minimumSize` and `maximumSize` to the same value, and disables full screen. It reapplies the constraints when the scene connects, activates, and after a window becomes key so app startup code cannot leave the window resizable.
+- Orientation-only mode reshapes the opening window once and restores the app's original resize limits; App default therefore remains freely resizable.
+- The settings dialog shows device-preset dimensions as placeholders and explains that iPhone/iPad modes lock the window. Changes still take effect on the next app launch.
+
+## Tried and ruled out
+- Accessing the backing NSWindow through the private `_UINSWindowProxy.attachedWindow` bridge was removed. Current macOS no longer exposes that property reliably, and the public `UISceneSizeRestrictions` API already supports disabling resizing.
+- Spoofing the phone UI idiom remains ruled out because the tested converted app hung its main thread; only model/hardware strings are spoofed.
+
+## Watch out
+- Unit tests and the Catalyst compile validate the helper source, but the final interaction check still requires launching a disposable converted app and trying edge/corner resizing before and after deactivate/reactivate.

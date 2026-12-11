@@ -17,9 +17,8 @@ path = "src/main.rs"
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
-# The Mach-O patcher and installer (src/macho.rs, src/install.rs) use std only;
-# these crates are for the desktop window.
 [dependencies]
+plist = "1"
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"

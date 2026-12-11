@@ -30,6 +30,17 @@ interface AppsActions {
 const AppsDataContext = createContext<AppsData | null>(null);
 const AppsActionsContext = createContext<AppsActions | null>(null);
 
+function sameApp(a: InstalledApp, b: InstalledApp): boolean {
+  return (
+    a.path === b.path &&
+    a.name === b.name &&
+    a.bundleId === b.bundleId &&
+    a.version === b.version &&
+    a.dataDir === b.dataDir &&
+    a.hasData === b.hasData
+  );
+}
+
 export function AppsProvider({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   // Kept in a ref so changing language doesn't rebuild the actions (or refetch the list)
@@ -46,11 +57,17 @@ export function AppsProvider({ children }: { children: ReactNode }) {
     const request = ++refreshRequest.current;
     try {
       const list = await appsService.listApps();
-      if (request === refreshRequest.current) setApps(list);
+      if (request === refreshRequest.current) {
+        setApps((current) =>
+          current.length === list.length && current.every((app, i) => sameApp(app, list[i])) ? current : list,
+        );
+      }
     } catch (error) {
-      toast.error(tRef.current("library.toast.listError", { error: errorText(error) }));
+      if (request === refreshRequest.current) {
+        toast.error(tRef.current("library.toast.listError", { error: errorText(error) }));
+      }
     } finally {
-      setIsLoading(false);
+      if (request === refreshRequest.current) setIsLoading(false);
     }
   }, []);
 

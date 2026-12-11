@@ -5,16 +5,16 @@ title: "PaPlay app icons: iOS icon PNGs are CgBI, so app_icon re-encodes them wi
 status: approved
 tags: [gui, icon]
 keys: [app icon, show real icon, CgBI png, AppAvatar icon]
-files: [src-tauri/src/install.rs, "src-tauri/src/install.rs:235", "src-tauri/src/lib.rs:253", "src/services/apps.ts:14"]
-verified: ["code:src-tauri/src/install.rs:235", "code:src-tauri/src/lib.rs:253", "code:src/services/apps.ts:14", "test:cargo test --lib"]
-verifiedAt: 2026-12-05
+files: ["src-tauri/src/install.rs:282", "src-tauri/src/lib.rs:270", "src/services/apps.ts:14"]
+verified: ["code:src-tauri/src/install.rs:282", "code:src-tauri/src/lib.rs:270", "code:src/services/apps.ts:14"]
+verifiedAt: 2026-12-11
 anchors: ["src/services/apps.ts::getAppIcon@a213928899d9"]
 author: txnq
 costTokens: 89114
 costMinutes: 2
-commit: c1b913088322
+commit: 212d4e59fe33
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-11
 ---
 ## Decided
 - Installed .app keeps icons as top-level PNGs (e.g. [REDACTED:EMAIL], AppIcon76x76@2x~ipad.png) named from Info.plist CFBundleIcons*.CFBundlePrimaryIcon (CFBundleIconFiles / CFBundleIconName). `icon_file` in src-tauri/src/install.rs picks the largest PNG whose name starts with one of those names.

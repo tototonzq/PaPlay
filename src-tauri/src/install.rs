@@ -3,6 +3,7 @@
 //! Uses only tools that ship with macOS: `ditto`, `plutil`, `codesign`, `xattr`, `open`.
 
 use crate::macho::{self, classify, Kind, MachO};
+use plist::Value;
 use std::error::Error;
 use std::fs;
 use std::io::Read;
@@ -122,12 +123,41 @@ fn s(p: &Path) -> &str {
     p.to_str().unwrap_or("")
 }
 
-/// Read one top-level key from a plist (XML or binary) as a string.
-pub fn plist_get(plist: &Path, key: &str) -> Option<String> {
+fn plist_get(plist: &Path, key: &str) -> Option<String> {
     run("plutil", &["-extract", key, "raw", "-o", "-", s(plist)])
         .ok()
         .map(|v| v.trim().to_string())
         .filter(|v| !v.is_empty())
+}
+
+struct InfoPlist {
+    path: PathBuf,
+    value: Option<Value>,
+}
+
+impl InfoPlist {
+    fn read(path: PathBuf) -> Self {
+        let value = Value::from_file(&path).ok();
+        Self { path, value }
+    }
+
+    /// Read all common fields from one in-process parse of the XML or binary plist.
+    fn get(&self, key: &str) -> Option<String> {
+        let Some(root) = &self.value else {
+            // Keep plutil's support for older formats for existing bundles.
+            return self.path.exists().then(|| plist_get(&self.path, key)).flatten();
+        };
+        let value = key.split('.').try_fold(root, |value, part| match value {
+            Value::Dictionary(values) => values.get(part),
+            Value::Array(values) => values.get(part.parse::<usize>().ok()?),
+            _ => None,
+        })?;
+        match value.as_string() {
+            Some(value) => Some(value.trim()).filter(|value| !value.is_empty()).map(str::to_owned),
+            // Preserve the raw formatting of non-string values accepted by plutil.
+            None => plist_get(&self.path, key),
+        }
+    }
 }
 
 fn plist_remove(plist: &Path, key: &str) {
@@ -224,17 +254,17 @@ pub fn read_app_info(app: &Path) -> Res<AppInfo> {
     if !plist.exists() {
         bail!("{} has no Info.plist", app.display());
     }
-    let exe_name = plist_get(&plist, "CFBundleExecutable")
-        .ok_or("Info.plist has no CFBundleExecutable")?;
+    let plist = InfoPlist::read(plist);
+    let exe_name = plist.get("CFBundleExecutable").ok_or("Info.plist has no CFBundleExecutable")?;
     // A path here (`/dev/zero`, `../x`) would make PaPlay read or patch a file outside the app
     if Path::new(&exe_name).file_name() != Some(exe_name.as_ref()) {
         bail!("CFBundleExecutable is not a plain file name: {exe_name:?}");
     }
-    let bundle_id = plist_get(&plist, "CFBundleIdentifier").unwrap_or_else(|| "unknown".into());
-    let name = plist_get(&plist, "CFBundleDisplayName")
-        .or_else(|| plist_get(&plist, "CFBundleName"))
+    let bundle_id = plist.get("CFBundleIdentifier").unwrap_or_else(|| "unknown".into());
+    let name = plist.get("CFBundleDisplayName")
+        .or_else(|| plist.get("CFBundleName"))
         .unwrap_or_else(|| exe_name.clone());
-    let version = plist_get(&plist, "CFBundleShortVersionString").unwrap_or_else(|| "?".into());
+    let version = plist.get("CFBundleShortVersionString").unwrap_or_else(|| "?".into());
     Ok(AppInfo {
         path: app.to_path_buf(),
         name,
@@ -274,7 +304,7 @@ pub fn app_icon_png(app: &Path, max: u32) -> Option<Vec<u8>> {
 /// The largest PNG at the top of the bundle whose name starts with an icon name from
 /// Info.plist (`AppIcon60x60` matches `AppIcon60x60@2x.png`).
 fn icon_file(app: &Path) -> Option<PathBuf> {
-    let plist = app.join("Info.plist");
+    let plist = InfoPlist::read(app.join("Info.plist"));
     let mut prefixes: Vec<String> = [
         "CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName",
         "CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconFiles.0",
@@ -284,7 +314,7 @@ fn icon_file(app: &Path) -> Option<PathBuf> {
         "CFBundleIconFile",
     ]
     .iter()
-    .filter_map(|key| plist_get(&plist, key))
+    .filter_map(|key| plist.get(key))
     .map(|name| name.trim_end_matches(".png").to_lowercase())
     .filter(|name| !name.is_empty())
     .collect();
@@ -908,7 +938,7 @@ pub fn installed(dest: &Path) -> Res<Vec<AppInfo>> {
             }
         }
     }
-    v.sort_by_key(|a| a.name.to_lowercase());
+    v.sort_by_cached_key(|a| a.name.to_lowercase());
     Ok(v)
 }
 
@@ -974,6 +1004,43 @@ pub fn uninstall(app: &AppInfo, with_data: bool) -> Res<()> {
 mod tests {
     use super::*;
     use crate::macho::tests::fake_ios;
+
+    #[test]
+    fn app_metadata_and_icon_selection_work_with_xml_and_binary_plists() {
+        let tmp = TempDir::new().unwrap();
+        let app = tmp.0.join("Demo.app");
+        fs::create_dir(&app).unwrap();
+        let path = app.join("Info.plist");
+        let info = Value::from_reader_xml(br#"<plist version="1.0"><dict>
+            <key>CFBundleExecutable</key><string>Demo</string>
+            <key>CFBundleIdentifier</key><string>com.example.demo</string>
+            <key>CFBundleDisplayName</key><string> </string>
+            <key>CFBundleName</key><string>Demo Player</string>
+            <key>CFBundleShortVersionString</key><string>1.2.3</string>
+            <key>CFBundleIcons~ipad</key><dict>
+                <key>CFBundlePrimaryIcon</key><dict>
+                    <key>CFBundleIconFiles</key><array><string>Tablet.png</string></array>
+                </dict>
+            </dict>
+        </dict></plist>"#.as_slice()).unwrap();
+        fs::write(app.join("Tablet.png"), b"small").unwrap();
+        fs::write(app.join("Tablet@2x.png"), b"bigger").unwrap();
+        fs::write(app.join("TabletShare.png"), b"unrelated and bigger still").unwrap();
+
+        for binary in [false, true] {
+            if binary {
+                info.to_file_binary(&path).unwrap();
+            } else {
+                info.to_file_xml(&path).unwrap();
+            }
+            let metadata = read_app_info(&app).unwrap();
+            assert_eq!(metadata.name, "Demo Player");
+            assert_eq!(metadata.bundle_id, "com.example.demo");
+            assert_eq!(metadata.version, "1.2.3");
+            assert_eq!(metadata.executable, app.join("Demo"));
+            assert_eq!(icon_file(&app), Some(app.join("Tablet@2x.png")));
+        }
+    }
 
     /// A fake installed app (no Info.plist) whose executable is a synthetic iOS Mach-O.
     fn fake_app(tmp: &TempDir) -> (AppInfo, Vec<u8>) {

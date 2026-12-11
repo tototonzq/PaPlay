@@ -41,7 +41,7 @@ export function LibraryPage({ onNavigate }: LibraryPageProps) {
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-2.5">
           {apps.map((app) => (
-            <AppCard key={app.path} app={app} onOpen={() => onNavigate({ kind: "app", path: app.path })} />
+            <AppCard key={app.path} app={app} onNavigate={onNavigate} />
           ))}
         </div>
       )}
@@ -49,10 +49,11 @@ export function LibraryPage({ onNavigate }: LibraryPageProps) {
   );
 }
 
-const AppCard = memo(function AppCard({ app, onOpen }: { app: InstalledApp; onOpen: () => void }) {
+const AppCard = memo(function AppCard({ app, onNavigate }: { app: InstalledApp; onNavigate: (view: View) => void }) {
   const { launch } = useAppsActions();
   const openAppMenu = useAppMenu();
   const { t } = useI18n();
+  const onOpen = () => onNavigate({ kind: "app", path: app.path });
   return (
     <div
       role="button"
