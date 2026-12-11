@@ -98,13 +98,13 @@ Settings are saved in `~/Library/Application Support/com.paplay.app/config.json`
 
 `install` options:
 
-- `--inject <file.dylib | X.framework>` embeds a library and makes the app load it at launch (weak link). This is the hook for adding keymapping/tweaks such as PlayCover's PlayTools. The library must already be built for macOS or Mac Catalyst arm64. Repeatable.
+- `--inject <file.dylib | X.framework>` embeds a library and makes the app load it at launch (weak link). This is the hook for adding third-party tweaks. The library must already be built for macOS or Mac Catalyst arm64. Repeatable.
 - `--keep-extensions` keeps `PlugIns/` (widgets, share extensions). These are removed by default because they're the most common cause of signing and launch problems.
 - `--no-sandbox` signs without the App Sandbox. By default apps are sandboxed, so their data lives in `~/Library/Containers/<bundle-id>`, the same way iOS gives each app its own home folder.
 - `--hide-titlebar` turns on the app's *Hide title bar* setting (see [Per-app settings](#per-app-settings)) as part of the install. Use it for apps whose top buttons are cut off under it. It embeds `PaPlayHelper.dylib`, the same helper the Settings… dialog uses, and the choice survives a reinstall.
 - `--entitlements file.plist` uses your own entitlements.
 - `--dest <dir>` installs somewhere else. This also works with `list`, `run`, `remove` and `settings`.
-- `--force` installs even when the binary is encrypted.
+- `--force` installs even when the binary is encrypted, and replaces a different app that has the same name.
 
 `settings` usage:
 
@@ -146,6 +146,11 @@ The `install` pipeline (`src-tauri/src/install.rs`):
 7. **Move** the app to `~/Applications/PaPlay/<Name>.app`, where it shows up in Launchpad and Spotlight.
 8. **Restore settings.** If you saved per-app settings for this app before (or passed `--hide-titlebar`), they are applied to the new copy.
 
+## Keymapping and IPA sources
+
+- **Keymapping:** in the app's **Settings…** dialog, add a key and its position as X % / Y % of the window. It applies the next time the app starts. Command, Escape and the F keys can't be mapped.
+- **IPA Sources:** add the https URL of a source in the sidebar's IPA Sources page, then download an app; it goes to the normal Install page.
+
 ## PaPlay vs PlayCover
 
 | | PlayCover | PaPlay |
@@ -154,13 +159,13 @@ The `install` pipeline (`src-tauri/src/install.rs`):
 | Mach-O platform patch, fat stripping, Swift UIKit fix | ✅ | ✅ |
 | Ad-hoc signing + sandbox | ✅ | ✅ |
 | GUI app library | ✅ SwiftUI | ✅ Tauri + React |
-| Keymapping / touch-to-keyboard (PlayTools) | ✅ | ⚠️ only through `--inject` of a prebuilt dylib |
-| IPA source/store browser | ✅ | ❌ |
+| Keymapping / touch-to-keyboard | ✅ PlayTools | ✅ built in: a key taps or holds a fixed point (no mouse-look or on-screen editor) |
+| IPA source/store browser | ✅ | ✅ AltStore- and PlayCover-format sources you add yourself; none built in |
 
 ## Roadmap ideas
 
 - Real app icons in the library (iOS PNGs are CgBI-compressed and need decoding first).
-- A Rust keymapping dylib (`cdylib` + `objc2` crate) that swizzles `UIApplication.sendEvent:` and turns key presses into fake touches, to inject with `--inject`.
+- Richer keymapping: joystick, mouse-look and an on-screen position editor.
 
 ## Troubleshooting
 

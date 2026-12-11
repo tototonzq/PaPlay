@@ -5,15 +5,15 @@ title: "PaPlay performance: zero-copy Mach-O parse, no double signing of bundle 
 status: approved
 tags: [paplay, performance]
 keys: [install slow, high memory patching large binary, check ipa slow, codesign takes long]
-files: ["src-tauri/src/macho.rs:253", "src-tauri/src/install.rs:638", "src-tauri/src/install.rs:327"]
-verified: ["code:src-tauri/src/macho.rs:253", "code:src-tauri/src/install.rs:638", "code:src-tauri/src/install.rs:327", "test:cd src-tauri && cargo test (9/9)", "test:/usr/bin/time -l paplay patch DramaCore 1.18GB→593MB RSS", "test:PineDrama install 3.79s→2.79s + codesign --verify --deep --strict OK + app launches"]
-verifiedAt: 2026-12-05
+files: ["src-tauri/src/macho.rs:253", "src-tauri/src/install.rs:638", "src-tauri/src/install.rs:327", "src-tauri/src/install.rs:720", "src-tauri/src/install.rs:400"]
+verified: ["code:src-tauri/src/macho.rs:253", "code:src-tauri/src/install.rs:720", "code:src-tauri/src/install.rs:400"]
+verifiedAt: 2026-12-08
 author: txnq
 costTokens: 337131
 costMinutes: 27
-commit: eb2e0e356705
+commit: 91f7fcafb96e
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-08
 ---
 ## Decided
 - Large binaries go through MachO::from_vec (src-tauri/src/macho.rs): it takes ownership of the Vec and thins a fat file in place, so peak memory stays near the file size (585 MB framework: 593 MB RSS; the copying slice-based parse peaked at 1.18 GB). MachO::parse(&[u8]) remains for small inputs and tests. install.rs convert_binaries / check_main_executable / inspect and cli patch use it; compare against the original length captured before the move.

@@ -226,6 +226,10 @@ pub fn read_app_info(app: &Path) -> Res<AppInfo> {
     }
     let exe_name = plist_get(&plist, "CFBundleExecutable")
         .ok_or("Info.plist has no CFBundleExecutable")?;
+    // A path here (`/dev/zero`, `../x`) would make PaPlay read or patch a file outside the app
+    if Path::new(&exe_name).file_name() != Some(exe_name.as_ref()) {
+        bail!("CFBundleExecutable is not a plain file name: {exe_name:?}");
+    }
     let bundle_id = plist_get(&plist, "CFBundleIdentifier").unwrap_or_else(|| "unknown".into());
     let name = plist_get(&plist, "CFBundleDisplayName")
         .or_else(|| plist_get(&plist, "CFBundleName"))
@@ -238,6 +242,16 @@ pub fn read_app_info(app: &Path) -> Res<AppInfo> {
         version,
         executable: app.join(exe_name),
     })
+}
+
+/// The main executable's bytes. Only a regular file is read: not a link, device or folder.
+fn read_executable(info: &AppInfo) -> Res<Vec<u8>> {
+    let path = &info.executable;
+    let fail = |e: std::io::Error| format!("can't read main executable {}: {e}", path.display());
+    if !fs::symlink_metadata(path).map_err(fail)?.is_file() {
+        bail!("main executable {} is not a regular file", path.display());
+    }
+    Ok(fs::read(path).map_err(fail)?)
 }
 
 /// The app's home-screen icon as a standard PNG at most `max` pixels wide, or `None` when the
@@ -303,40 +317,34 @@ pub fn extract_ipa(ipa: &Path, tmp: &Path) -> Res<PathBuf> {
     if run("ditto", &["-x", "-k", s(ipa), s(tmp)]).is_err() {
         run("unzip", &["-q", "-o", s(ipa), "-d", s(tmp)])?;
     }
-    check_symlinks(tmp, tmp)?;
     let payload = tmp.join("Payload");
     let app = fs::read_dir(&payload)
         .map_err(|_| "this .ipa has no Payload folder")?
         .filter_map(|e| e.ok().map(|e| e.path()))
-        .find(|p| p.extension().is_some_and(|x| x == "app"))
+        .find(|p| p.extension().is_some_and(|x| x == "app") && fs::symlink_metadata(p).is_ok_and(|m| m.is_dir()))
         .ok_or("no .app inside Payload/")?;
+    check_symlinks(&fs::canonicalize(&app)?, tmp)?;
     Ok(app)
 }
 
-/// Rejects symlinks under `dir` that point outside `root`, since plutil/codesign would follow them.
-fn check_symlinks(root: &Path, dir: &Path) -> Res<()> {
+/// Rejects symlinks under `dir` unless resolving them stays inside `app` (a canonical path) at
+/// every step, since PaPlay, plutil and codesign would follow them. Each step goes through the
+/// filesystem because `..` after a link is not the textual parent, and a target that leaves the
+/// bundle and comes back would point elsewhere once the app is renamed into place.
+fn check_symlinks(app: &Path, dir: &Path) -> Res<()> {
     for e in fs::read_dir(dir)? {
         let p = e?.path();
         let md = fs::symlink_metadata(&p)?;
         if md.file_type().is_symlink() {
-            let target = fs::read_link(&p)?;
-            let mut resolved = PathBuf::new();
-            for c in p.parent().unwrap_or(root).join(&target).components() {
-                match c {
-                    std::path::Component::ParentDir => {
-                        resolved.pop();
-                    }
-                    std::path::Component::CurDir => {}
-                    c => resolved.push(c),
+            let mut at = fs::canonicalize(dir)?;
+            for c in fs::read_link(&p)?.components() {
+                match fs::canonicalize(at.join(c)) {
+                    Ok(next) if next.starts_with(app) => at = next,
+                    _ => bail!("IPA contains a broken symlink or one pointing outside the app: {:?}", p.file_name().unwrap_or_default()),
                 }
             }
-            let escapes = target.is_absolute() || !resolved.starts_with(root);
-            if escapes {
-                let rel = p.strip_prefix(root).unwrap_or(&p);
-                bail!("IPA contains a symlink pointing outside the app: {}", rel.display());
-            }
         } else if md.is_dir() {
-            check_symlinks(root, &p)?;
+            check_symlinks(app, &p)?;
         }
     }
     Ok(())
@@ -367,8 +375,7 @@ pub fn inspect(ipa: &Path) -> Res<IpaReport> {
         None => {
             let app = extract_ipa(ipa, &tmp.0.join("full"))?;
             let info = read_app_info(&app)?;
-            let data = fs::read(&info.executable)
-                .map_err(|e| format!("can't read main executable {}: {e}", info.executable.display()))?;
+            let data = read_executable(&info)?;
             (info, data)
         }
     };
@@ -537,7 +544,7 @@ pub fn install(o: &InstallOpts, log: &mut dyn FnMut(&str)) -> Res<PathBuf> {
     sign_app(&app, &info, machos, &entitlements)?;
 
     log("==> Installing");
-    let target = move_into_place(&app, &o.dest, &info.name)?;
+    let target = move_into_place(&app, &o.dest, &info, o.force)?;
     log("");
     log(&format!("✔ Installed {} → {}", info.name, target.display()));
     Ok(target)
@@ -545,8 +552,7 @@ pub fn install(o: &InstallOpts, log: &mut dyn FnMut(&str)) -> Res<PathBuf> {
 
 /// Encrypted App Store binaries install fine but never launch, so they're refused unless forced.
 fn check_main_executable(info: &AppInfo, force: bool) -> Res<()> {
-    let data = fs::read(&info.executable)
-        .map_err(|e| format!("can't read main executable {}: {e}", info.executable.display()))?;
+    let data = read_executable(info)?;
     let main = MachO::from_vec(data).map_err(|e| format!("main executable: {e}"))?;
     if main.is_encrypted()? && !force {
         bail!(
@@ -590,9 +596,9 @@ fn embed_libraries(app: &Path, o: &InstallOpts, log: &mut dyn FnMut(&str)) -> Re
     if o.hide_titlebar {
         log("==> Embedding title bar helper");
         fs::create_dir_all(&fw_dir)?;
-        fs::write(fw_dir.join(HELPER_DYLIB), HELPER_BYTES)?;
+        write_over_or_create(&fw_dir.join(HELPER_DYLIB), HELPER_BYTES)?;
         // Written before signing so the seal covers it
-        fs::write(app.join(SETTINGS_FILE), HIDE_TITLEBAR_SETTINGS_JSON)?;
+        write_over_or_create(&app.join(SETTINGS_FILE), HIDE_TITLEBAR_SETTINGS_JSON.as_bytes())?;
         embedded.install_names.push(helper_install_name());
         embedded.paths.push(fw_dir.join(HELPER_DYLIB));
     }
@@ -796,7 +802,7 @@ pub fn apply_settings(app: &AppInfo, settings_json: &str, needs_helper: bool) ->
         for p in &legacy {
             remove_any(p);
         }
-        fs::write(app.path.join(SETTINGS_FILE), settings_json)?;
+        write_over_or_create(&app.path.join(SETTINGS_FILE), settings_json.as_bytes())?;
         resign_keeping_entitlements(&app.path)
     })
 }
@@ -813,19 +819,16 @@ fn run_with_rollback(executable: &Path, saved: Option<&Path>, work: impl FnOnce(
     finished
 }
 
+/// Replaces whatever is at `path` with a new file, so a symlink there is never written through.
 fn write_over_or_create(path: &Path, data: &[u8]) -> Res<()> {
-    if path.exists() {
-        write_over(path, data)
-    } else {
-        Ok(fs::write(path, data)?)
-    }
+    let _ = fs::remove_file(path);
+    Ok(fs::write(path, data)?)
 }
 
 /// Adds the helper's weak load command to the main executable unless it is already there.
 /// Returns a copy of the original executable when it was changed, for rolling back.
 fn patch_executable(app: &AppInfo) -> Res<Option<(TempDir, PathBuf)>> {
-    let data = fs::read(&app.executable)
-        .map_err(|e| format!("can't read main executable {}: {e}", app.executable.display()))?;
+    let data = read_executable(app)?;
     let mut main = MachO::from_vec(data).map_err(|e| format!("main executable: {e}"))?;
     let rep = main.patch(&[helper_install_name()]).map_err(|e| format!("main executable: {e}"))?;
     if !rep.changed() {
@@ -849,11 +852,21 @@ fn resign_keeping_entitlements(app: &Path) -> Res<()> {
     Ok(())
 }
 
-/// Moves the finished app to `<dest>/<name>.app`, replacing an older install.
-fn move_into_place(app: &Path, dest: &Path, name: &str) -> Res<PathBuf> {
+/// Moves the finished app to `<dest>/<name>.app`, replacing an older install of the same app
+/// (or, when `force` is set, whatever app has that name).
+fn move_into_place(app: &Path, dest: &Path, info: &AppInfo, force: bool) -> Res<PathBuf> {
     fs::create_dir_all(dest)?;
-    let safe_name: String = name.chars().map(|c| if c == '/' || c == ':' { '-' } else { c }).collect();
+    let safe_name: String = info.name.chars().map(|c| if c == '/' || c == ':' { '-' } else { c }).collect();
     let target = dest.join(format!("{safe_name}.app"));
+    if let Some(other) = plist_get(&target.join("Info.plist"), "CFBundleIdentifier") {
+        if other != info.bundle_id && !force {
+            bail!(
+                "a different app named \"{safe_name}\" is already installed ({other}, this IPA is {}). \
+                 Remove it first (or use --force to replace it).",
+                info.bundle_id
+            );
+        }
+    }
     let staged = dest.join(format!(".{safe_name}.app.paplay-new"));
     let old = dest.join(format!(".{safe_name}.app.paplay-old"));
     remove_any(&staged);
@@ -1051,6 +1064,33 @@ mod tests {
         let patched = MachO::parse(&fs::read(&app.executable).unwrap()).unwrap();
         assert!(patched.dylibs().unwrap().iter().any(|(_, n)| *n == helper_install_name()));
         assert!(patch_executable(&app).unwrap().is_none(), "second patch is a no-op");
+    }
+
+    #[test]
+    fn symlinks_must_stay_inside_the_app_at_every_step() {
+        use std::os::unix::fs::symlink;
+        let tmp = TempDir::new().unwrap();
+        let app = tmp.0.join("Payload/A.app");
+        let fw = app.join("Frameworks/F.framework");
+        fs::create_dir_all(fw.join("Versions/A")).unwrap();
+        fs::write(fw.join("Versions/A/F"), "x").unwrap();
+        fs::write(tmp.0.join("canary"), "x").unwrap();
+        symlink("A", fw.join("Versions/Current")).unwrap();
+        symlink("Versions/Current/F", fw.join("F")).unwrap();
+        let root = fs::canonicalize(&app).unwrap();
+        check_symlinks(&root, &tmp.0).unwrap();
+
+        symlink(".", app.join("here")).unwrap();
+        for bad in ["here/here/../../canary", "../A.app/Frameworks", "/etc/hosts", "missing", SETTINGS_FILE] {
+            let link = app.join(SETTINGS_FILE);
+            symlink(bad, &link).unwrap();
+            assert!(check_symlinks(&root, &tmp.0).is_err(), "{bad}");
+            fs::remove_file(link).unwrap();
+        }
+        // PaPlay's own writes replace a link instead of following it
+        symlink(tmp.0.join("canary"), app.join(SETTINGS_FILE)).unwrap();
+        write_over_or_create(&app.join(SETTINGS_FILE), b"new").unwrap();
+        assert_eq!(fs::read(tmp.0.join("canary")).unwrap(), b"x");
     }
 
     #[test]

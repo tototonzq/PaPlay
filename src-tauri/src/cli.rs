@@ -22,7 +22,7 @@ COMMANDS:
         --hide-titlebar       Hide the Mac title bar (fixes top buttons cut off)
         --entitlements <f>    Use your own entitlements plist
         --dest <dir>          Install folder (default ~/Applications/PaPlay)
-        --force               Install even if the binary is encrypted
+        --force               Install even if encrypted, or replace a different app of the same name
     check <app.ipa>       Show app info and whether it can be installed
     list                  List installed apps
     run <name|bundle-id>  Launch an installed app
@@ -297,8 +297,12 @@ fn describe(s: &AppSettings) -> String {
         DeviceModel::Iphone => "iphone",
         DeviceModel::Ipad => "ipad",
     };
+    let keys = match s.keymap.len() {
+        0 => "none".into(),
+        _ => s.keymap.iter().map(|b| b.key.as_str()).collect::<Vec<_>>().join(", "),
+    };
     format!(
-        "  window size: {size}\n  device:      {device}\n  orientation: {}\n  title bar:   {}",
+        "  window size: {size}\n  device:      {device}\n  orientation: {}\n  title bar:   {}\n  keymap:      {keys}",
         s.orientation.name(),
         if s.hide_titlebar { "hidden" } else { "shown" }
     )
@@ -369,6 +373,7 @@ fn cmd_patch(a: &Args) -> Res<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::settings::KeyBinding;
 
     fn parse_edit(args: &[&str]) -> Res<SettingsEdit> {
         let a = parse(args.iter().map(|s| s.to_string()).collect())?;
@@ -429,6 +434,7 @@ mod tests {
             hide_titlebar: true,
             device_model: DeviceModel::Iphone,
             orientation: Orientation::Portrait,
+            keymap: vec![KeyBinding { key: "w".into(), x: 500, y: 250 }],
         };
         let e = parse_edit(&["settings", "A", "--width", "1000", "--show-titlebar"]).unwrap();
         assert_eq!(
@@ -455,6 +461,7 @@ mod tests {
         assert!(describe(&AppSettings::default()).contains("orientation: default"));
         let s = AppSettings { orientation: Orientation::Portrait, ..Default::default() };
         assert!(describe(&s).contains("orientation: portrait"));
+        assert!(describe(&s).contains("keymap:      none"));
     }
 
     #[test]

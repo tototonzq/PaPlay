@@ -2,7 +2,8 @@
 // Applies the per-app settings stored in the bundle's `paplay-settings.json` at launch:
 //   { "windowWidth": number|null, "windowHeight": number|null,
 //     "hideTitlebar": bool, "deviceModel": "default"|"iphone"|"ipad",
-//     "orientation": "default"|"portrait"|"landscape" }
+//     "orientation": "default"|"portrait"|"landscape",
+//     "keymap": [{ "key": "w", "x": 0..1000, "y": 0..1000 }] }
 // Every key is optional; a missing file, missing key or invalid JSON means "do nothing".
 #import <TargetConditionals.h>
 #import <UIKit/UIKit.h>
@@ -14,6 +15,9 @@
 #import <stdlib.h>
 #import <mach-o/dyld.h>
 #import <mach-o/getsect.h>
+#import <mach/mach_time.h>
+#import <objc/message.h>
+#import <dlfcn.h>
 
 #if TARGET_OS_MACCATALYST
 // Parsed settings. Plain statics so the dyld-interposed C functions below can read them
@@ -247,6 +251,331 @@ PP_INTERPOSE(pp_uname, uname);
 PP_INTERPOSE(pp_sysctlbyname, sysctlbyname);
 PP_INTERPOSE(pp_sysctl, sysctl);
 
+// Keyboard to touch. "keymap" binds a key to a point of the app window (x/y in permille): pressing
+// the key puts a finger there, releasing lifts it, and several keys are several fingers. Keys are
+// physical positions (macOS virtual key codes), so the keyboard layout doesn't matter.
+//
+// UIKit has no public way to make a touch, so this uses private UITouch/UIEvent/IOHIDEvent calls.
+// All of them are looked up first: where one is missing the keymap stays off and keys behave as usual.
+typedef struct { const char *name; unsigned short code; } PPKey;
+static const PPKey kPPKeys[] = {   // same names as KEY_NAMES in settings.rs
+    {"a", 0}, {"s", 1}, {"d", 2}, {"f", 3}, {"h", 4}, {"g", 5}, {"z", 6}, {"x", 7}, {"c", 8}, {"v", 9},
+    {"b", 11}, {"q", 12}, {"w", 13}, {"e", 14}, {"r", 15}, {"y", 16}, {"t", 17}, {"1", 18}, {"2", 19},
+    {"3", 20}, {"4", 21}, {"6", 22}, {"5", 23}, {"equal", 24}, {"9", 25}, {"7", 26}, {"minus", 27},
+    {"8", 28}, {"0", 29}, {"rightbracket", 30}, {"o", 31}, {"u", 32}, {"leftbracket", 33}, {"i", 34},
+    {"p", 35}, {"return", 36}, {"l", 37}, {"j", 38}, {"quote", 39}, {"k", 40}, {"semicolon", 41},
+    {"backslash", 42}, {"comma", 43}, {"slash", 44}, {"n", 45}, {"m", 46}, {"period", 47}, {"tab", 48},
+    {"space", 49}, {"grave", 50}, {"delete", 51}, {"left", 123}, {"right", 124}, {"down", 125},
+    {"up", 126},
+    // Modifiers: the left key's code stands for both sides
+    {"shift", 56}, {"option", 58}, {"control", 59},
+};
+
+// NSEvent values, spelled out because AppKit headers aren't available to Mac Catalyst code.
+enum { PPKeyDown = 10, PPKeyUp = 11, PPFlagsChanged = 12 };
+static const NSUInteger PPShiftFlag = 1 << 17, PPControlFlag = 1 << 18, PPOptionFlag = 1 << 19, PPCommandFlag = 1 << 20;
+
+@protocol PPPrivateTouch
+- (void)setWindow:(UIWindow *)window;
+- (void)setView:(UIView *)view;
+- (void)setPhase:(UITouchPhase)phase;
+- (void)setTapCount:(NSUInteger)count;
+- (void)setTimestamp:(NSTimeInterval)timestamp;
+- (void)_setLocationInWindow:(CGPoint)point resetPrevious:(BOOL)reset;
+- (void)_setIsFirstTouchForView:(BOOL)first;
+- (void)_setHidEvent:(CFTypeRef)event;
+@end
+
+@protocol PPPrivateEvent
+- (id)_init;
+- (void)_addTouch:(UITouch *)touch forDelayedDelivery:(BOOL)delayed;
+- (void)_clearTouches;
+- (void)_setHIDEvent:(CFTypeRef)event;
+@end
+
+@protocol PPPrivateWindow
+- (UIResponder *)firstResponder;
+@end
+
+// SwiftUI's controls take touches through a gesture container that is not a view, which only this
+// hit test (point in window coordinates) returns; with just the view a SwiftUI Button never fires.
+@protocol PPPrivateHitTestContext
++ (id)contextWithPoint:(CGPoint)point radius:(CGFloat)radius;
+@end
+
+@protocol PPPrivateHitTest
+- (id)_hitTestWithContext:(id)context;
+@end
+
+@protocol PPPrivateWebContent   // WKContentView, where present
+- (BOOL)_hasFocusedElement;
+@end
+
+static CFTypeRef (*gHandEvent)(CFAllocatorRef, uint64_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
+                               double, double, double, double, double, Boolean, Boolean, uint32_t);
+static CFTypeRef (*gFingerEvent)(CFAllocatorRef, uint64_t, uint32_t, uint32_t, uint32_t, double, double,
+                                 double, double, double, double, double, double, double, double,
+                                 Boolean, Boolean, uint32_t);
+static void (*gSetHIDInteger)(CFTypeRef, uint32_t, CFIndex);
+static void (*gAppendHIDEvent)(CFTypeRef, CFTypeRef, uint32_t);
+
+static NSMutableDictionary<NSNumber *, NSValue *> *gKeymap;   // key code -> point in permille
+static NSMutableDictionary<NSNumber *, UITouch *> *gTouches;  // key code -> the finger it holds down
+static NSMutableIndexSet *gKeysDown;                          // keys this helper swallowed and still owns
+
+static BOOL PPAllRespond(Class cls, Protocol *protocol) {
+    unsigned count = 0;
+    struct objc_method_description *methods = protocol_copyMethodDescriptionList(protocol, YES, YES, &count);
+    BOOL ok = cls != Nil && count > 0;
+    for (unsigned i = 0; i < count; i++) ok = ok && class_respondsToSelector(cls, methods[i].name);
+    free(methods);
+    return ok;
+}
+
+static BOOL PPTouchSupported(void) {
+    void *iokit = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW);
+    if (!iokit) return NO;
+    gHandEvent = dlsym(iokit, "IOHIDEventCreateDigitizerEvent");
+    gFingerEvent = dlsym(iokit, "IOHIDEventCreateDigitizerFingerEventWithQuality");
+    gSetHIDInteger = dlsym(iokit, "IOHIDEventSetIntegerValue");
+    gAppendHIDEvent = dlsym(iokit, "IOHIDEventAppendEvent");
+    return gHandEvent && gFingerEvent && gSetHIDInteger && gAppendHIDEvent &&
+           PPAllRespond(UITouch.class, @protocol(PPPrivateTouch)) &&
+           PPAllRespond(NSClassFromString(@"UITouchesEvent"), @protocol(PPPrivateEvent)) &&
+           PPAllRespond(UIWindow.class, @protocol(PPPrivateWindow));
+}
+
+// Delivers every finger that is down (plus any that just lifted) as one touch event, the way the
+// system reports them.
+static void PPSendTouches(void) {
+    // An event of our own: the shared one (-_touchesEvent) also tracks the mouse's touch, which
+    // clearing and refilling it would drop mid-click
+    static id event;
+    if (!event) event = [(id<PPPrivateEvent>)[NSClassFromString(@"UITouchesEvent") alloc] _init];
+    if (!event || !gTouches.count) return;
+    const uint32_t displayIntegrated = (11 << 16) + 24;   // digitizer field "is display integrated"
+    uint64_t now = mach_absolute_time();
+    CFTypeRef hand = gHandEvent(NULL, now, 3 /* hand */, 0, 0, 2 /* touch */, 0, 0, 0, 0, 0, 0, false, true, 0);
+    if (!hand) return;
+    gSetHIDInteger(hand, displayIntegrated, 1);
+    [(id<PPPrivateEvent>)event _clearTouches];
+    [(id<PPPrivateEvent>)event _setHIDEvent:hand];
+    for (NSNumber *code in gTouches) {
+        UITouch *touch = gTouches[code];
+        BOOL down = touch.phase != UITouchPhaseEnded && touch.phase != UITouchPhaseCancelled;
+        uint32_t changed = touch.phase == UITouchPhaseStationary ? 0 : 3 /* range | touch */;
+        CGPoint p = [touch locationInView:nil];
+        uint32_t finger = code.unsignedIntValue + 1;       // unique and stable while the key is held
+        CFTypeRef hid = gFingerEvent(NULL, now, finger, finger, changed, p.x, p.y, 0, 0, 0, 5, 5, 1, 1, 1, down, down, 0);
+        if (!hid) continue;
+        gSetHIDInteger(hid, displayIntegrated, 1);
+        gAppendHIDEvent(hand, hid, 0);
+        [(id<PPPrivateTouch>)touch _setHidEvent:hid];
+        [(id<PPPrivateTouch>)touch setTimestamp:NSProcessInfo.processInfo.systemUptime];
+        [(id<PPPrivateEvent>)event _addTouch:touch forDelayedDelivery:NO];
+        CFRelease(hid);
+    }
+    [UIApplication.sharedApplication sendEvent:event];
+    CFRelease(hand);
+    for (UITouch *touch in gTouches.allValues) [(id<PPPrivateTouch>)touch setPhase:UITouchPhaseStationary];
+}
+
+// The app's key window: what "percent of the window" is measured against.
+static UIWindow *PPAppWindow(void) {
+    UIWindow *fallback = nil;
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if (![scene isKindOfClass:UIWindowScene.class]) continue;
+        if (![scene.session.role isEqualToString:UIWindowSceneSessionRoleApplication]) continue;
+        for (UIWindow *window in ((UIWindowScene *)scene).windows) {
+            if (window.isKeyWindow) return window;
+            if (!fallback && !window.hidden) fallback = window;
+        }
+    }
+    return fallback;
+}
+
+// What a finger at `point` (window coordinates) lands on: a view, or something inside it.
+static id PPHitTest(UIWindow *window, CGPoint point) {
+    UIView *view = [window hitTest:point withEvent:nil];
+    Class context = NSClassFromString(@"_UIHitTestContext");
+    if ([context respondsToSelector:@selector(contextWithPoint:radius:)] &&
+        [view respondsToSelector:@selector(_hitTestWithContext:)]) {
+        id inner = [(id<PPPrivateHitTest>)view
+            _hitTestWithContext:[(Class<PPPrivateHitTestContext>)context contextWithPoint:point radius:0]];
+        if (inner) return inner;
+    }
+    return view;
+}
+
+static void PPTouchBegin(unsigned short code) {
+    UIWindow *appWindow = PPAppWindow();
+    NSValue *spot = gKeymap[@(code)];
+    if (!appWindow || !spot || gTouches[@(code)]) return;
+    CGSize size = appWindow.bounds.size;
+    CGPoint permille = spot.CGPointValue;
+    // Hit testing excludes the far edge, so 100% means the last point inside
+    CGPoint point = CGPointMake(MIN(size.width * permille.x / 1000, size.width - 1),
+                                MIN(size.height * permille.y / 1000, size.height - 1));
+    // Like a real finger, the topmost window that has something there gets it
+    NSArray<UIWindow *> *windows = [appWindow.windowScene.windows
+        sortedArrayWithOptions:NSSortStable usingComparator:^NSComparisonResult(UIWindow *a, UIWindow *b) {
+            return a.windowLevel < b.windowLevel ? NSOrderedAscending
+                 : a.windowLevel > b.windowLevel ? NSOrderedDescending : NSOrderedSame;
+        }];
+    for (UIWindow *window in windows.reverseObjectEnumerator) {
+        if (window.hidden || window.alpha < 0.01 || !window.userInteractionEnabled) continue;
+        CGPoint p = [window convertPoint:point fromWindow:appWindow];
+        id view = PPHitTest(window, p);
+        if (!view) continue;
+        UITouch *touch = [UITouch new];
+        id<PPPrivateTouch> t = (id<PPPrivateTouch>)touch;
+        [t setWindow:window];
+        [t setView:view];
+        [t setTapCount:1];
+        [t setPhase:UITouchPhaseBegan];
+        [t _setLocationInWindow:p resetPrevious:YES];
+        [t _setIsFirstTouchForView:YES];
+        gTouches[@(code)] = touch;
+        PPSendTouches();
+        PPLog(@"key %u touches %@ on %@", code, NSStringFromCGPoint(p), [view class]);
+        return;
+    }
+}
+
+static void PPTouchFinish(unsigned short code, UITouchPhase phase) {
+    UITouch *touch = gTouches[@(code)];
+    if (!touch) return;
+    [(id<PPPrivateTouch>)touch setPhase:phase];
+    PPSendTouches();
+    [gTouches removeObjectForKey:@(code)];
+}
+
+// The app lost focus, so the key-up events may never come: lift every finger now.
+static void PPReleaseAll(void) {
+    [gKeysDown removeAllIndexes];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        // UIKit may have cancelled some by itself; don't report those twice
+        for (NSNumber *code in gTouches.allKeys) {
+            if (gTouches[code].phase == UITouchPhaseCancelled) [gTouches removeObjectForKey:code];
+        }
+        if (!gTouches.count) return;
+        for (UITouch *touch in gTouches.allValues) [(id<PPPrivateTouch>)touch setPhase:UITouchPhaseCancelled];
+        PPSendTouches();
+        [gTouches removeAllObjects];
+        PPLog(@"released all keys");
+    });
+}
+
+// Not sendAction:to:nil: after a text field resigns, that still goes to the field, which would
+// leave the keys off for good.
+static BOOL PPIsTyping(void) {
+    id responder = [(id<PPPrivateWindow>)PPAppWindow() firstResponder];
+    // A read-only text view can be first responder (text selection) without taking any typing
+    if ([responder isKindOfClass:UITextView.class]) return ((UITextView *)responder).editable;
+    // A web view's content takes first responder on any tap; it is only typing with a field focused
+    if ([responder respondsToSelector:@selector(_hasFocusedElement)]) return [(id<PPPrivateWebContent>)responder _hasFocusedElement];
+    return [responder conformsToProtocol:@protocol(UIKeyInput)];
+}
+
+// Command shortcuts, typing and AppKit panels (alerts, file pickers) keep their keys.
+static BOOL PPMayCapture(id event, NSUInteger flags) {
+    if (flags & PPCommandFlag) return NO;
+    id window = ((id (*)(id, SEL))objc_msgSend)(event, sel_registerName("window"));
+    if (![NSStringFromClass([window class]) hasPrefix:@"UINS"]) return NO;
+    return !PPIsTyping();
+}
+
+static void PPPress(unsigned short code) {
+    [gKeysDown addIndex:code];
+    // Delivered on the next turn of the run loop; the main queue keeps down/up in order
+    dispatch_async(dispatch_get_main_queue(), ^{ PPTouchBegin(code); });
+}
+
+static void PPRelease(unsigned short code) {
+    [gKeysDown removeIndex:code];
+    dispatch_async(dispatch_get_main_queue(), ^{ PPTouchFinish(code, UITouchPhaseEnded); });
+}
+
+// The local event monitor: returns nil to swallow a mapped key, else the event unchanged.
+static id PPHandleKeyEvent(id event) {
+    NSUInteger type = ((NSUInteger (*)(id, SEL))objc_msgSend)(event, sel_registerName("type"));
+    unsigned short code = ((unsigned short (*)(id, SEL))objc_msgSend)(event, sel_registerName("keyCode"));
+    NSUInteger flags = ((NSUInteger (*)(id, SEL))objc_msgSend)(event, sel_registerName("modifierFlags"));
+    if (type == PPFlagsChanged) {
+        code = code == 60 ? 56 : code == 61 ? 58 : code == 62 ? 59 : code;   // right side -> left
+        NSUInteger bit = code == 56 ? PPShiftFlag : code == 58 ? PPOptionFlag : code == 59 ? PPControlFlag : 0;
+        if (!bit || !gKeymap[@(code)]) return event;
+        if (flags & bit) {
+            if ([gKeysDown containsIndex:code]) return nil;
+            if (!PPMayCapture(event, flags)) return event;
+            PPPress(code);
+        } else {
+            if (![gKeysDown containsIndex:code]) return event;
+            PPRelease(code);
+        }
+        return nil;
+    }
+    if (!gKeymap[@(code)]) return event;
+    if (type == PPKeyUp) {
+        if (![gKeysDown containsIndex:code]) return event;
+        PPRelease(code);
+        return nil;
+    }
+    if ([gKeysDown containsIndex:code]) return nil;   // auto-repeat of a held key
+    // A repeat of a key that was not captured (typing, a Command shortcut) stays with the app
+    if (((BOOL (*)(id, SEL))objc_msgSend)(event, sel_registerName("isARepeat"))) return event;
+    if (!PPMayCapture(event, flags)) return event;
+    PPPress(code);
+    return nil;
+}
+
+static void PPStartKeymap(void) {
+    Class nsEvent = NSClassFromString(@"NSEvent");
+    SEL add = sel_registerName("addLocalMonitorForEventsMatchingMask:handler:");
+    if (![nsEvent respondsToSelector:add] || !PPTouchSupported()) {
+        PPLog(@"keymap not supported on this macOS");
+        return;
+    }
+    gTouches = [NSMutableDictionary dictionary];
+    gKeysDown = [NSMutableIndexSet indexSet];
+    unsigned long long mask = 1ULL << PPKeyDown | 1ULL << PPKeyUp | 1ULL << PPFlagsChanged;
+    id (^handler)(id) = ^id(id event) {
+        @try {
+            return PPHandleKeyEvent(event);
+        } @catch (__unused NSException *e) {
+            return event;
+        }
+    };
+    ((id (*)(id, SEL, unsigned long long, id))objc_msgSend)(nsEvent, add, mask, handler);
+    // A Catalyst app stays "active" for UIKit when another app comes forward, so ask AppKit too
+    for (NSString *name in @[ @"NSApplicationWillResignActiveNotification", @"NSWindowDidResignKeyNotification",
+                              UIApplicationWillResignActiveNotification ]) {
+        [NSNotificationCenter.defaultCenter addObserverForName:name object:nil queue:NSOperationQueue.mainQueue
+                                                    usingBlock:^(NSNotification *n) { PPReleaseAll(); }];
+    }
+    PPLog(@"keymap on, %lu keys", (unsigned long)gKeymap.count);
+}
+
+// Reads "keymap", skipping entries that don't make sense.
+static void PPLoadKeymap(id list) {
+    if (![list isKindOfClass:NSArray.class]) return;
+    NSMutableDictionary *map = [NSMutableDictionary dictionary];
+    for (id binding in list) {
+        if (![binding isKindOfClass:NSDictionary.class]) continue;
+        id key = binding[@"key"], x = binding[@"x"], y = binding[@"y"];
+        if (![key isKindOfClass:NSString.class] || ![x isKindOfClass:NSNumber.class] || ![y isKindOfClass:NSNumber.class]) continue;
+        if ([x doubleValue] < 0 || [x doubleValue] > 1000 || [y doubleValue] < 0 || [y doubleValue] > 1000) continue;
+        for (size_t i = 0; i < sizeof(kPPKeys) / sizeof(kPPKeys[0]); i++) {
+            if ([key isEqualToString:@(kPPKeys[i].name)]) {
+                map[@(kPPKeys[i].code)] = [NSValue valueWithCGPoint:CGPointMake([x doubleValue], [y doubleValue])];
+            }
+        }
+    }
+    if (!map.count) return;
+    gKeymap = map;
+    dispatch_async(dispatch_get_main_queue(), ^{ PPStartKeymap(); });
+}
+
 __attribute__((constructor)) static void PPHelperInit(void) {
     @try {
         gDebug = getenv("PAPLAY_HELPER_DEBUG") != NULL;
@@ -267,6 +596,7 @@ __attribute__((constructor)) static void PPHelperInit(void) {
             gDevice = [d isEqualToString:@"iphone"] ? 1 : [d isEqualToString:@"ipad"] ? 2 : 0;
             PPSpoofDevice(d);
         }
+        PPLoadKeymap(s[@"keymap"]);
 
         if (!gHideTitlebar && !(gWinW > 0 && gWinH > 0) && !gOrient && !gDevice) return;
         NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;

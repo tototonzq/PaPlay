@@ -3,7 +3,7 @@ import { useApps } from "../../context/AppsContext";
 import { useAppMenu } from "../../context/AppMenuContext";
 import { useI18n } from "../../i18n";
 import { IconButton, Input } from "../ui";
-import { DownloadIcon, LayoutGridIcon, PlusIcon, SearchIcon, SearchOffIcon, XIcon } from "../icons";
+import { DownloadIcon, GlobeIcon, LayoutGridIcon, PlusIcon, SearchIcon, SearchOffIcon, XIcon } from "../icons";
 import { SidebarRow, SidebarSectionHeader, useCollapsedSection } from "../sidebar/SidebarSection";
 import { AppAvatar } from "../library/AppAvatar";
 import { Footer } from "./Footer";
@@ -129,6 +129,12 @@ export const Sidebar = memo(function Sidebar({ view, onNavigate, onOpenSettings 
                   label={t("layout.sidebar.installIpa")}
                   isSelected={view.kind === "install"}
                   onClick={() => onNavigate({ kind: "install" })}
+                />
+                <SidebarRow
+                  icon={<GlobeIcon className="w-4 h-4 stroke-[1.6] text-(--avatar-4) shrink-0" />}
+                  label={t("sources.title")}
+                  isSelected={view.kind === "sources"}
+                  onClick={() => onNavigate({ kind: "sources" })}
                 />
               </div>
             )}

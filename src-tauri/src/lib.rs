@@ -5,16 +5,20 @@ pub mod cli;
 pub mod install;
 pub mod macho;
 pub mod settings;
+pub mod sources;
 
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use settings::AppSettings;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 /// Emitted once per progress line while `install_ipa` runs.
 const INSTALL_PROGRESS_EVENT: &str = "install-progress";
+/// Emitted while `download_source_app` runs.
+const DOWNLOAD_PROGRESS_EVENT: &str = "source-download-progress";
 
 // --------------------------------------------------------------------------
 // state and config ({APP_CONFIG}/config.json)
@@ -30,6 +34,14 @@ struct AppState {
     config: Mutex<AppConfig>,
     /// Set while `install_ipa` runs: installs share one progress event, so only one at a time.
     installing: AtomicBool,
+    /// Apps each source listed when last fetched: the only URLs that can be downloaded.
+    catalogs: Mutex<HashMap<String, Vec<sources::SourceApp>>>,
+    /// The running download's cancel flag; `Some` also means no other may start.
+    download: Mutex<Option<Arc<AtomicBool>>>,
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 impl AppState {
@@ -140,6 +152,13 @@ pub struct InstallDirInfo {
 #[derive(Debug, Clone, Serialize)]
 struct InstallProgress {
     line: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct DownloadProgress {
+    url: String,
+    received: u64,
+    total: Option<u64>,
 }
 
 // --------------------------------------------------------------------------
@@ -398,6 +417,82 @@ fn set_dock_icon(app: AppHandle, dark: bool) -> Result<(), String> {
     Ok(())
 }
 
+#[tauri::command]
+fn list_sources() -> Result<Vec<String>, String> {
+    sources::list(&settings::config_dir())
+}
+
+#[tauri::command]
+fn add_source(url: String) -> Result<Vec<String>, String> {
+    sources::add(&settings::config_dir(), &url)
+}
+
+#[tauri::command]
+fn remove_source(state: State<'_, AppState>, url: String) -> Result<Vec<String>, String> {
+    let urls = sources::remove(&settings::config_dir(), &url)?;
+    lock(&state.catalogs).remove(&url);
+    Ok(urls)
+}
+
+/// The apps of one of the user's sources.
+#[tauri::command]
+async fn fetch_source(state: State<'_, AppState>, url: String) -> Result<sources::Catalog, String> {
+    if !sources::list(&settings::config_dir())?.contains(&url) {
+        return Err("That source is not in your list".into());
+    }
+    let wanted = url.clone();
+    let catalog = blocking(move || sources::fetch(&wanted)).await?;
+    lock(&state.catalogs).insert(url, catalog.apps.clone());
+    Ok(catalog)
+}
+
+fn downloads_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    let dir = app.path().app_cache_dir().map_err(|e| e.to_string())?;
+    Ok(dir.join("downloads"))
+}
+
+/// Downloads an IPA that `source` listed; returns its path, or `None` when cancelled.
+#[tauri::command]
+async fn download_source_app(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    source: String,
+    url: String,
+) -> Result<Option<String>, String> {
+    let listed = lock(&state.catalogs)
+        .get(&source)
+        .is_some_and(|apps| apps.iter().any(|a| a.download_url == url));
+    if !listed {
+        return Err("That app is not in the source; reload it and try again".into());
+    }
+    let dir = downloads_dir(&app)?;
+    let cancel = Arc::new(AtomicBool::new(false));
+    {
+        let mut running = lock(&state.download);
+        if running.is_some() {
+            return Err("Another download is still running".into());
+        }
+        *running = Some(cancel.clone());
+    }
+    let result = blocking(move || {
+        let mut progress = |received, total| {
+            let _ = app.emit(DOWNLOAD_PROGRESS_EVENT, DownloadProgress { url: url.clone(), received, total });
+        };
+        let path = sources::download(&url, &dir, &cancel, &mut progress)?;
+        Ok(path.map(|p| p.to_string_lossy().into_owned()))
+    })
+    .await;
+    *lock(&state.download) = None;
+    result
+}
+
+#[tauri::command]
+fn cancel_source_download(state: State<'_, AppState>) {
+    if let Some(cancel) = lock(&state.download).as_ref() {
+        cancel.store(true, Ordering::SeqCst);
+    }
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -411,7 +506,12 @@ pub fn run() {
             app.manage(AppState {
                 config: Mutex::new(config),
                 installing: AtomicBool::new(false),
+                catalogs: Mutex::default(),
+                download: Mutex::default(),
             });
+            if let Ok(dir) = downloads_dir(app.handle()) {
+                sources::clean_downloads(&dir);
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -427,6 +527,12 @@ pub fn run() {
             set_app_settings,
             app_version,
             set_dock_icon,
+            list_sources,
+            add_source,
+            remove_source,
+            fetch_source,
+            download_source_app,
+            cancel_source_download,
         ])
         .run(tauri::generate_context!())
         .expect("error while running PaPlay");

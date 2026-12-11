@@ -5,15 +5,15 @@ title: "UI language (English/Thai) lives in src/i18n: English files define the k
 status: approved
 tags: [paplay, i18n, frontend]
 keys: [ภาษา ไทย อังกฤษ, add translation, i18n key missing, change language]
-files: ["src/i18n/th/index.ts:9"]
-verified: ["code:src/i18n/th/index.ts:9", "test:npx tsx i18ncheck.ts (172 keys en/th, placeholders equal)", "test:npx tsc --noEmit"]
-verifiedAt: 2026-12-05
+files: ["src/i18n/th/index.ts:9", "src/i18n/th/index.ts:10"]
+verified: ["code:src/i18n/th/index.ts:10", "test:npm run build"]
+verifiedAt: 2026-12-08
 author: txnq
 costTokens: 85489
 costMinutes: 14
-commit: 69ee78eeaf05
+commit: 91f7fcafb96e
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-08
 ---
 ## Decided
 - I18nProvider (src/i18n/index.tsx) wraps the app in App.tsx; components call `const { t } = useI18n()` and `t("area.key", { name })` (`{name}` placeholders). The Language buttons are in Settings > General.

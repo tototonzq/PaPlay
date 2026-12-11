@@ -10,6 +10,22 @@ use std::path::{Path, PathBuf};
 /// Smallest and largest window side the helper is asked to use, in points.
 const WINDOW_SIDE_RANGE: std::ops::RangeInclusive<u32> = 200..=10_000;
 
+/// Keys a binding can name (physical keys; Command and Escape are left to the system). The
+/// helper's key table and the settings dialog use the same names.
+const KEY_NAMES: &[&str] = &[
+    "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s",
+    "t", "u", "v", "w", "x", "y", "z", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "space",
+    "return", "tab", "delete", "shift", "control", "option", "up", "down", "left", "right",
+    "minus", "equal", "leftbracket", "rightbracket", "backslash", "semicolon", "quote", "comma",
+    "period", "slash", "grave",
+];
+
+/// More fingers than anyone has, and still a small settings file.
+const MAX_BINDINGS: usize = 32;
+
+/// Coordinates are in permille of the app window.
+const PERMILLE_MAX: u32 = 1000;
+
 /// Tauri's bundle identifier (`identifier` in tauri.conf.json, which a test keeps in step).
 pub const APP_IDENTIFIER: &str = "com.paplay.app";
 
@@ -33,6 +49,14 @@ pub enum Orientation {
     Landscape,
 }
 
+/// Holding `key` holds a touch at `x`/`y`, in permille of the app window from its top left.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct KeyBinding {
+    pub key: String,
+    pub x: u32,
+    pub y: u32,
+}
+
 /// Field names and values are what the helper dylib reads; keep them in step with it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -43,6 +67,9 @@ pub struct AppSettings {
     pub hide_titlebar: bool,
     pub device_model: DeviceModel,
     pub orientation: Orientation,
+    /// Keyboard controls; left out of the JSON when there are none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub keymap: Vec<KeyBinding>,
 }
 
 impl DeviceModel {
@@ -80,6 +107,11 @@ impl Orientation {
 
 impl AppSettings {
     pub fn validate(&self) -> Result<(), String> {
+        self.validate_window_size()?;
+        self.validate_keymap()
+    }
+
+    fn validate_window_size(&self) -> Result<(), String> {
         match (self.window_width, self.window_height) {
             (None, None) => Ok(()),
             (Some(w), Some(h)) => {
@@ -96,6 +128,25 @@ impl AppSettings {
             }
             _ => Err("Set both window width and height, or leave both empty".into()),
         }
+    }
+
+    fn validate_keymap(&self) -> Result<(), String> {
+        if self.keymap.len() > MAX_BINDINGS {
+            return Err(format!("Too many key bindings ({}, at most {MAX_BINDINGS})", self.keymap.len()));
+        }
+        for (i, binding) in self.keymap.iter().enumerate() {
+            let KeyBinding { key, x, y } = binding;
+            if !KEY_NAMES.contains(&key.as_str()) {
+                return Err(format!("Unknown key {key:?} in the keymap"));
+            }
+            if *x > PERMILLE_MAX || *y > PERMILLE_MAX {
+                return Err(format!("Position of key {key:?} must be between 0 and {PERMILLE_MAX} (got {x}, {y})"));
+            }
+            if self.keymap[..i].iter().any(|other| other.key == *key) {
+                return Err(format!("Key {key:?} is bound twice"));
+            }
+        }
+        Ok(())
     }
 
     /// Nothing changed from how the app behaves without the helper.
@@ -244,6 +295,7 @@ mod tests {
             hide_titlebar: true,
             device_model: DeviceModel::Ipad,
             orientation: Orientation::Landscape,
+            keymap: vec![bind("w", 500, 250)],
         };
         let v: serde_json::Value = serde_json::from_str(&s.to_json().unwrap()).unwrap();
         assert_eq!(v["windowWidth"], 800);
@@ -251,10 +303,12 @@ mod tests {
         assert_eq!(v["hideTitlebar"], true);
         assert_eq!(v["deviceModel"], "ipad");
         assert_eq!(v["orientation"], "landscape");
+        assert_eq!(v["keymap"], serde_json::json!([{ "key": "w", "x": 500, "y": 250 }]));
         let default: serde_json::Value = serde_json::to_value(AppSettings::default()).unwrap();
         assert!(default["windowWidth"].is_null());
         assert_eq!(default["deviceModel"], "default");
         assert_eq!(default["orientation"], "default");
+        assert!(default.get("keymap").is_none());
     }
 
     #[test]
@@ -267,6 +321,7 @@ mod tests {
                     hide_titlebar: true,
                     device_model: model,
                     orientation,
+                    keymap: vec![bind("space", 0, 1000)],
                 };
                 assert_eq!(serde_json::from_str::<AppSettings>(&s.to_json().unwrap()).unwrap(), s);
             }
@@ -334,6 +389,66 @@ mod tests {
         for bad in [size(Some(800), None), size(None, Some(600)), size(Some(199), Some(600)), size(Some(800), Some(10_001))] {
             assert!(bad.validate().is_err());
         }
+    }
+
+    fn bind(key: &str, x: u32, y: u32) -> KeyBinding {
+        KeyBinding { key: key.into(), x, y }
+    }
+
+    fn mapped(keymap: Vec<KeyBinding>) -> AppSettings {
+        AppSettings { keymap, ..Default::default() }
+    }
+
+    #[test]
+    fn validate_keymap_names_range_duplicates_and_count() {
+        let every: Vec<_> = KEY_NAMES.iter().map(|k| bind(k, 0, 1000)).collect();
+        for chunk in every.chunks(MAX_BINDINGS) {
+            assert!(mapped(chunk.to_vec()).validate().is_ok());
+        }
+        for bad in ["", "W", "command", "escape", "f1", "ctrl"] {
+            assert!(mapped(vec![bind(bad, 1, 1)]).validate().is_err(), "{bad:?}");
+        }
+        assert!(mapped(vec![bind("w", 1001, 0)]).validate().is_err());
+        assert!(mapped(vec![bind("w", 0, 1001)]).validate().is_err());
+        assert!(mapped(vec![bind("w", 1, 1), bind("a", 1, 1), bind("w", 2, 2)]).validate().is_err());
+        // Two keys on the same spot are fine
+        assert!(mapped(vec![bind("w", 1, 1), bind("up", 1, 1)]).validate().is_ok());
+        assert!(mapped(every[..MAX_BINDINGS].to_vec()).validate().is_ok());
+        assert!(mapped(every[..MAX_BINDINGS + 1].to_vec()).validate().is_err());
+        // Negative or fractional positions don't even parse
+        for json in [r#"{"keymap":[{"key":"w","x":-1,"y":0}]}"#, r#"{"keymap":[{"key":"w","x":1.5,"y":0}]}"#, r#"{"keymap":[{"key":"w"}]}"#] {
+            assert!(serde_json::from_str::<AppSettings>(json).is_err(), "{json}");
+        }
+    }
+
+    #[test]
+    fn the_helper_and_the_dialog_know_every_key_name() {
+        let helper = include_str!("../helpers/paplay_helper.m");
+        let dialog = include_str!("../../src/lib/keymap.ts");
+        for name in KEY_NAMES {
+            assert!(helper.contains(&format!("{{\"{name}\", ")), "helper lacks {name}");
+            // letters are generated in the dialog rather than listed
+            if name.len() > 1 {
+                assert!(dialog.contains(&format!(": \"{name}\"")), "dialog lacks {name}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_keymap_alone_is_non_default_and_survives_a_reinstall() {
+        let s = mapped(vec![bind("space", 500, 900)]);
+        assert!(!s.is_default());
+        assert_eq!(plan_restore(Some(s.clone()), false), RestorePlan { save: None, apply: Some(s.clone()) });
+        let hidden_too = AppSettings { hide_titlebar: true, ..s.clone() };
+        assert_eq!(
+            plan_restore(Some(s), true),
+            RestorePlan { save: Some(hidden_too.clone()), apply: Some(hidden_too.clone()) }
+        );
+        let tmp = TempDir::new().unwrap();
+        save(&tmp.0, "com.example.game", &hidden_too).unwrap();
+        assert_eq!(load(&tmp.0, "com.example.game"), Some(hidden_too));
+        // An empty list is the same as none
+        assert!(serde_json::from_str::<AppSettings>(r#"{"keymap":[]}"#).unwrap().is_default());
     }
 
     #[test]

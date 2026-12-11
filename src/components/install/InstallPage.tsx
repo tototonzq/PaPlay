@@ -27,11 +27,13 @@ interface InstallPageProps {
   /** An IPA dropped on the window or chosen with ⌘O, to load as soon as the page shows. */
   pendingIpa: string | null;
   onPendingIpaTaken: () => void;
+  /** Whether the page holds no IPA, so one may be loaded without replacing anything. */
+  onEmptyChange: (empty: boolean) => void;
   isDragging: boolean;
   onOpenApp: (app: InstalledApp) => void;
 }
 
-export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenApp }: InstallPageProps) {
+export function InstallPage({ pendingIpa, onPendingIpaTaken, onEmptyChange, isDragging, onOpenApp }: InstallPageProps) {
   const { refresh, launch } = useAppsActions();
   const { t } = useI18n();
   const errorText = useErrorText();
@@ -61,6 +63,8 @@ export function InstallPage({ pendingIpa, onPendingIpaTaken, isDragging, onOpenA
       setPhase({ kind: "empty" });
     }
   }, [t, errorText]);
+
+  useEffect(() => onEmptyChange(phase.kind === "empty"), [phase.kind, onEmptyChange]);
 
   useEffect(() => {
     if (!pendingIpa) return;

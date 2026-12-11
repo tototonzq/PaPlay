@@ -11,6 +11,7 @@ import { LibraryPage } from "./components/library/LibraryPage";
 import { AppDetailPage } from "./components/library/AppDetailPage";
 import { InstallPage } from "./components/install/InstallPage";
 import { SettingsPage } from "./components/settings/SettingsPage";
+import { SourcesPage } from "./components/sources/SourcesPage";
 import { isIpa, pickIpa } from "./services/files";
 import { cn } from "./lib/utils";
 import type { View } from "./lib/view";
@@ -23,7 +24,10 @@ function AppContent() {
   const [view, setView] = useState<View>({ kind: "library" });
   const [lastView, setLastView] = useState<View>({ kind: "library" });
   const [pendingIpa, setPendingIpa] = useState<string | null>(null);
+  const [installEmpty, setInstallEmpty] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
+  const [sourcesOpened, setSourcesOpened] = useState(false);
+  if (view.kind === "sources" && !sourcesOpened) setSourcesOpened(true);
 
   const navigate = useCallback((next: View) => {
     setView((current) => {
@@ -46,6 +50,16 @@ function AppContent() {
   }, []);
 
   const takePendingIpa = useCallback(() => setPendingIpa(null), []);
+
+  // A finished download goes to the Install page only when that neither pulls the user off
+  // another page nor replaces what is already there
+  const openDownload = useCallback(
+    (path: string, name: string) => {
+      if (view.kind === "sources" && installEmpty) openIpa(path);
+      else toast.success(t("sources.toast.downloaded", { name }));
+    },
+    [view.kind, installEmpty, openIpa, t],
+  );
 
   // Dropping an .ipa anywhere on the window opens it on the Install page
   useEffect(() => {
@@ -110,11 +124,18 @@ function AppContent() {
             <InstallPage
               pendingIpa={pendingIpa}
               onPendingIpaTaken={takePendingIpa}
+              onEmptyChange={setInstallEmpty}
               isDragging={isDragging}
               onOpenApp={(app) => navigate({ kind: "app", path: app.path })}
             />
           </div>
-          {view.kind !== "install" &&
+          {/* Mounted from the first visit on, so a download keeps reporting while other pages show */}
+          {sourcesOpened && (
+            <div className={cn("flex flex-1 min-w-0", view.kind !== "sources" && "hidden")}>
+              <SourcesPage onDownloaded={openDownload} onInstall={openIpa} />
+            </div>
+          )}
+          {view.kind !== "install" && view.kind !== "sources" &&
             (selectedApp ? (
               <AppDetailPage key={selectedApp.path} app={selectedApp} onRemoved={() => navigate({ kind: "library" })} />
             ) : (

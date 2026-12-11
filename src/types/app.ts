@@ -44,6 +44,15 @@ export type DeviceModel = "default" | "iphone" | "ipad";
 /** Which way the window is oriented (`default` leaves the size as set, or the app's own). */
 export type Orientation = "default" | "portrait" | "landscape";
 
+/** A keyboard key that acts as a touch while held. */
+export interface KeyBinding {
+  /** Key name such as `a`, `space` or `up` (the physical key, whatever the keyboard layout). */
+  key: string;
+  /** Permille (0..=1000) of the app window, left to right and top to bottom. */
+  x: number;
+  y: number;
+}
+
 /** Per-app launch settings (`get_app_settings` / `set_app_settings`). */
 export interface AppSettings {
   /** Window size in points; both set, or both `null` for the app's default. */
@@ -52,4 +61,6 @@ export interface AppSettings {
   hideTitlebar: boolean;
   deviceModel: DeviceModel;
   orientation: Orientation;
+  /** Left out by the backend when empty. */
+  keymap?: KeyBinding[];
 }

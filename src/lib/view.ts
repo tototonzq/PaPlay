@@ -2,5 +2,6 @@
 export type View =
   | { kind: "library" }
   | { kind: "install" }
+  | { kind: "sources" }
   | { kind: "app"; path: string }
   | { kind: "settings" };
