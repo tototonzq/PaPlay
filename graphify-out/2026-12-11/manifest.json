@@ -1,14 +1,14 @@
 {
   "README.md": {
-    "mtime": 1796716876.8694694,
-    "seen": 1796716885.174588,
-    "ast_hash": "c2031ee2dd5d6202ac525a48bdf6b7d7",
+    "mtime": 1796992637.137901,
+    "seen": 1796993163.7574651,
+    "ast_hash": "09d100e2cceaebe324b281d7816b868e",
     "semantic_hash": ""
   },
   ".claude/settings.local.json": {
-    "mtime": 1796410342.4833105,
-    "seen": 1796412523.256089,
-    "ast_hash": "e59ae9010a4600840ba0795f0fd6fdb4",
+    "mtime": 1796982728.349774,
+    "seen": 1796984458.4613261,
+    "ast_hash": "ab4442cb3d175b9d803c9488bec9ee92",
     "semantic_hash": ""
   },
   ".kg/config.json": {
@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "src-tauri/Cargo.toml": {
-    "mtime": 1796701716.0436451,
-    "seen": 1796701842.400136,
-    "ast_hash": "3b1499153c2074fcdd11afe6ed5e81e8",
+    "mtime": 1796982958.6440544,
+    "seen": 1796984458.461329,
+    "ast_hash": "32e20a9e60a6e4605024531ba89c242a",
     "semantic_hash": ""
   },
   "src-tauri/build.rs": {
@@ -42,21 +42,21 @@
     "semantic_hash": ""
   },
   "src-tauri/src/cli.rs": {
-    "mtime": 1796716710.952529,
-    "seen": 1796716885.174536,
-    "ast_hash": "b78cefed96a6d1b9ec416c32bd7d3bde",
+    "mtime": 1796992595.6112912,
+    "seen": 1796993163.7574131,
+    "ast_hash": "1c6d798791609a061de8125c6efce31b",
     "semantic_hash": ""
   },
   "src-tauri/src/install.rs": {
-    "mtime": 1796716028.8569078,
-    "seen": 1796716114.642161,
-    "ast_hash": "28a4ad1e4a8796bc381c58baa8de2f1e",
+    "mtime": 1796992595.6105068,
+    "seen": 1796993163.7574139,
+    "ast_hash": "a80c9690a17209a3c4c3ab340de16bce",
     "semantic_hash": ""
   },
   "src-tauri/src/lib.rs": {
-    "mtime": 1796715627.5496173,
-    "seen": 1796715744.1269178,
-    "ast_hash": "5f410f4a559651cc44ec66b631e6755a",
+    "mtime": 1796985065.3702185,
+    "seen": 1796986207.546565,
+    "ast_hash": "3e890a9c7043d6bbaf022dd37717c62d",
     "semantic_hash": ""
   },
   "src-tauri/src/macho.rs": {
@@ -72,8 +72,8 @@
     "semantic_hash": ""
   },
   "src-tauri/tauri.conf.json": {
-    "mtime": 1796412956.835266,
-    "seen": 1796413101.5325592,
+    "mtime": 1796982680.0690486,
+    "seen": 1796984458.461337,
     "ast_hash": "ecebc4b79c75b98f8707de95070d4134",
     "semantic_hash": ""
   },
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "src/components/library/LibraryPage.tsx": {
-    "mtime": 1796452921.200446,
-    "seen": 1796453078.083764,
-    "ast_hash": "4227812964379b1aaa45f097e0c86b2f",
+    "mtime": 1796983443.8294678,
+    "seen": 1796984458.461345,
+    "ast_hash": "dc2557b625209ce83fc21381b93b4b8b",
     "semantic_hash": ""
   },
   "src/components/library/RemoveAppDialog.tsx": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "src/context/AppsContext.tsx": {
-    "mtime": 1796452937.4567447,
-    "seen": 1796453078.083773,
-    "ast_hash": "2feee66cec55d2f98fe87bc8ff6b3c4a",
+    "mtime": 1796982983.4090586,
+    "seen": 1796984458.461354,
+    "ast_hash": "2c1a2dbef3d0bb8d313754ec83d6d1be",
     "semantic_hash": ""
   },
   "src/context/ThemeContext.tsx": {
@@ -270,8 +270,8 @@
     "semantic_hash": ""
   },
   "src/types/app.ts": {
-    "mtime": 1796715633.9932992,
-    "seen": 1796715744.1269639,
+    "mtime": 1796992335.359129,
+    "seen": 1796992380.2212029,
     "ast_hash": "9d9bd893fae2a82bf7f779c456be096b",
     "semantic_hash": ""
   },
@@ -378,8 +378,8 @@
     "semantic_hash": ""
   },
   ".kg/learning/learning-2026-004-8508-rustcover-was-renamed-paplay-cli-paplay-id-com-pap.md": {
-    "mtime": 1796414944.67513,
-    "seen": 1796414982.30212,
+    "mtime": 1796982680.0672004,
+    "seen": 1796984458.461374,
     "ast_hash": "3707892a16c0af934b87153e2ebc1a07",
     "semantic_hash": ""
   },
@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   ".kg/learning/learning-2026-009-11c9-paplay-app-icons-ios-icon-pngs-are-cgbi-so-app-ico.md": {
-    "mtime": 1796444221.2523417,
-    "seen": 1796444225.092056,
-    "ast_hash": "4001a2dd2b8af63987b869851c1515ee",
+    "mtime": 1796983767.302271,
+    "seen": 1796984458.461376,
+    "ast_hash": "741c5c2a9fe399db961a0831252b537f",
     "semantic_hash": ""
   },
   "CleanShot 2026-12-05 at 11.17.59@2x.png": {
@@ -468,21 +468,21 @@
     "semantic_hash": ""
   },
   "src-tauri/helpers/paplay_helper.m": {
-    "mtime": 1796716703.7221735,
-    "seen": 1796716885.1745348,
-    "ast_hash": "f4bcb2a6541711ed84cbd4b2c73097f8",
+    "mtime": 1796992595.6097014,
+    "seen": 1796993163.7574131,
+    "ast_hash": "c4f141b5143881babfa458ab28db73ed",
     "semantic_hash": ""
   },
   "src/components/library/AppSettingsDialog.tsx": {
-    "mtime": 1796715643.7460268,
-    "seen": 1796715744.126931,
-    "ast_hash": "13d927e4828b7b7f8f46650c1ce0cb4b",
+    "mtime": 1796992341.5595896,
+    "seen": 1796992380.221177,
+    "ast_hash": "146b3ce9225aa28f90555d7b914bf9e3",
     "semantic_hash": ""
   },
   "src-tauri/src/settings.rs": {
-    "mtime": 1796716710.9523563,
-    "seen": 1796716885.174539,
-    "ast_hash": "9fcca25b785c61b8fe7a008847ffef69",
+    "mtime": 1796992595.611013,
+    "seen": 1796993163.757417,
+    "ast_hash": "a6807ff387389a8c797a5a9df89111bc",
     "semantic_hash": ""
   },
   "src/lib/windowSize.ts": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   ".kg/learning/learning-2026-012-53bb-paplayhelper-runtime-facts-on-a-converted-app-wind.md": {
-    "mtime": 1796700320.2483404,
-    "seen": 1796700358.337395,
-    "ast_hash": "9f74ddcb0430fbbdd4c6aaf51eec1132",
+    "mtime": 1796986200.23769,
+    "seen": 1796986207.5466099,
+    "ast_hash": "93c26eb3693e2b46d7579512ec63f14d",
     "semantic_hash": ""
   },
   "src/i18n/en/common.ts": {
@@ -534,9 +534,9 @@
     "semantic_hash": ""
   },
   "src/i18n/en/library.ts": {
-    "mtime": 1796715633.9937227,
-    "seen": 1796715744.126952,
-    "ast_hash": "39db2c182b8939bb0afcad485b58a637",
+    "mtime": 1796992637.1365693,
+    "seen": 1796993163.75744,
+    "ast_hash": "283fc0dedd343ccb1fc34fb528bbb9bc",
     "semantic_hash": ""
   },
   "src/i18n/en/settings.ts": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "src/i18n/th/library.ts": {
-    "mtime": 1796715633.9940193,
-    "seen": 1796715744.126956,
-    "ast_hash": "633400a12d86c9ae591ed9a38be908fb",
+    "mtime": 1796992637.1369863,
+    "seen": 1796993163.7574441,
+    "ast_hash": "0950aa3aafaef20ead8ab3c0c568d0cc",
     "semantic_hash": ""
   },
   "src/i18n/th/settings.ts": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   ".kg/learning/learning-2026-015-ee8d-pinedrama-drama-goes-up-to-1080p-hevc-with-devicem.md": {
-    "mtime": 1796700418.4768753,
-    "seen": 1796700433.958039,
-    "ast_hash": "a4479baa253b11424a274003ea6f55ec",
+    "mtime": 1796993154.2707734,
+    "seen": 1796993163.757462,
+    "ast_hash": "ad18bba5b687a4b068e77ac152ca1cfb",
     "semantic_hash": ""
   },
   "src-tauri/icons/dock-dark.png": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "src/components/sources/SourcesPage.tsx": {
-    "mtime": 1796716031.0943928,
-    "seen": 1796716114.642178,
-    "ast_hash": "fd042ed05e5b6b44f33ec449ec3cdac1",
+    "mtime": 1796983437.307452,
+    "seen": 1796984458.461349,
+    "ast_hash": "5ad7dfc9adba13fbbc68b7d5b8454666",
     "semantic_hash": ""
   },
   "src/i18n/en/sources.ts": {

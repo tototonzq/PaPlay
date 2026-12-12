@@ -32,7 +32,7 @@ COMMANDS:
                           Show or change an app's settings (applied at its next launch)
         --width <n> --height <n>  Window size in points (give both, or have both set)
         --device <default|iphone|ipad>
-                              Device the app believes it runs on
+                              Device the app believes it runs on (default: iPad, 3x screen)
         --orientation <default|portrait|landscape>
                               Orientation the app's window is held to
         --hide-titlebar       Hide the Mac title bar
@@ -293,7 +293,7 @@ fn describe(s: &AppSettings) -> String {
         _ => "app default".into(),
     };
     let device = match s.device_model {
-        DeviceModel::Default => "default",
+        DeviceModel::Default => "default (iPad, 3x screen)",
         DeviceModel::Iphone => "iphone",
         DeviceModel::Ipad => "ipad",
     };

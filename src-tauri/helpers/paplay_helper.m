@@ -4,7 +4,8 @@
 //     "hideTitlebar": bool, "deviceModel": "default"|"iphone"|"ipad",
 //     "orientation": "default"|"portrait"|"landscape",
 //     "keymap": [{ "key": "w", "x": 0..1000, "y": 0..1000 }] }
-// Every key is optional; a missing file, missing key or invalid JSON means "do nothing".
+// Every key is optional; a missing file, missing key or invalid JSON means the default. The default
+// device reports an iPad with a 3x screen, so apps load their sharpest video and images.
 #import <TargetConditionals.h>
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
@@ -57,14 +58,15 @@ static void PPHideTitlebar(UIWindowScene *scene) {
     PPLog(@"hid title bar of %@", scene);
 }
 
+// Screen points per UIKit point: Catalyst shows the iPad idiom at 77%. Not derived from the scene's
+// systemFrame/bounds, which disagree while macOS is still restoring the previous window frame.
+static CGFloat PPPointScale(void) {
+    return UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomMac ? 1 : 0.77;
+}
+
 // Shrinks `size` (UIKit points), keeping its shape, until the window fits the usable screen area.
 static CGSize PPFitToScreen(UIWindowScene *scene, CGSize size) {
-    CGFloat k = 0;   // Mac points per UIKit point
-    if (@available(macCatalyst 16.0, *)) {
-        CGFloat boundsW = scene.coordinateSpace.bounds.size.width;
-        if (boundsW > 0) k = scene.effectiveGeometry.systemFrame.size.width / boundsW;
-    }
-    if (!(k > 0) || !isfinite(k)) k = 0.77;   // iPad idiom scale
+    CGFloat k = PPPointScale();
     // AppKit's screen (without menu bar and Dock) is only reachable through the runtime.
     id screen = [(id)NSClassFromString(@"NSScreen") valueForKey:@"mainScreen"];
     CGSize vis = [[screen valueForKey:@"visibleFrame"] CGRectValue].size;
@@ -89,23 +91,51 @@ static void PPPinWindowSize(UISceneSizeRestrictions *restrictions, CGSize size) 
     if (!CGSizeEqualToSize(maximum, size)) restrictions.maximumSize = size;
 }
 
+// Portrait/landscape lock the window to that shape; the app default stays resizable.
 static BOOL PPUsesFixedSize(void) {
-    return (gWinW > 0 && gWinH > 0) || gDevice;
+    return gOrient != 0;
 }
 
-// Fixed-size scenes recheck their constraints on connection and activation. Orientation alone
-// reshapes the opening bounds once, then restores the scene's original resize limits.
+static void PPUnlockSize(UISceneSizeRestrictions *r, CGSize size) {
+    r.maximumSize = CGSizeMake(100000, 100000);
+    r.minimumSize = CGSizeMake(MIN(size.width, 320), MIN(size.height, 240));
+}
+
+// Resizes the window without touching its limits: pinning them and relaxing afterwards leaves
+// macOS holding the pinned size as the window's minimum. macOS can restore the previous window
+// frame after the first request, so it is checked again during the first few seconds.
+static void PPSetStartSize(UIWindowScene *scene, CGSize size) API_AVAILABLE(macCatalyst(16.0)) {
+    for (int i = 0; i < 4; i++) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((0.5 + i) * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            CGSize fitted = PPFitToScreen(scene, size);
+            CGFloat k = PPPointScale();
+            CGRect frame = scene.effectiveGeometry.systemFrame;
+            CGSize wanted = CGSizeMake(fitted.width * k, fitted.height * k);
+            if (fabs(frame.size.width - wanted.width) < 2 && fabs(frame.size.height - wanted.height) < 2) return;
+            frame.size = wanted;
+            [scene requestGeometryUpdateWithPreferences:[[UIWindowSceneGeometryPreferencesMac alloc] initWithSystemFrame:frame]
+                                           errorHandler:^(NSError *error) { PPLog(@"start size: %@", error); }];
+        });
+    }
+}
+
+// Locked scenes recheck their constraints on connection, activation and key window. With the app
+// default, a custom size or device preset only sets the starting size and the window stays resizable.
 static void PPSizeWindow(UIWindowScene *scene) {
     UISceneSizeRestrictions *r = scene.sizeRestrictions;
     if (!r) return;
     BOOL lock = PPUsesFixedSize();
     CGSize size = CGSizeMake(gWinW, gWinH);
-    if (!lock) {
-        size = scene.coordinateSpace.bounds.size;
-        if (size.width < 100 || size.height < 100) return;
-    } else if (!(size.width > 0 && size.height > 0)) {
-        // Same sizes as SIZE_PRESETS in AppSettingsDialog.tsx
-        size = gDevice == 1 ? CGSizeMake(430, 932) : CGSizeMake(1024, 1366);
+    BOOL preset = (size.width > 0 && size.height > 0) || gDevice;
+    if (!(size.width > 0 && size.height > 0)) {
+        if (gDevice) {
+            // Same sizes as SIZE_PRESETS in AppSettingsDialog.tsx
+            size = gDevice == 1 ? CGSizeMake(430, 932) : CGSizeMake(1024, 1366);
+        } else {
+            size = scene.coordinateSpace.bounds.size;
+            // Early notifications can report an empty scene; wait for a later one.
+            if (size.width < 100 || size.height < 100) return;
+        }
     }
     if (gOrient) {
         CGFloat lo = MIN(size.width, size.height), hi = MAX(size.width, size.height);
@@ -119,20 +149,20 @@ static void PPSizeWindow(UIWindowScene *scene) {
         return;
     }
 
-    static NSHashTable *reshaped;
-    if (!reshaped) reshaped = [NSHashTable weakObjectsHashTable];
-    if ([reshaped containsObject:scene]) return;
-    [reshaped addObject:scene];
-    CGSize originalMin = r.minimumSize;
-    CGSize originalMax = r.maximumSize;
-    PPPinWindowSize(r, size);
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        // Restore the app's limits if it hasn't already changed them during startup.
-        if (!CGSizeEqualToSize(r.minimumSize, size) || !CGSizeEqualToSize(r.maximumSize, size)) return;
-        r.minimumSize = CGSizeMake(MIN(size.width, originalMin.width), MIN(size.height, originalMin.height));
-        r.maximumSize = originalMax;
-        r.minimumSize = originalMin;
-    });
+    static NSHashTable *sized;   // once per scene; weak so closed windows don't leak
+    if (!sized) sized = [NSHashTable weakObjectsHashTable];
+    if ([sized containsObject:scene]) return;
+    [sized addObject:scene];
+    PPUnlockSize(r, size);
+    if (@available(macCatalyst 16.0, *)) {
+        r.allowsFullScreen = YES;
+        if (preset) PPSetStartSize(scene, size);
+    } else if (preset) {
+        PPPinWindowSize(r, PPFitToScreen(scene, size));
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            PPUnlockSize(r, size);
+        });
+    }
 }
 
 static void PPApplyScene(UIScene *scene) {
@@ -141,7 +171,7 @@ static void PPApplyScene(UIScene *scene) {
     if (![scene.session.role isEqualToString:UIWindowSceneSessionRoleApplication]) return;
     UIWindowScene *ws = (UIWindowScene *)scene;
     if (gHideTitlebar) PPHideTitlebar(ws);
-    if (PPUsesFixedSize() || gOrient) PPSizeWindow(ws);
+    PPSizeWindow(ws);
 }
 
 // Device spoof: apps branch on the model string to pick phone vs tablet layouts.
@@ -202,6 +232,18 @@ static void PPSwizzle(Class cls, SEL sel, IMP imp, IMP *orig) {
     Method m = class_getInstanceMethod(cls, sel);
     if (!m) return;
     *orig = method_setImplementation(m, imp);
+}
+
+static CGFloat PPScale3(__unused id screen, __unused SEL sel) { return 3; }
+static CGRect PPNativeBounds3(UIScreen *screen, __unused SEL sel) {
+    CGSize s = screen.bounds.size;
+    return CGRectMake(0, 0, s.width * 3, s.height * 3);
+}
+// UIKit renders at 3x and macOS scales the result down to the window.
+static void PPSpoofScale(void) {
+    method_setImplementation(class_getInstanceMethod(UIScreen.class, @selector(scale)), (IMP)PPScale3);
+    method_setImplementation(class_getInstanceMethod(UIScreen.class, @selector(nativeScale)), (IMP)PPScale3);
+    method_setImplementation(class_getInstanceMethod(UIScreen.class, @selector(nativeBounds)), (IMP)PPNativeBounds3);
 }
 
 static void PPSpoofDevice(NSString *kind) {
@@ -593,9 +635,8 @@ static void PPLoadKeymap(id list) {
 __attribute__((constructor)) static void PPHelperInit(void) {
     @try {
         gDebug = getenv("PAPLAY_HELPER_DEBUG") != NULL;
-        NSDictionary *s = PPLoadSettings();
+        NSDictionary *s = PPLoadSettings() ?: @{};
         PPLog(@"settings: %@", s);
-        if (!s) return;
         gHideTitlebar = [s[@"hideTitlebar"] isKindOfClass:NSNumber.class] && [s[@"hideTitlebar"] boolValue];
         gWinW = PPNumber(s[@"windowWidth"]);
         gWinH = PPNumber(s[@"windowHeight"]);
@@ -608,11 +649,12 @@ __attribute__((constructor)) static void PPHelperInit(void) {
         if ([dm isKindOfClass:NSString.class]) {
             NSString *d = [dm lowercaseString];
             gDevice = [d isEqualToString:@"iphone"] ? 1 : [d isEqualToString:@"ipad"] ? 2 : 0;
-            PPSpoofDevice(d);
         }
+        // gDevice stays 0 for the default, so it doesn't reshape the window.
+        PPSpoofDevice(gDevice == 1 ? @"iphone" : @"ipad");
+        if (gDevice != 1) PPSpoofScale();
         PPLoadKeymap(s[@"keymap"]);
 
-        if (!gHideTitlebar && !PPUsesFixedSize() && !gOrient) return;
         NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
         void (^handler)(NSNotification *) = ^(NSNotification *n) { PPApplyScene(n.object); };
         [nc addObserverForName:UISceneWillConnectNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:handler];

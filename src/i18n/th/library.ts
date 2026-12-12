@@ -37,24 +37,24 @@ const library: Record<keyof typeof en, string> = {
 
   // Per-app settings dialog
   "library.settings.title": "ตั้งค่า {name}",
-  "library.settings.description": "การเปลี่ยนแปลงจะมีผลเมื่อเปิดแอปครั้งถัดไป",
+  "library.settings.description": "เมื่อบันทึก แอปที่เปิดอยู่จะเริ่มใหม่ หากยังไม่เปิด การเปลี่ยนแปลงจะมีผลเมื่อเปิดครั้งถัดไป",
   "library.settings.windowSize": "ขนาดหน้าต่าง",
   "library.settings.windowSize.help":
-    "กำหนดขนาดคงที่เป็นพอยต์ หรือเว้นว่างทั้งสองช่องเพื่อใช้ขนาดตามโหมดอุปกรณ์ที่เลือก",
+    "ขนาดเป็นพอยต์ หากเลือกแนวตั้งหรือแนวนอน หน้าต่างจะคงขนาดนี้ หากใช้ค่าเริ่มต้นของแอปจะเป็นเพียงขนาดเริ่มต้น เว้นว่างทั้งสองช่องเพื่อใช้ขนาดของโหมด iPhone/iPad หรือขนาดของแอปเอง",
   "library.settings.width": "กว้าง",
   "library.settings.height": "สูง",
   "library.settings.sizePlaceholder": "ค่าเริ่มต้น",
   "library.settings.preset.default": "ค่าเริ่มต้น",
-  "library.settings.error.incomplete": "กรอกทั้งความกว้างและความสูง หรือล้างทั้งสองช่องเพื่อใช้ขนาดตามโหมดอุปกรณ์",
+  "library.settings.error.incomplete": "กรอกทั้งความกว้างและความสูง หรือล้างทั้งสองช่อง",
   "library.settings.error.range": "ความกว้างและความสูงต้องเป็นจำนวนเต็มตั้งแต่ {min} ถึง {max}",
   "library.settings.orientation": "การวางแนว",
   "library.settings.orientation.help":
-    "แนวตั้งทำให้หน้าต่างสูงกว่ากว้าง แนวนอนทำให้กว้างกว่าสูง ใช้กับขนาดด้านบน หากไม่ได้กำหนดจะใช้กับสัดส่วน iPhone หรือ iPad หรือไม่เช่นนั้นใช้กับขนาดเริ่มต้นของแอป ซึ่งยังปรับขนาดได้",
+    "แนวตั้งและแนวนอนจะล็อกหน้าต่างเป็นทรงนั้น (ปรับขนาดและเปิดเต็มจอไม่ได้) โดยอิงขนาดที่กำหนด หรือขนาด iPhone/iPad หรือหน้าต่างตอนเปิดแอป แล้วย่อให้พอดีจอ ส่วนค่าเริ่มต้นของแอปปรับขนาดได้เสมอ",
   "library.settings.orientation.default": "ค่าเริ่มต้นของแอป",
   "library.settings.orientation.portrait": "แนวตั้ง",
   "library.settings.orientation.landscape": "แนวนอน",
   "library.settings.device": "โหมดอุปกรณ์",
-  "library.settings.device.help": "โหมด iPhone และ iPad เปลี่ยนรุ่นอุปกรณ์ที่แอปเห็น และล็อกขนาดหน้าต่างให้พอดีจอ โดยปิดการปรับขนาดและการเปิดเต็มจอ หากใช้ค่าเริ่มต้นของแอปและเว้นขนาดไว้ จะปรับขนาดได้ตามปกติ",
+  "library.settings.device.help": "ค่าเริ่มต้นของแอป: แอปจะเห็นเป็น iPad จอ 3x โดยไม่เปลี่ยนหน้าต่าง iPad: เหมือนกัน และเปิดหน้าต่างเป็นทรง iPad ส่วน iPhone: แอปจะเห็นเป็น iPhone ใช้สเกลจอจริง และเปิดเป็นทรง iPhone จอ 3x ใช้หน่วยความจำและ GPU มากขึ้น ทุกโหมดไม่ล็อกขนาดหน้าต่าง แอปที่ติดตั้งไว้ก่อนแล้วต้องบันทึกการตั้งค่าหนึ่งครั้ง",
   "library.settings.device.default": "ค่าเริ่มต้นของแอป",
   "library.settings.hideTitlebar": "ซ่อนแถบชื่อเรื่อง",
   "library.settings.hideTitlebar.help": "สำหรับแอปที่ปุ่มด้านบนถูกบังโดยแถบชื่อเรื่องของ Mac",
@@ -77,7 +77,7 @@ const library: Record<keyof typeof en, string> = {
   "library.settings.cancel": "ยกเลิก",
   "library.settings.save": "บันทึก",
   "library.settings.saving": "กำลังบันทึก…",
-  "library.settings.saved": "บันทึกการตั้งค่าของ {name} แล้ว จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+  "library.settings.saved": "บันทึกการตั้งค่าของ {name} แล้ว แอปที่เปิดอยู่จะเริ่มใหม่ หากยังไม่เปิดจะมีผลเมื่อเปิดครั้งถัดไป",
 
   // Toasts from app actions
   "library.toast.listError": "อ่านรายการแอปที่ติดตั้งไม่ได้: {error}",

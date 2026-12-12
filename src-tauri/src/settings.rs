@@ -225,7 +225,7 @@ pub fn current(dir: &Path, app: &AppInfo) -> AppSettings {
 pub fn update(dir: &Path, app: &AppInfo, settings: &AppSettings) -> Result<(), String> {
     settings.validate()?;
     save(dir, &app.bundle_id, settings)?;
-    install::apply_settings(app, &settings.to_json()?, !settings.is_default()).map_err(|e| e.to_string())
+    install::apply_settings(app, &settings.to_json()?).map_err(|e| e.to_string())
 }
 
 /// What to do with the saved settings after a (re)install; see `plan_restore`.
@@ -233,7 +233,7 @@ pub fn update(dir: &Path, app: &AppInfo, settings: &AppSettings) -> Result<(), S
 pub struct RestorePlan {
     /// New contents for the saved file, when it has to change.
     pub save: Option<AppSettings>,
-    /// Settings to write into the fresh bundle (never all-default: a fresh install has no helper).
+    /// Settings to write into the fresh bundle (never all-default: the helper already assumes those).
     pub apply: Option<AppSettings>,
 }
 
@@ -266,7 +266,7 @@ pub fn restore_after_install(dir: &Path, app: &AppInfo, hide_titlebar: bool, log
     log("==> Restoring app settings");
     let applied = to_apply
         .to_json()
-        .and_then(|json| install::apply_settings(app, &json, true).map_err(|e| e.to_string()));
+        .and_then(|json| install::apply_settings(app, &json).map_err(|e| e.to_string()));
     if let Err(e) = applied {
         log(&format!("    ! couldn't restore app settings: {e}"));
     }
@@ -593,18 +593,16 @@ mod tests {
     }
 
     #[test]
-    fn update_validates_before_saving_and_default_settings_just_clear_the_bundle() {
+    fn update_validates_before_saving() {
         let tmp = TempDir::new().unwrap();
         let dir = tmp.0.join("app-settings");
         let app = fake_app(&tmp);
         let half = AppSettings { window_width: Some(800), ..Default::default() };
         assert!(update(&dir, &app, &half).is_err());
         assert_eq!(load(&dir, &app.bundle_id), None);
-        let file = app.path.join(crate::install::SETTINGS_FILE);
-        fs::write(&file, "{}").unwrap();
-        update(&dir, &app, &AppSettings::default()).unwrap();
+        // Default settings are saved too, and embed the helper (which fails on a fake app)
+        assert!(update(&dir, &app, &AppSettings::default()).is_err());
         assert_eq!(load(&dir, &app.bundle_id), Some(AppSettings::default()));
-        assert!(!file.exists());
     }
 
     #[test]

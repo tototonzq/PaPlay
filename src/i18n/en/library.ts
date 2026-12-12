@@ -35,24 +35,24 @@ const library = {
 
   // Per-app settings dialog
   "library.settings.title": "{name} settings",
-  "library.settings.description": "Changes apply the next time the app launches.",
+  "library.settings.description": "Saving restarts the app if it's running; otherwise changes apply on next launch.",
   "library.settings.windowSize": "Window size",
   "library.settings.windowSize.help":
-    "Set a fixed size in points or leave both fields empty to use the selected device mode's size.",
+    "Size in points. With Portrait or Landscape the window stays at this size; with App default it's only the starting size. Leave both empty to use the iPhone or iPad mode's size, else the app's own.",
   "library.settings.width": "Width",
   "library.settings.height": "Height",
   "library.settings.sizePlaceholder": "Default",
   "library.settings.preset.default": "Default",
-  "library.settings.error.incomplete": "Set both width and height, or clear both to use the device mode's size.",
+  "library.settings.error.incomplete": "Set both width and height, or clear both.",
   "library.settings.error.range": "Width and height must each be a whole number from {min} to {max}.",
   "library.settings.orientation": "Orientation",
   "library.settings.orientation.help":
-    "Portrait makes the window taller than wide, Landscape wider than tall. Applied to the size above, else to the iPhone or iPad shape, else to the app's own default size, which stays resizable.",
+    "Portrait and Landscape lock the window to that shape (no resizing or full screen), based on your size, else the iPhone or iPad size, else the app's opening window, fitted to the screen. App default is always resizable.",
   "library.settings.orientation.default": "App default",
   "library.settings.orientation.portrait": "Portrait",
   "library.settings.orientation.landscape": "Landscape",
   "library.settings.device": "Device mode",
-  "library.settings.device.help": "iPhone and iPad set the model the app sees and lock its window size. PaPlay fits the window to the screen and disables resizing and full screen. With App default and no custom size, you can resize the window.",
+  "library.settings.device.help": "App default: the app sees an iPad with a 3x screen; the window is unchanged. iPad: the same, starting in iPad shape. iPhone: an iPhone with your real screen scale, starting in iPhone shape. 3x uses more memory and GPU. No mode locks the window. Apps installed earlier need their settings saved once.",
   "library.settings.device.default": "App default",
   "library.settings.hideTitlebar": "Hide title bar",
   "library.settings.hideTitlebar.help": "For apps whose top buttons are cut off under the Mac title bar.",
@@ -75,7 +75,7 @@ const library = {
   "library.settings.cancel": "Cancel",
   "library.settings.save": "Save",
   "library.settings.saving": "Saving…",
-  "library.settings.saved": "Saved {name} settings. They apply the next time it launches.",
+  "library.settings.saved": "Saved {name} settings. A running app restarts; otherwise they apply on next launch.",
 
   // Toasts from app actions
   "library.toast.listError": "Couldn't read installed apps: {error}",

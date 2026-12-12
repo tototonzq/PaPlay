@@ -43,14 +43,19 @@ cp src-tauri/target/release/paplay /usr/local/bin/   # optional
 
 Right-click an app in the library (or in the sidebar) and choose **Settings…** to change how that one app launches:
 
-- **Window size**: a width and height in points (200 to 10000 each). Converted iOS apps can open in a window far larger than they were designed for. Set both, or leave both empty to keep the app's own size. Sizes are UIKit points: a Mac Catalyst window shows them at about 0.77×, so 430×932 appears as roughly 332×717 on screen. A size fixes the window to that shape: it is shrunk, keeping the aspect ratio, until it fits the screen, and it can't be resized or made full screen. The presets fill in an iPhone (430×932) or iPad (1024×1366) size.
-- **Orientation**: *App default*, *Portrait* or *Landscape*. Portrait makes the window taller than wide, Landscape wider than tall. It is applied to the size above, else to the iPhone or iPad shape of the device model, else to the app's own default size (which stays resizable), so it works with or without a size. In the dialog, the iPhone and iPad presets swap their width and height when Landscape is selected (for example iPhone 932×430).
-- **Device model**: *App default*, *iPhone* or *iPad*. This is the device the app thinks it is running on, for apps that lay themselves out differently per device. It changes the model string the app reads (`UIDevice.model`, `uname`, `sysctl hw.machine`/`hw.model`) but not the UI idiom: telling an app it is on an iPhone idiom made the tested app hang at launch, so the idiom is left alone. Choosing iPhone or iPad also fixes the window to that device's shape (430×932 or 1024×1366, portrait unless Orientation is Landscape, or your own size if set), fitted to the screen and not resizable. With *App default* and no size the window stays freely resizable.
+- **Window size**: a width and height in points (200 to 10000 each). Converted iOS apps can open in a window far larger than they were designed for. Set both, or leave both empty to use the *iPhone* or *iPad* device model's size, else the app's own. Sizes are UIKit points: a Mac Catalyst window shows them at about 0.77×, so 430×932 appears as roughly 332×717 on screen. With *Portrait* or *Landscape* orientation the window is locked to this size; with *App default* it is only the starting size. The presets fill in an iPhone (430×932) or iPad (1024×1366) size.
+- **Orientation**: *App default*, *Portrait* or *Landscape*. *App default* is always resizable. *Portrait* (taller than wide) and *Landscape* (wider than tall) lock the window to that shape: it can't be resized or made full screen. The shape comes from your size, else the iPhone or iPad size when that device model is selected, else the app's opening window, and is fitted to the screen. In the dialog, the iPhone and iPad presets swap their width and height when Landscape is selected (for example iPhone 932×430).
+- **Device model**: *App default*, *iPhone* or *iPad*. This is the device the app thinks it is running on, for apps that lay themselves out differently per device.
+  - *App default*: an iPad with a 3x screen scale. The window keeps its size and shape.
+  - *iPad*: the same, and the window starts in iPad shape (1024×1366).
+  - *iPhone*: an iPhone with the Mac's real screen scale, and the window starts in iPhone shape (430×932).
+
+  A custom size replaces the starting shape, and Landscape swaps it. No device model locks the window; only Orientation does. The 3x scale lets apps pick sharper images and video (which ones is up to the app), at the cost of more memory and GPU. PaPlay changes the model string the app reads (`UIDevice.model`, `uname`, `sysctl hw.machine`/`hw.model`) but not the UI idiom: telling an app it is on an iPhone idiom made the tested app hang at launch.
 - **Hide title bar**: hides the Mac title bar. Use it for apps whose top buttons are cut off under it.
 
-Changes apply the next time the app launches. Press Enter in a field to save, Esc to cancel.
+Saving in the PaPlay window restarts the app if it is running; otherwise the changes apply the next time it launches. Press Enter in a field to save, Esc to cancel.
 
-How it works: the first time you save something other than the defaults, PaPlay embeds a small helper library (`Frameworks/PaPlayHelper.dylib`) into the app, makes the app load it, writes the choices to `paplay-settings.json` in the app bundle, and signs the app again. This takes a few seconds and can't be interrupted, so the dialog stays open until it finishes. Saving all-default settings on an app that never had the helper changes nothing. At launch the helper reads `paplay-settings.json` and applies the window size, device model and title bar.
+How it works: PaPlay embeds a small helper library (`Frameworks/PaPlayHelper.dylib`) into every app it installs and makes the app load it, so the *App default* device model (iPad, 3x) applies without saving anything. Saving settings writes your choices to `paplay-settings.json` in the app bundle, adds or updates the helper if needed, and signs the app again. This takes a few seconds and can't be interrupted, so the dialog stays open until it finishes. Apps installed by an earlier PaPlay get the helper the first time you save their settings, even if everything is left at the default. At launch the helper reads `paplay-settings.json`, if there is one, and applies the settings.
 
 Your choices are also kept outside the app, in `~/Library/Application Support/com.paplay.app/app-settings/<bundle-id>.json`. If you reinstall or update the app, PaPlay puts them back into the new copy.
 
@@ -77,7 +82,7 @@ src-tauri/
   src/install.rs             IPA → .app pipeline (std only)
   src/settings.rs            per-app settings: saved copy, restore after reinstall
   src/macho.rs               Mach-O reader/patcher (std only)
-  helpers/paplay_helper.m    PaPlayHelper.dylib, embedded into apps that have settings
+  helpers/paplay_helper.m    PaPlayHelper.dylib, embedded into every installed app
   capabilities/default.json  Tauri permissions
 ```
 
@@ -101,7 +106,7 @@ Settings are saved in `~/Library/Application Support/com.paplay.app/config.json`
 - `--inject <file.dylib | X.framework>` embeds a library and makes the app load it at launch (weak link). This is the hook for adding third-party tweaks. The library must already be built for macOS or Mac Catalyst arm64. Repeatable.
 - `--keep-extensions` keeps `PlugIns/` (widgets, share extensions). These are removed by default because they're the most common cause of signing and launch problems.
 - `--no-sandbox` signs without the App Sandbox. By default apps are sandboxed, so their data lives in `~/Library/Containers/<bundle-id>`, the same way iOS gives each app its own home folder.
-- `--hide-titlebar` turns on the app's *Hide title bar* setting (see [Per-app settings](#per-app-settings)) as part of the install. Use it for apps whose top buttons are cut off under it. It embeds `PaPlayHelper.dylib`, the same helper the Settings… dialog uses, and the choice survives a reinstall.
+- `--hide-titlebar` turns on the app's *Hide title bar* setting (see [Per-app settings](#per-app-settings)) as part of the install. Use it for apps whose top buttons are cut off under it. The choice survives a reinstall.
 - `--entitlements file.plist` uses your own entitlements.
 - `--dest <dir>` installs somewhere else. This also works with `list`, `run`, `remove` and `settings`.
 - `--force` installs even when the binary is encrypted, and replaces a different app that has the same name.
@@ -114,9 +119,9 @@ paplay settings <app> [--width N --height N] [--device default|iphone|ipad] [--o
 
 - `<app>` is a name, a bundle ID or the path of a `.app`, like for `run`.
 - With no options (or with `--show`) it only prints the app's current settings.
-- `--width N --height N` sets the window size in points. Give both; each must be from 200 to 10000.
+- `--width N --height N` sets the window size in points. Give both; each must be from 200 to 10000. With the default orientation it is only the starting size.
 - `--device default|iphone|ipad` sets the device model the app believes it runs on.
-- `--orientation default|portrait|landscape` makes the window taller than wide (`portrait`) or wider than tall (`landscape`). It applies to the size from `--width`/`--height`, or to the app's own default size if none is set.
+- `--orientation default|portrait|landscape`: `portrait` (taller than wide) and `landscape` (wider than tall) lock the window to that shape, with no resizing or full screen; `default` is always resizable.
 - `--hide-titlebar` / `--show-titlebar` hides or shows the Mac title bar.
 - `--reset` goes back to the defaults, before the other options in the same command are applied.
 - Changes apply the next time the app launches, and they are saved the same way as in the Settings… dialog.
@@ -139,7 +144,7 @@ The `install` pipeline (`src-tauri/src/install.rs`):
    - A universal binary is reduced to its arm64 slice.
    - `LC_VERSION_MIN_IPHONEOS` / `LC_BUILD_VERSION(platform=iOS)` is replaced by `LC_BUILD_VERSION(platform=MACCATALYST, minos 11.0, sdk 14.0)`. This is the same values PlayCover uses, and it's the key change that makes macOS's loader accept the binary.
    - `@rpath/libswiftUIKit.dylib` is rewritten to `/System/iOSSupport/usr/lib/swift/libswiftUIKit.dylib` (old apps that ship their own Swift runtime).
-   - Optional `LC_LOAD_WEAK_DYLIB` entries are added for `--inject`.
+   - `LC_LOAD_WEAK_DYLIB` entries are added for `PaPlayHelper.dylib` and any `--inject` library.
    - Load commands are rebuilt inside the header padding the linker leaves. If there isn't enough room, the tool stops with an error instead of corrupting the binary. Code and data sections are never touched.
 5. **Edit Info.plist.** It removes `UISupportedDevices`, sets `UIDeviceFamily = [1,2]` (Catalyst needs the iPad family) and sets `LSMinimumSystemVersion = 12.0`.
 6. **Sign ad-hoc**, innermost first: loose binaries, then `.framework`s, then the app with entitlements. Before signing it runs `xattr -cr` so quarantine flags don't block the app.
@@ -148,7 +153,7 @@ The `install` pipeline (`src-tauri/src/install.rs`):
 
 ## Keymapping and IPA sources
 
-- **Keymapping:** in the app's **Settings…** dialog, add a key and its position as X % / Y % of the window. It applies the next time the app starts. Command, Escape and the F keys can't be mapped.
+- **Keymapping:** in the app's **Settings…** dialog, add a key and its position as X % / Y % of the window. Saving restarts the app if it is running; otherwise it applies the next time the app starts. Command, Escape and the F keys can't be mapped.
 - **IPA Sources:** add the https URL of a source in the sidebar's IPA Sources page, then download an app; it goes to the normal Install page.
 
 ## PaPlay vs PlayCover

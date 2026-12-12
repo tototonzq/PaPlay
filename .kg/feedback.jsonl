@@ -20,3 +20,6 @@
 {"id":"LEARNING-2026-023-E56A","verdict":"useful","note":"Current implementation and tests verified; expanded with action-path and render hot paths.","at":"2026-12-11T10:07:56.048Z"}
 {"id":"LEARNING-2026-012-53BB","verdict":"useful","note":"Current helper verified; updated fixed-size reapply behavior and removed obsolete private bridge.","at":"2026-12-11T10:07:56.123Z"}
 {"id":"LEARNING-2026-012-53BB","verdict":"useful","note":"2026-12-11: fresh launch of PineDrama (ipad+landscape, current helper) measured 1051x788, landscape","at":"2026-12-11T10:20:52.893Z"}
+{"id":"LEARNING-2026-007-BF77","verdict":"useful","note":"2026-12-11: release bundle build command worked","at":"2026-12-11T10:50:10.853Z"}
+{"id":"LEARNING-2026-024-9AE1","verdict":"useful","at":"2026-12-11T10:50:15.013Z"}
+{"id":"LEARNING-2026-015-EE8D","verdict":"useful","at":"2026-12-11T12:32:47.596Z"}

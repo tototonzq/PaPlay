@@ -619,18 +619,19 @@ struct EmbeddedLibraries {
     paths: Vec<PathBuf>,
 }
 
-/// Copies the settings helper (when the title bar is hidden) and every `--inject` library into the app.
+/// Copies the helper and every `--inject` library into the app. The helper is always embedded,
+/// because its defaults (iPad, 3x screen) apply even without a settings file.
 fn embed_libraries(app: &Path, o: &InstallOpts, log: &mut dyn FnMut(&str)) -> Res<EmbeddedLibraries> {
     let fw_dir = app.join(FRAMEWORKS_DIR);
     let mut embedded = EmbeddedLibraries { install_names: vec![], paths: vec![] };
+    log("==> Embedding settings helper");
+    fs::create_dir_all(&fw_dir)?;
+    write_over_or_create(&fw_dir.join(HELPER_DYLIB), HELPER_BYTES)?;
+    embedded.install_names.push(helper_install_name());
+    embedded.paths.push(fw_dir.join(HELPER_DYLIB));
     if o.hide_titlebar {
-        log("==> Embedding title bar helper");
-        fs::create_dir_all(&fw_dir)?;
-        write_over_or_create(&fw_dir.join(HELPER_DYLIB), HELPER_BYTES)?;
         // Written before signing so the seal covers it
         write_over_or_create(&app.join(SETTINGS_FILE), HIDE_TITLEBAR_SETTINGS_JSON.as_bytes())?;
-        embedded.install_names.push(helper_install_name());
-        embedded.paths.push(fw_dir.join(HELPER_DYLIB));
     }
     if !o.inject.is_empty() {
         log("==> Embedding injected libraries");
@@ -788,36 +789,13 @@ pub fn has_legacy_titlebar_helper(app: &Path) -> bool {
     LEGACY_HELPER_DYLIBS.iter().any(|n| app.join(FRAMEWORKS_DIR).join(n).exists())
 }
 
-/// What `apply_settings` has to do for an app.
-#[derive(Debug, PartialEq, Eq)]
-enum ApplyPlan {
-    /// All-default settings on an app that never had the helper: only drop a stale settings file.
-    Clear,
-    /// Embed (or refresh) the helper, write the settings file and re-sign.
-    Embed,
-}
-
-fn plan_apply(needs_helper: bool, has_helper: bool, has_legacy_helper: bool) -> ApplyPlan {
-    if !needs_helper && !has_helper && !has_legacy_helper {
-        ApplyPlan::Clear
-    } else {
-        ApplyPlan::Embed
-    }
-}
-
 /// Makes an installed app use `settings_json` (the contents of `paplay-settings.json`) from
 /// its next launch: writes the file, makes sure the helper that reads it is embedded and
-/// loaded, then re-signs the app. `needs_helper` is false for all-default settings, in which
-/// case an app that never had the helper is left untouched.
-pub fn apply_settings(app: &AppInfo, settings_json: &str, needs_helper: bool) -> Res<()> {
+/// loaded, then re-signs the app.
+pub fn apply_settings(app: &AppInfo, settings_json: &str) -> Res<()> {
     let fw_dir = app.path.join(FRAMEWORKS_DIR);
     let helper = fw_dir.join(HELPER_DYLIB);
     let legacy: Vec<PathBuf> = LEGACY_HELPER_DYLIBS.iter().map(|n| fw_dir.join(n)).filter(|p| p.exists()).collect();
-    if plan_apply(needs_helper, helper.exists(), !legacy.is_empty()) == ApplyPlan::Clear {
-        remove_any(&app.path.join(SETTINGS_FILE));
-        return Ok(());
-    }
-
     // A helper from an older PaPlay is replaced so every app gets the current behaviour
     let stale = fs::read(&helper).map_or(true, |b| b != HELPER_BYTES);
     if stale {
@@ -972,6 +950,40 @@ pub fn launch(app: &AppInfo) -> Res<()> {
     Ok(())
 }
 
+/// Quits and reopens the app if it is running, so it reads its settings again.
+/// An app that isn't running is not launched.
+pub fn restart_if_running(app: &AppInfo) -> Res<()> {
+    // Without a UTF-8 locale (an app started from Finder) `ps` escapes non-ASCII paths
+    let running = || -> Res<Vec<u32>> {
+        let ps = run("env", &["LC_ALL=en_US.UTF-8", "ps", "-axww", "-o", "pid=,comm="])?;
+        Ok(pids_of(&ps, &app.executable))
+    };
+    let pids = running()?;
+    if pids.is_empty() {
+        return Ok(());
+    }
+    for pid in pids {
+        // Fails when the process has just exited; the wait below catches any that didn't
+        let _ = run("kill", &["-TERM", &pid.to_string()]);
+    }
+    for _ in 0..50 {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        if running()?.is_empty() {
+            return launch(app);
+        }
+    }
+    bail!("Settings saved, but {} did not quit. Quit it manually and open it again to apply them.", app.name);
+}
+
+/// The pids in `ps -o pid=,comm=` output whose executable path is exactly `executable`.
+fn pids_of(ps: &str, executable: &Path) -> Vec<u32> {
+    ps.lines()
+        .filter_map(|line| line.trim_start().split_once(' '))
+        .filter(|(_, comm)| Path::new(comm) == executable)
+        .filter_map(|(pid, _)| pid.parse().ok())
+        .collect()
+}
+
 pub fn data_dir(bundle_id: &str) -> PathBuf {
     home().join("Library").join("Containers").join(bundle_id)
 }
@@ -1059,30 +1071,6 @@ mod tests {
     }
 
     #[test]
-    fn plan_apply_only_clears_when_nothing_ever_needed_the_helper() {
-        assert_eq!(plan_apply(false, false, false), ApplyPlan::Clear);
-        for (needs, helper, legacy) in
-            [(true, false, false), (true, true, true), (false, true, false), (false, false, true), (false, true, true)]
-        {
-            assert_eq!(plan_apply(needs, helper, legacy), ApplyPlan::Embed, "{needs} {helper} {legacy}");
-        }
-    }
-
-    #[test]
-    fn default_settings_without_helper_remove_the_file_and_touch_nothing_else() {
-        let tmp = TempDir::new().unwrap();
-        let (app, original) = fake_app(&tmp);
-        fs::write(app.path.join(SETTINGS_FILE), "{}").unwrap();
-        // Would fail (no Info.plist to sign) if it tried to re-sign
-        apply_settings(&app, "{}", false).unwrap();
-        assert!(!app.path.join(SETTINGS_FILE).exists());
-        assert!(!app.path.join(FRAMEWORKS_DIR).exists(), "no helper embedded");
-        assert_eq!(fs::read(&app.executable).unwrap(), original, "executable untouched");
-        // Nothing to remove the second time is fine too
-        apply_settings(&app, "{}", false).unwrap();
-    }
-
-    #[test]
     fn failed_work_puts_the_original_executable_back() {
         let tmp = TempDir::new().unwrap();
         let exe = tmp.0.join("exe");
@@ -1117,7 +1105,7 @@ mod tests {
     fn apply_settings_restores_the_executable_when_resigning_fails() {
         let tmp = TempDir::new().unwrap();
         let (app, original) = fake_app(&tmp);
-        let err = apply_settings(&app, "{}", true).unwrap_err();
+        let err = apply_settings(&app, "{}").unwrap_err();
         assert!(err.to_string().contains("codesign"), "{err}");
         assert_eq!(fs::read(&app.executable).unwrap(), original);
     }
@@ -1165,6 +1153,14 @@ mod tests {
         assert_eq!(zip_literal("My App.app"), "My App.app");
         assert_eq!(zip_literal("A[1]*?.app"), "A\\[1\\]\\*\\?.app");
         assert_eq!(zip_literal("a\\b"), "a\\\\b");
+    }
+
+    #[test]
+    fn pids_of_matches_only_the_exact_executable_path() {
+        let ps = "    1 /sbin/launchd\n  42 /A/My App.app/My App\n  43 /A/My App.app/My App Helper\n\
+                  44 /B/A/My App.app/My App\n12345 /A/My App.app/My App\n";
+        assert_eq!(pids_of(ps, Path::new("/A/My App.app/My App")), [42, 12345]);
+        assert!(pids_of(ps, Path::new("/A/My App.app/My")).is_empty());
     }
 
     #[test]

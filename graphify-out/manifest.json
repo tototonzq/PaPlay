@@ -1,8 +1,8 @@
 {
   "README.md": {
-    "mtime": 1796716876.8694694,
-    "seen": 1796716885.174588,
-    "ast_hash": "c2031ee2dd5d6202ac525a48bdf6b7d7",
+    "mtime": 1796992637.137901,
+    "seen": 1796993163.7574651,
+    "ast_hash": "09d100e2cceaebe324b281d7816b868e",
     "semantic_hash": ""
   },
   ".claude/settings.local.json": {
@@ -42,21 +42,21 @@
     "semantic_hash": ""
   },
   "src-tauri/src/cli.rs": {
-    "mtime": 1796716710.952529,
-    "seen": 1796716885.174536,
-    "ast_hash": "b78cefed96a6d1b9ec416c32bd7d3bde",
+    "mtime": 1796992595.6112912,
+    "seen": 1796993163.7574131,
+    "ast_hash": "1c6d798791609a061de8125c6efce31b",
     "semantic_hash": ""
   },
   "src-tauri/src/install.rs": {
-    "mtime": 1796983008.567515,
-    "seen": 1796984458.461333,
-    "ast_hash": "cfec52bec080411b889d65a500fc245a",
+    "mtime": 1796992595.6105068,
+    "seen": 1796993163.7574139,
+    "ast_hash": "a80c9690a17209a3c4c3ab340de16bce",
     "semantic_hash": ""
   },
   "src-tauri/src/lib.rs": {
-    "mtime": 1796983446.7260318,
-    "seen": 1796984458.461333,
-    "ast_hash": "e62825fc87531a1886c2f471c8d4278c",
+    "mtime": 1796985065.3702185,
+    "seen": 1796986207.546565,
+    "ast_hash": "3e890a9c7043d6bbaf022dd37717c62d",
     "semantic_hash": ""
   },
   "src-tauri/src/macho.rs": {
@@ -270,8 +270,8 @@
     "semantic_hash": ""
   },
   "src/types/app.ts": {
-    "mtime": 1796715633.9932992,
-    "seen": 1796715744.1269639,
+    "mtime": 1796992335.359129,
+    "seen": 1796992380.2212029,
     "ast_hash": "9d9bd893fae2a82bf7f779c456be096b",
     "semantic_hash": ""
   },
@@ -468,21 +468,21 @@
     "semantic_hash": ""
   },
   "src-tauri/helpers/paplay_helper.m": {
-    "mtime": 1796983523.9071655,
-    "seen": 1796984458.461331,
-    "ast_hash": "5fc45164cfa00532ad2a0a0ae4da55b2",
+    "mtime": 1796993620.9459326,
+    "seen": 1796993855.290606,
+    "ast_hash": "71abfff0fec8ab05ad98eefd47b5becd",
     "semantic_hash": ""
   },
   "src/components/library/AppSettingsDialog.tsx": {
-    "mtime": 1796983154.8064127,
-    "seen": 1796984458.461344,
+    "mtime": 1796992341.5595896,
+    "seen": 1796992380.221177,
     "ast_hash": "146b3ce9225aa28f90555d7b914bf9e3",
     "semantic_hash": ""
   },
   "src-tauri/src/settings.rs": {
-    "mtime": 1796716710.9523563,
-    "seen": 1796716885.174539,
-    "ast_hash": "9fcca25b785c61b8fe7a008847ffef69",
+    "mtime": 1796992595.611013,
+    "seen": 1796993163.757417,
+    "ast_hash": "a6807ff387389a8c797a5a9df89111bc",
     "semantic_hash": ""
   },
   "src/lib/windowSize.ts": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   ".kg/learning/learning-2026-012-53bb-paplayhelper-runtime-facts-on-a-converted-app-wind.md": {
-    "mtime": 1796983766.936865,
-    "seen": 1796984458.461378,
-    "ast_hash": "7517f1a4b0af732932952f0677d1b207",
+    "mtime": 1796993847.1756997,
+    "seen": 1796993855.2906518,
+    "ast_hash": "8bd911207e6b199c2bd9a2f317be23e1",
     "semantic_hash": ""
   },
   "src/i18n/en/common.ts": {
@@ -534,9 +534,9 @@
     "semantic_hash": ""
   },
   "src/i18n/en/library.ts": {
-    "mtime": 1796983155.4997063,
-    "seen": 1796984458.461357,
-    "ast_hash": "6637d35807cd2249e7849b292bc1e32e",
+    "mtime": 1796992637.1365693,
+    "seen": 1796993163.75744,
+    "ast_hash": "283fc0dedd343ccb1fc34fb528bbb9bc",
     "semantic_hash": ""
   },
   "src/i18n/en/settings.ts": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "src/i18n/th/library.ts": {
-    "mtime": 1796983156.2238696,
-    "seen": 1796984458.461361,
-    "ast_hash": "2be04a0cab555a20ad8a84bfb845cf6a",
+    "mtime": 1796992637.1369863,
+    "seen": 1796993163.7574441,
+    "ast_hash": "0950aa3aafaef20ead8ab3c0c568d0cc",
     "semantic_hash": ""
   },
   "src/i18n/th/settings.ts": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   ".kg/learning/learning-2026-015-ee8d-pinedrama-drama-goes-up-to-1080p-hevc-with-devicem.md": {
-    "mtime": 1796700418.4768753,
-    "seen": 1796700433.958039,
-    "ast_hash": "a4479baa253b11424a274003ea6f55ec",
+    "mtime": 1796993154.2707734,
+    "seen": 1796993163.757462,
+    "ast_hash": "ad18bba5b687a4b068e77ac152ca1cfb",
     "semantic_hash": ""
   },
   "src-tauri/icons/dock-dark.png": {

@@ -344,7 +344,7 @@ async fn get_app_settings(state: State<'_, AppState>, path: String) -> Result<Ap
     .await
 }
 
-/// Saves the settings and writes them into the app; they take effect the next time it starts.
+/// Saves the settings and writes them into the app, restarting it if it is running so they apply.
 #[tauri::command]
 async fn set_app_settings(
     state: State<'_, AppState>,
@@ -355,7 +355,8 @@ async fn set_app_settings(
     let dest = state.install_dir();
     blocking(move || {
         let info = installed_app_at(&dest, &path)?;
-        settings::update(&settings::settings_dir(), &info, &settings)
+        settings::update(&settings::settings_dir(), &info, &settings)?;
+        install::restart_if_running(&info).map_err(|e| e.to_string())
     })
     .await
 }
