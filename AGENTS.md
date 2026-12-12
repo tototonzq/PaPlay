@@ -3,8 +3,9 @@
 
 <!-- knowledge-graph:start -->
 ## Knowledge base (`kg`)
-This repo remembers what proved correct in conversations with AI as free-form Markdown notes in `.kg/learning/`. CLI: `kg`; MCP server: `kg mcp` (tools kg_search, kg_show, kg_template, kg_save, kg_approve, kg_feedback, kg_affected, kg_check, kg_graph, kg_code, kg_team, kg_report).
-- Before answering from memory or starting a task: `kg search "<topic or error>"`, then `kg show <id>`. Verify against current code; respect **stale** flags.
+This repo remembers what proved correct in conversations with AI as free-form Markdown notes in `.kg/learning/`. CLI: `kg`; MCP server: `kg mcp` (tools kg_context, kg_brief, kg_search, kg_show, kg_template, kg_save, kg_approve, kg_feedback, kg_affected, kg_check, kg_graph, kg_code, kg_team, kg_report).
+- Before starting a task, call `kg context "<task>"` (or MCP `kg_context`) with files in play. It returns bounded verified notes. Verify against current code; respect **stale** flags. Use `kg search --explain` when a match looks wrong.
+- For a concise answer across current verified notes, call `kg brief "<question>"` (or MCP `kg_brief`) with files in play. Each point cites its source line; possible conflicts cover only clear frequency differences, numeric differences or explicit opposite policies. Check `kg show <id>` and current code before treating a claim as settled.
 - Whenever a request makes you prove something that will matter again (code read to explain a flow/status, a root cause, a fix whose test passed, a query that returned the right rows, a fact in data the user gave you), or the user corrects/confirms something: check it, then `kg save --title "<the correct thing>" --keys "<2-5 phrases someone would ask with>" --tags ... --verified "code:<path>:<line>[, test:<command>, data:<file the user gave>]" < note.md` (`--global` for knowledge not specific to this repo). Verified notes are saved approved; without `--verified` it is a draft.
 - Exit code 2 = similar note exists → use `--update <id>`; a note made wrong by a change → new note with `--supersedes <old id>`.
 - Code map: `kg code ask "<task>" --source` to find code (ranked, inlined at file:line), then `kg code callers|callees|trace|impact|grep|skeleton|map`; repo map cards in `.kg/map/`; anchor notes to symbols with `--verified "code:<path>::<Symbol>"`.

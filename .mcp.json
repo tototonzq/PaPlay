@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "knowledge-graph": {
+      "type": "stdio",
+      "command": "kg",
+      "args": [
+        "mcp"
+      ],
+      "env": {
+        "KG_INIT_MANAGED": "knowledge-graph"
+      }
+    }
+  }
+}

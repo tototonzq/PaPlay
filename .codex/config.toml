@@ -1,0 +1,5 @@
+# knowledge-graph:start
+[mcp_servers.knowledge-graph]
+command = "kg"
+args = ["mcp"]
+# knowledge-graph:end

@@ -179,3 +179,13 @@ The `install` pipeline (`src-tauri/src/install.rs`):
 - **`not enough header padding`**: the binary has no space for new load commands. Try without `--inject`. Old apps whose version command grows from 16 to 24 bytes almost always still fit.
 
 Use this only with apps you own or have the right to run.
+
+
+<!-- knowledge-graph:start -->
+## Knowledge base (kg)
+
+- Start with `kg context "<task>"`.
+- Use `kg brief "<question>"` or `kg search "<question>" --brief` for verified evidence with citations.
+- Inspect matches with `kg search "<topic>" --explain` and `kg show <id>`.
+- After edits run `kg affected` and `kg check`. Save verified decisions with `kg save`.
+<!-- knowledge-graph:end -->
