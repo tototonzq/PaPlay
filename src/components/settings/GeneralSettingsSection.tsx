@@ -43,8 +43,8 @@ export function GeneralSettingsSection() {
 
   return (
     <>
-      <section className="pb-2">
-        <h2 className="text-xl font-medium mb-0.5">{t("settings.general.installFolder.title")}</h2>
+      <section className="min-w-0 rounded-xl border border-border bg-bg-secondary p-4 sm:p-5">
+        <h2 className="mb-1 text-base font-semibold">{t("settings.general.installFolder.title")}</h2>
         <p className="text-sm text-text-muted mb-4">
           {t("settings.general.installFolder.description")}
         </p>
@@ -52,16 +52,16 @@ export function GeneralSettingsSection() {
           <div className="p-2 rounded-md bg-bg-muted">
             <FolderIcon className="w-4.5 h-4.5 stroke-[1.5] text-text-muted" />
           </div>
-          <p className="text-sm text-text-muted truncate" title={dir?.path}>
+          <p className="min-w-0 truncate text-sm text-text-muted" title={dir?.path}>
             {dir ? shortenPath(dir.path) : "…"}
           </p>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <Button onClick={() => void change()} variant="outline" size="md" className="gap-1.25">
             <FoldersIcon className="w-4.5 h-4.5 stroke-[1.5]" />
             {t("settings.general.change")}
           </Button>
-          <Button onClick={open} variant="ghost" size="md" className="gap-1.25 text-text">
+          <Button onClick={open} disabled={!dir} variant="ghost" size="md" className="gap-1.25 text-text">
             {t("settings.general.showInFinder")}
           </Button>
           {dir && !dir.isDefault && (
@@ -71,8 +71,8 @@ export function GeneralSettingsSection() {
           )}
         </div>
       </section>
-      <section className="pb-2">
-        <h2 className="text-xl font-medium mb-0.5">{t("settings.language.title")}</h2>
+      <section className="min-w-0 rounded-xl border border-border bg-bg-secondary p-4 sm:p-5">
+        <h2 className="mb-1 text-base font-semibold">{t("settings.language.title")}</h2>
         <p className="text-sm text-text-muted mb-4">{t("settings.language.description")}</p>
         <div className="grid grid-cols-2 gap-2.5 max-w-md">
           {LOCALES.map(({ id, name }) => (

@@ -23,3 +23,4 @@
 {"id":"LEARNING-2026-007-BF77","verdict":"useful","note":"2026-12-11: release bundle build command worked","at":"2026-12-11T10:50:10.853Z"}
 {"id":"LEARNING-2026-024-9AE1","verdict":"useful","at":"2026-12-11T10:50:15.013Z"}
 {"id":"LEARNING-2026-015-EE8D","verdict":"useful","at":"2026-12-11T12:32:47.596Z"}
+{"id":"LEARNING-2026-006-D685","verdict":"useful","note":"AppContent source confirmed Settings overlays the still-mounted install view. The Settings layout change preserved that integration.","at":"2026-12-12T18:01:19.698Z"}

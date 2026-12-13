@@ -14,8 +14,8 @@ export function AppearanceSettingsSection() {
   const { t } = useI18n();
 
   return (
-    <section className="pb-2">
-      <h2 className="text-xl font-medium mb-0.5">{t("settings.appearance.title")}</h2>
+    <section className="min-w-0 rounded-xl border border-border bg-bg-secondary p-4 sm:p-5">
+      <h2 className="mb-1 text-base font-semibold">{t("settings.appearance.title")}</h2>
       <p className="text-sm text-text-muted mb-4">{t("settings.appearance.description")}</p>
       <div className="grid grid-cols-3 gap-2.5 max-w-md">
         {options.map(({ id, labelKey, icon: Icon }) => (
