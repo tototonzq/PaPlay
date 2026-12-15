@@ -25,7 +25,7 @@ fn build_helper() {
         .args(["-dynamiclib", "-fobjc-arc"])
         .arg("-iframework")
         .arg(format!("{sdk}/System/iOSSupport/System/Library/Frameworks"))
-        .args(["-framework", "UIKit", "-framework", "Foundation"])
+        .args(["-framework", "UIKit", "-framework", "Foundation", "-framework", "Security"])
         .args(["-install_name", "@executable_path/Frameworks/PaPlayHelper.dylib"])
         .arg("-o")
         .arg(&out)

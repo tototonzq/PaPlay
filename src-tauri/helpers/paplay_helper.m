@@ -19,6 +19,10 @@
 #import <mach/mach_time.h>
 #import <objc/message.h>
 #import <dlfcn.h>
+#import <Security/Security.h>
+#import <os/lock.h>
+#import <unistd.h>
+#import <stdio.h>
 
 #if TARGET_OS_MACCATALYST
 // Parsed settings. Plain statics so the dyld-interposed C functions below can read them
@@ -306,6 +310,324 @@ static int pp_sysctl(int *mib, u_int miblen, void *oldp, size_t *oldlenp, void *
 PP_INTERPOSE(pp_uname, uname);
 PP_INTERPOSE(pp_sysctlbyname, sysctlbyname);
 PP_INTERPOSE(pp_sysctl, sysctl);
+
+// Keychain. The app is signed ad hoc, so it has no keychain-access-groups entitlement (and AMFI
+// kills an ad-hoc app that claims one): every SecItem call fails with errSecMissingEntitlement
+// (-34018), and sign-in SDKs that keep their tokens in the keychain can't log in. Like PlayCover's
+// PlayChain, the app's own SecItem calls are answered from a file instead:
+// Application Support/PaPlayKeychain/<bundle id>.plist (inside the app's container), mode 0600.
+// Calls from system images keep the real keychain.
+static os_unfair_lock gKCLock = OS_UNFAIR_LOCK_INIT;
+static NSMutableArray<NSMutableDictionary *> *gKCItems;   // loaded on first use
+static NSString *const kPPKCId = @"pp_id";                 // our own key: the persistent ref
+
+static BOOL PPKCPlistValue(id v) {
+    return [v isKindOfClass:NSString.class] || [v isKindOfClass:NSData.class] ||
+           [v isKindOfClass:NSNumber.class] || [v isKindOfClass:NSDate.class];
+}
+
+// Search, return and use options, values and the attributes the file can't honour don't
+// describe an item, so they neither get stored nor filter a search.
+static BOOL PPKCControlKey(NSString *k) {
+    static NSSet *skip;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        skip = [NSSet setWithObjects:(id)kSecClass, (id)kSecAttrAccessGroup, (id)kSecAttrSynchronizable,
+                (id)kSecAttrAccessible, (id)kSecAttrAccessControl, (id)kSecUseDataProtectionKeychain,
+                (id)kSecAttrIsPermanent, (id)kSecAttrTokenID, kPPKCId, nil];
+    });
+    return ![k isKindOfClass:NSString.class] || [skip containsObject:k] || [k hasPrefix:@"m_"] ||
+           [k hasPrefix:@"r_"] || [k hasPrefix:@"u_"] || [k hasPrefix:@"v_"];
+}
+
+// Tags and key types arrive as strings from one caller and data or numbers from another.
+static NSData *PPKCBytes(id v) {
+    if ([v isKindOfClass:NSData.class]) return v;
+    if ([v isKindOfClass:NSString.class]) return [v dataUsingEncoding:NSUTF8StringEncoding];
+    if ([v isKindOfClass:NSNumber.class]) return [[v stringValue] dataUsingEncoding:NSUTF8StringEncoding];
+    return nil;
+}
+
+static BOOL PPKCEqual(id a, id b) {
+    if ([a isEqual:b]) return YES;
+    NSData *x = PPKCBytes(a);
+    return x && [x isEqual:PPKCBytes(b)];
+}
+
+static NSString *PPKCPath(void) {
+    NSString *base = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject;
+    if (!base) base = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support"];
+    // Named after the app: without the sandbox every app shares the same Application Support
+    NSString *name = [(NSBundle.mainBundle.bundleIdentifier ?: @"app") stringByAppendingString:@".plist"];
+    return [[base stringByAppendingPathComponent:@"PaPlayKeychain"] stringByAppendingPathComponent:name];
+}
+
+static NSMutableArray<NSMutableDictionary *> *PPKCItems(void) {   // gKCLock held
+    if (gKCItems) return gKCItems;
+    gKCItems = [NSMutableArray array];
+    NSData *d = [NSData dataWithContentsOfFile:PPKCPath()];
+    id list = d ? [NSPropertyListSerialization propertyListWithData:d options:NSPropertyListMutableContainers
+                                                             format:NULL error:NULL] : nil;
+    if ([list isKindOfClass:NSArray.class]) {
+        for (id item in list) {
+            if ([item isKindOfClass:NSMutableDictionary.class]) [gKCItems addObject:item];
+        }
+    }
+    return gKCItems;
+}
+
+// Written to a private temporary file and renamed over the old one, so it is never half
+// written or readable by others.
+static OSStatus PPKCSave(void) {   // gKCLock held
+    NSString *path = PPKCPath();
+    NSFileManager *fm = NSFileManager.defaultManager;
+    [fm createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES
+                   attributes:@{NSFilePosixPermissions: @0700} error:NULL];
+    NSData *d = [NSPropertyListSerialization dataWithPropertyList:gKCItems format:NSPropertyListBinaryFormat_v1_0
+                                                          options:0 error:NULL];
+    NSString *tmp = [path stringByAppendingFormat:@".%@", NSUUID.UUID.UUIDString];
+    if (!d || ![fm createFileAtPath:tmp contents:d attributes:@{NSFilePosixPermissions: @0600}]) return errSecIO;
+    if (rename(tmp.fileSystemRepresentation, path.fileSystemRepresentation) != 0) {
+        unlink(tmp.fileSystemRepresentation);
+        return errSecIO;
+    }
+    return errSecSuccess;
+}
+
+// Copies the attributes that describe an item, and its value, into `item`.
+static OSStatus PPKCTakeAttributes(NSDictionary *from, NSMutableDictionary *item) {
+    [from enumerateKeysAndObjectsUsingBlock:^(id k, id v, BOOL *stop) {
+        if (!PPKCControlKey(k) && PPKCPlistValue(v)) item[k] = v;
+    }];
+    id data = from[(id)kSecValueData];
+    id ref = from[(id)kSecValueRef];
+    if ([data isKindOfClass:NSData.class]) {
+        item[(id)kSecValueData] = data;
+    } else if (ref && CFGetTypeID((__bridge CFTypeRef)ref) == SecKeyGetTypeID()) {
+        // A key is kept as its external representation plus the attributes needed to rebuild it
+        SecKeyRef key = (__bridge SecKeyRef)ref;
+        NSData *rep = CFBridgingRelease(SecKeyCopyExternalRepresentation(key, NULL));
+        if (!rep) return errSecParam;
+        NSDictionary *attrs = CFBridgingRelease(SecKeyCopyAttributes(key));
+        [attrs enumerateKeysAndObjectsUsingBlock:^(id k, id v, BOOL *stop) {
+            if (!item[k] && !PPKCControlKey(k) && PPKCPlistValue(v)) item[k] = v;
+        }];
+        item[(id)kSecValueData] = rep;
+    } else if (ref && CFGetTypeID((__bridge CFTypeRef)ref) == SecCertificateGetTypeID()) {
+        item[(id)kSecValueData] = CFBridgingRelease(SecCertificateCopyData((__bridge SecCertificateRef)ref));
+    }
+    return errSecSuccess;
+}
+
+static NSArray<NSMutableDictionary *> *PPKCMatch(NSDictionary *q) {   // gKCLock held
+    id cls = q[(id)kSecClass];
+    id pref = q[(id)kSecValuePersistentRef];
+    NSString *wantId = [pref isKindOfClass:NSData.class] ? [[NSString alloc] initWithData:pref encoding:NSUTF8StringEncoding] : nil;
+    NSMutableArray *out = [NSMutableArray array];
+    for (NSMutableDictionary *item in PPKCItems()) {
+        if (cls && ![item[(id)kSecClass] isEqual:cls]) continue;
+        if (wantId && ![item[kPPKCId] isEqual:wantId]) continue;
+        __block BOOL ok = YES;
+        [q enumerateKeysAndObjectsUsingBlock:^(id k, id v, BOOL *stop) {
+            if (PPKCControlKey(k) || !PPKCPlistValue(v)) return;
+            id have = item[k];
+            if (!have || !PPKCEqual(have, v)) { ok = NO; *stop = YES; }
+        }];
+        if (ok) [out addObject:item];
+    }
+    return out;
+}
+
+// The attributes that make an item unique within its class (errSecDuplicateItem on add).
+static NSArray<NSString *> *PPKCPrimaryKeys(NSString *cls) {
+    if ([cls isEqual:(id)kSecClassGenericPassword]) return @[(id)kSecAttrAccount, (id)kSecAttrService];
+    if ([cls isEqual:(id)kSecClassInternetPassword])
+        return @[(id)kSecAttrAccount, (id)kSecAttrSecurityDomain, (id)kSecAttrServer, (id)kSecAttrProtocol,
+                 (id)kSecAttrAuthenticationType, (id)kSecAttrPort, (id)kSecAttrPath];
+    if ([cls isEqual:(id)kSecClassKey])
+        return @[(id)kSecAttrKeyClass, (id)kSecAttrApplicationLabel, (id)kSecAttrApplicationTag, (id)kSecAttrKeyType];
+    if ([cls isEqual:(id)kSecClassCertificate])
+        return @[(id)kSecAttrCertificateType, (id)kSecAttrIssuer, (id)kSecAttrSerialNumber];
+    return @[];
+}
+
+static BOOL PPKCIsDuplicate(NSDictionary *item) {   // gKCLock held
+    NSString *cls = item[(id)kSecClass];
+    NSArray *keys = PPKCPrimaryKeys(cls);
+    for (NSDictionary *other in PPKCItems()) {
+        if (![other[(id)kSecClass] isEqual:cls]) continue;
+        BOOL same = YES;
+        for (NSString *k in keys) {
+            id a = item[k], b = other[k];
+            if ((a || b) && !(a && b && PPKCEqual(a, b))) { same = NO; break; }
+        }
+        if (same) return YES;
+    }
+    return NO;
+}
+
+static id PPKCRef(NSDictionary *item) {
+    NSData *data = item[(id)kSecValueData];
+    if (!data) return nil;
+    if ([item[(id)kSecClass] isEqual:(id)kSecClassKey]) {
+        NSMutableDictionary *opts = [NSMutableDictionary dictionary];
+        for (id k in @[(id)kSecAttrKeyType, (id)kSecAttrKeyClass, (id)kSecAttrKeySizeInBits]) {
+            if (item[k]) opts[k] = item[k];
+        }
+        return CFBridgingRelease(SecKeyCreateWithData((__bridge CFDataRef)data, (__bridge CFDictionaryRef)opts, NULL));
+    }
+    if ([item[(id)kSecClass] isEqual:(id)kSecClassCertificate]) {
+        return CFBridgingRelease(SecCertificateCreateWithData(NULL, (__bridge CFDataRef)data));
+    }
+    return nil;
+}
+
+static BOOL PPKCWants(NSDictionary *q, CFStringRef key) {
+    id v = q[(__bridge id)key];
+    return [v isKindOfClass:NSNumber.class] && [v boolValue];
+}
+
+// What SecItemCopyMatching/SecItemAdd hand back for `items`, in the shape the query asked for:
+// a lone value for a single return type, otherwise an attributes dictionary; an array for
+// kSecMatchLimitAll (or a limit above one). nil when nothing was asked for.
+static id PPKCResult(NSDictionary *q, NSArray<NSDictionary *> *items, BOOL many) {
+    BOOL data = PPKCWants(q, kSecReturnData), attrs = PPKCWants(q, kSecReturnAttributes);
+    BOOL ref = PPKCWants(q, kSecReturnRef), pref = PPKCWants(q, kSecReturnPersistentRef);
+    if (!data && !attrs && !ref && !pref) return nil;
+    NSMutableArray *out = [NSMutableArray array];
+    for (NSDictionary *item in items) {
+        id r = ref ? PPKCRef(item) : nil;
+        NSData *p = pref ? [item[kPPKCId] dataUsingEncoding:NSUTF8StringEncoding] : nil;
+        id one;
+        if (data + attrs + ref + pref > 1 || attrs) {
+            NSMutableDictionary *d = [NSMutableDictionary dictionary];
+            if (attrs) {
+                [item enumerateKeysAndObjectsUsingBlock:^(id k, id v, BOOL *stop) {
+                    if (![k isEqual:kPPKCId] && ![k isEqual:(id)kSecValueData]) d[k] = v;
+                }];
+            }
+            if (data && item[(id)kSecValueData]) d[(id)kSecValueData] = item[(id)kSecValueData];
+            if (r) d[(id)kSecValueRef] = r;
+            if (p) d[(id)kSecValuePersistentRef] = p;
+            one = d;
+        } else {
+            one = data ? item[(id)kSecValueData] : ref ? r : p;
+        }
+        if (one) [out addObject:one];
+    }
+    return many ? out : out.firstObject;
+}
+
+// How many matches a search returns: kSecMatchLimitOne (the default), all, or a number.
+static NSUInteger PPKCLimit(NSDictionary *q) {
+    id lim = q[(id)kSecMatchLimit];
+    if ([lim isKindOfClass:NSString.class] && [lim isEqual:(id)kSecMatchLimitAll]) return NSUIntegerMax;
+    if ([lim isKindOfClass:NSNumber.class] && [lim integerValue] > 0) return [lim unsignedIntegerValue];
+    return 1;
+}
+
+// Runs `work` under the lock; an exception (a malformed query) is a parameter error, never a crash.
+static OSStatus PPKCLocked(OSStatus (^work)(void)) {
+    OSStatus rc = errSecParam;
+    os_unfair_lock_lock(&gKCLock);
+    @try {
+        @autoreleasepool { rc = work(); }
+    } @catch (__unused NSException *e) {
+        rc = errSecParam;
+    } @finally {
+        os_unfair_lock_unlock(&gKCLock);
+    }
+    return rc;
+}
+
+static OSStatus pp_SecItemAdd(CFDictionaryRef attributes, CFTypeRef *result) {
+    if (PPCallerIsSystem(__builtin_return_address(0))) return SecItemAdd(attributes, result);
+    if (result) *result = NULL;
+    NSDictionary *q = (__bridge NSDictionary *)attributes;
+    if (![q isKindOfClass:NSDictionary.class] || ![q[(id)kSecClass] isKindOfClass:NSString.class]) return errSecParam;
+    OSStatus rc = PPKCLocked(^OSStatus {
+        NSMutableDictionary *item = [NSMutableDictionary dictionaryWithObject:q[(id)kSecClass] forKey:(id)kSecClass];
+        OSStatus st = PPKCTakeAttributes(q, item);
+        if (st != errSecSuccess) return st;
+        if (PPKCIsDuplicate(item)) return errSecDuplicateItem;
+        NSDate *now = [NSDate date];
+        item[(id)kSecAttrCreationDate] = now;
+        item[(id)kSecAttrModificationDate] = now;
+        item[kPPKCId] = NSUUID.UUID.UUIDString;
+        [PPKCItems() addObject:item];
+        st = PPKCSave();
+        if (st != errSecSuccess) {
+            [PPKCItems() removeObject:item];
+            return st;
+        }
+        if (result) *result = CFBridgingRetain(PPKCResult(q, @[item], NO));
+        return errSecSuccess;
+    });
+    PPLog(@"keychain add %@/%@: %d", q[(id)kSecAttrService], q[(id)kSecAttrAccount], (int)rc);
+    return rc;
+}
+
+static OSStatus pp_SecItemCopyMatching(CFDictionaryRef query, CFTypeRef *result) {
+    if (PPCallerIsSystem(__builtin_return_address(0))) return SecItemCopyMatching(query, result);
+    if (result) *result = NULL;
+    NSDictionary *q = (__bridge NSDictionary *)query;
+    if (![q isKindOfClass:NSDictionary.class]) return errSecParam;
+    OSStatus rc = PPKCLocked(^OSStatus {
+        NSArray *found = PPKCMatch(q);
+        if (!found.count) return errSecItemNotFound;
+        NSUInteger limit = PPKCLimit(q);
+        if (found.count > limit) found = [found subarrayWithRange:NSMakeRange(0, limit)];
+        if (result) *result = CFBridgingRetain(PPKCResult(q, found, limit > 1));
+        return errSecSuccess;
+    });
+    PPLog(@"keychain find %@/%@: %d", q[(id)kSecAttrService], q[(id)kSecAttrAccount], (int)rc);
+    return rc;
+}
+
+static OSStatus pp_SecItemUpdate(CFDictionaryRef query, CFDictionaryRef attributesToUpdate) {
+    if (PPCallerIsSystem(__builtin_return_address(0))) return SecItemUpdate(query, attributesToUpdate);
+    NSDictionary *q = (__bridge NSDictionary *)query, *changes = (__bridge NSDictionary *)attributesToUpdate;
+    if (![q isKindOfClass:NSDictionary.class] || ![changes isKindOfClass:NSDictionary.class]) return errSecParam;
+    OSStatus rc = PPKCLocked(^OSStatus {
+        NSArray<NSMutableDictionary *> *found = PPKCMatch(q);
+        if (!found.count) return errSecItemNotFound;
+        NSMutableArray *before = [NSMutableArray array];   // mutable copies, put back on failure
+        for (NSDictionary *item in PPKCItems()) [before addObject:[item mutableCopy]];
+        OSStatus st = errSecSuccess;
+        for (NSMutableDictionary *item in found) {
+            st = PPKCTakeAttributes(changes, item);
+            if (st != errSecSuccess) break;
+            item[(id)kSecAttrModificationDate] = [NSDate date];
+        }
+        if (st == errSecSuccess) st = PPKCSave();
+        if (st != errSecSuccess) [gKCItems setArray:before];
+        return st;
+    });
+    PPLog(@"keychain update %@/%@: %d", q[(id)kSecAttrService], q[(id)kSecAttrAccount], (int)rc);
+    return rc;
+}
+
+static OSStatus pp_SecItemDelete(CFDictionaryRef query) {
+    if (PPCallerIsSystem(__builtin_return_address(0))) return SecItemDelete(query);
+    NSDictionary *q = (__bridge NSDictionary *)query;
+    if (![q isKindOfClass:NSDictionary.class]) return errSecParam;
+    OSStatus rc = PPKCLocked(^OSStatus {
+        NSArray *found = PPKCMatch(q);
+        if (!found.count) return errSecItemNotFound;
+        NSArray *before = [PPKCItems() copy];
+        [gKCItems removeObjectsInArray:found];
+        OSStatus st = PPKCSave();
+        if (st != errSecSuccess) [gKCItems setArray:before];
+        return st;
+    });
+    PPLog(@"keychain delete %@/%@: %d", q[(id)kSecAttrService], q[(id)kSecAttrAccount], (int)rc);
+    return rc;
+}
+
+PP_INTERPOSE(pp_SecItemAdd, SecItemAdd);
+PP_INTERPOSE(pp_SecItemCopyMatching, SecItemCopyMatching);
+PP_INTERPOSE(pp_SecItemUpdate, SecItemUpdate);
+PP_INTERPOSE(pp_SecItemDelete, SecItemDelete);
 
 // Keyboard to touch. "keymap" binds a key to a point of the app window (x/y in permille): pressing
 // the key puts a finger there, releasing lifts it, and several keys are several fingers. Keys are

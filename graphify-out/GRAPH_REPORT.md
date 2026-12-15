@@ -1,7 +1,7 @@
 # Graph Report - rustcover  (2026-12-15)
 
 ## Corpus Check
-- 103 files · ~55,376 words
+- 103 files · ~56,920 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b1f0c3f8`
+- Built from commit: `b22c60d8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

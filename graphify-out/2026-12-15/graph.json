@@ -10,24 +10,11 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "keymapeditorprops",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
       "source_location": "L126"
-    },
-    {
-      "id": "src_components_library_appsettingsdialog_segmentedcontrolprops",
-      "label": "SegmentedControlProps",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
-      "file_type": "code",
-      "norm_label": "segmentedcontrolprops",
-      "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L68"
     },
     {
       "id": "src_lib_keymap_keymaperror",
@@ -36,7 +23,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "keymaperror",
       "source_file": "src/lib/keymap.ts",
@@ -49,7 +36,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "keyrow",
       "source_file": "src/lib/keymap.ts",
@@ -62,37 +49,11 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "sizeerror",
       "source_file": "src/lib/windowSize.ts",
       "source_location": "L12"
-    },
-    {
-      "id": "src_types_app_appsettings",
-      "label": "AppSettings",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
-      "file_type": "code",
-      "norm_label": "appsettings",
-      "source_file": "src/types/app.ts",
-      "source_location": "L57"
-    },
-    {
-      "id": "src_types_app_devicemodel",
-      "label": "DeviceModel",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
-      "file_type": "code",
-      "norm_label": "devicemodel",
-      "source_file": "src/types/app.ts",
-      "source_location": "L42"
     },
     {
       "id": "src_types_app_installrequest",
@@ -101,7 +62,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "installrequest",
       "source_file": "src/types/app.ts",
@@ -114,24 +75,11 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "keybinding",
       "source_file": "src/types/app.ts",
       "source_location": "L48"
-    },
-    {
-      "id": "src_types_app_orientation",
-      "label": "Orientation",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
-      "file_type": "code",
-      "norm_label": "orientation",
-      "source_file": "src/types/app.ts",
-      "source_location": "L45"
     },
     {
       "id": "src_components_ui_button_buttonprops",
@@ -244,7 +192,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "installpageprops",
       "source_file": "src/components/install/InstallPage.tsx",
@@ -257,7 +205,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "appdetailpageprops",
       "source_file": "src/components/library/AppDetailPage.tsx",
@@ -270,11 +218,24 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "appsettingsdialogprops",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
       "source_location": "L43"
+    },
+    {
+      "id": "src_components_library_appsettingsdialog_segmentedcontrolprops",
+      "label": "SegmentedControlProps",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "segmentedcontrolprops",
+      "source_file": "src/components/library/AppSettingsDialog.tsx",
+      "source_location": "L68"
     },
     {
       "id": "src_components_library_removeappdialog_removeappdialogprops",
@@ -283,7 +244,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "removeappdialogprops",
       "source_file": "src/components/library/RemoveAppDialog.tsx",
@@ -296,7 +257,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "appsactions",
       "source_file": "src/context/AppsContext.tsx",
@@ -309,11 +270,50 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "appsdata",
       "source_file": "src/context/AppsContext.tsx",
       "source_location": "L17"
+    },
+    {
+      "id": "src_types_app_appsettings",
+      "label": "AppSettings",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "appsettings",
+      "source_file": "src/types/app.ts",
+      "source_location": "L57"
+    },
+    {
+      "id": "src_types_app_devicemodel",
+      "label": "DeviceModel",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "devicemodel",
+      "source_file": "src/types/app.ts",
+      "source_location": "L42"
+    },
+    {
+      "id": "src_types_app_installdirinfo",
+      "label": "InstallDirInfo",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "installdirinfo",
+      "source_file": "src/types/app.ts",
+      "source_location": "L36"
     },
     {
       "id": "src_types_app_installedapp",
@@ -322,11 +322,63 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "installedapp",
       "source_file": "src/types/app.ts",
       "source_location": "L2"
+    },
+    {
+      "id": "src_types_app_orientation",
+      "label": "Orientation",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "orientation",
+      "source_file": "src/types/app.ts",
+      "source_location": "L45"
+    },
+    {
+      "id": "src_components_install_installpage_phase",
+      "label": "Phase",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "useI18n",
+      "file_type": "code",
+      "norm_label": "phase",
+      "source_file": "src/components/install/InstallPage.tsx",
+      "source_location": "L18"
+    },
+    {
+      "id": "src_components_layout_page_pagetitleprops",
+      "label": "PageTitleProps",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "useI18n",
+      "file_type": "code",
+      "norm_label": "pagetitleprops",
+      "source_file": "src/components/layout/Page.tsx",
+      "source_location": "L15"
+    },
+    {
+      "id": "src_components_layout_page_sectionprops",
+      "label": "SectionProps",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "useI18n",
+      "file_type": "code",
+      "norm_label": "sectionprops",
+      "source_file": "src/components/layout/Page.tsx",
+      "source_location": "L33"
     },
     {
       "id": "src_components_layout_sidebar_sidebarprops",
@@ -342,19 +394,6 @@
       "source_location": "L13"
     },
     {
-      "id": "src_components_library_appdetailpage_detailrowprops",
-      "label": "DetailRowProps",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "useI18n",
-      "file_type": "code",
-      "norm_label": "detailrowprops",
-      "source_file": "src/components/library/AppDetailPage.tsx",
-      "source_location": "L105"
-    },
-    {
       "id": "src_components_library_librarypage_librarypageprops",
       "label": "LibraryPageProps",
       "_callable": true,
@@ -368,19 +407,6 @@
       "source_location": "L12"
     },
     {
-      "id": "src_context_appmenucontext_openappmenu",
-      "label": "OpenAppMenu",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "useI18n",
-      "file_type": "code",
-      "norm_label": "openappmenu",
-      "source_file": "src/context/AppMenuContext.tsx",
-      "source_location": "L10"
-    },
-    {
       "id": "src_lib_view_view",
       "label": "View",
       "_callable": true,
@@ -392,32 +418,6 @@
       "norm_label": "view",
       "source_file": "src/lib/view.ts",
       "source_location": "L2"
-    },
-    {
-      "id": "src_components_settings_settingspage_settingspageprops",
-      "label": "SettingsPageProps",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "settingspageprops",
-      "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L10"
-    },
-    {
-      "id": "src_components_settings_settingspage_settingstab",
-      "label": "SettingsTab",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "settingstab",
-      "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L14"
     },
     {
       "id": "src_i18n_en_index_messagekey",
@@ -470,19 +470,6 @@
       "norm_label": "values",
       "source_file": "src/i18n/index.tsx",
       "source_location": "L17"
-    },
-    {
-      "id": "src_types_app_installdirinfo",
-      "label": "InstallDirInfo",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "installdirinfo",
-      "source_file": "src/types/app.ts",
-      "source_location": "L36"
     },
     {
       "id": "src_components_library_appavatar_appavatarprops",
@@ -563,6 +550,32 @@
       "source_location": "L4"
     },
     {
+      "id": "src_components_library_appdetailpage_detailrowprops",
+      "label": "DetailRowProps",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "AppDetailPage.tsx",
+      "file_type": "code",
+      "norm_label": "detailrowprops",
+      "source_file": "src/components/library/AppDetailPage.tsx",
+      "source_location": "L105"
+    },
+    {
+      "id": "src_context_appmenucontext_openappmenu",
+      "label": "OpenAppMenu",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "AppDetailPage.tsx",
+      "file_type": "code",
+      "norm_label": "openappmenu",
+      "source_file": "src/context/AppMenuContext.tsx",
+      "source_location": "L10"
+    },
+    {
       "id": "src_context_themecontext_themecontextvalue",
       "label": "ThemeContextValue",
       "_callable": true,
@@ -573,7 +586,7 @@
       "file_type": "code",
       "norm_label": "themecontextvalue",
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L6"
+      "source_location": "L5"
     },
     {
       "id": "src_context_themecontext_thememode",
@@ -586,7 +599,7 @@
       "file_type": "code",
       "norm_label": "thememode",
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L4"
+      "source_location": "L3"
     },
     {
       "id": "src_components_icons_index_iconprops",
@@ -613,6 +626,32 @@
       "norm_label": "footerprops",
       "source_file": "src/components/layout/Footer.tsx",
       "source_location": "L7"
+    },
+    {
+      "id": "src_components_settings_settingspage_settingspageprops",
+      "label": "SettingsPageProps",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "settingspageprops",
+      "source_file": "src/components/settings/SettingsPage.tsx",
+      "source_location": "L11"
+    },
+    {
+      "id": "src_components_settings_settingspage_settingstab",
+      "label": "SettingsTab",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "settingstab",
+      "source_file": "src/components/settings/SettingsPage.tsx",
+      "source_location": "L15"
     },
     {
       "id": "src_components_sidebar_sidebarsection_sidebarrowprops",
@@ -659,51 +698,12 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 42,
-      "community_name": "icons/index.tsx",
+      "community": 47,
+      "community_name": "IpaCard.tsx",
       "file_type": "code",
       "norm_label": "ipainfo",
       "source_file": "src/types/app.ts",
       "source_location": "L14"
-    },
-    {
-      "id": "src_components_install_installpage_phase",
-      "label": "Phase",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "phase",
-      "source_file": "src/components/install/InstallPage.tsx",
-      "source_location": "L18"
-    },
-    {
-      "id": "src_components_layout_page_pagetitleprops",
-      "label": "PageTitleProps",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "pagetitleprops",
-      "source_file": "src/components/layout/Page.tsx",
-      "source_location": "L15"
-    },
-    {
-      "id": "src_components_layout_page_sectionprops",
-      "label": "SectionProps",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "sectionprops",
-      "source_file": "src/components/layout/Page.tsx",
-      "source_location": "L33"
     },
     {
       "id": "src_components_library_appsettingsdialog_appsettingsdialog",
@@ -711,11 +711,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "appsettingsdialog()",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L283"
+      "source_location": "L282"
     },
     {
       "id": "src_components_library_appsettingsdialog_keymapeditor",
@@ -723,23 +723,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "keymapeditor()",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
       "source_location": "L135"
-    },
-    {
-      "id": "src_components_library_appsettingsdialog_segmentedcontrol",
-      "label": "SegmentedControl()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
-      "file_type": "code",
-      "norm_label": "segmentedcontrol()",
-      "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L78"
     },
     {
       "id": "src_lib_keymap_keyfromcode",
@@ -747,7 +735,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "keyfromcode()",
       "source_file": "src/lib/keymap.ts",
@@ -759,7 +747,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "keylabel()",
       "source_file": "src/lib/keymap.ts",
@@ -771,7 +759,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "tobindings()",
       "source_file": "src/lib/keymap.ts",
@@ -783,7 +771,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "tokeyrow()",
       "source_file": "src/lib/keymap.ts",
@@ -795,7 +783,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "topermille()",
       "source_file": "src/lib/keymap.ts",
@@ -807,7 +795,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "validatekeymap()",
       "source_file": "src/lib/keymap.ts",
@@ -819,7 +807,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "parsesize()",
       "source_file": "src/lib/windowSize.ts",
@@ -831,7 +819,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "validatesize()",
       "source_file": "src/lib/windowSize.ts",
@@ -843,7 +831,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "getappsettings()",
       "source_file": "src/services/apps.ts",
@@ -855,7 +843,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "inspectipa()",
       "source_file": "src/services/apps.ts",
@@ -867,7 +855,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "installipa()",
       "source_file": "src/services/apps.ts",
@@ -879,7 +867,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "launchapp()",
       "source_file": "src/services/apps.ts",
@@ -891,7 +879,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "listapps()",
       "source_file": "src/services/apps.ts",
@@ -903,7 +891,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "oninstallprogress()",
       "source_file": "src/services/apps.ts",
@@ -915,7 +903,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "revealinfinder()",
       "source_file": "src/services/apps.ts",
@@ -927,7 +915,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "setappsettings()",
       "source_file": "src/services/apps.ts",
@@ -939,7 +927,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "uninstallapp()",
       "source_file": "src/services/apps.ts",
@@ -1030,12 +1018,36 @@
       "source_location": "L4"
     },
     {
+      "id": "src_components_library_appsettingsdialog_segmentedcontrol",
+      "label": "SegmentedControl()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "segmentedcontrol()",
+      "source_file": "src/components/library/AppSettingsDialog.tsx",
+      "source_location": "L78"
+    },
+    {
+      "id": "src_components_settings_generalsettingssection_generalsettingssection",
+      "label": "GeneralSettingsSection()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "generalsettingssection()",
+      "source_file": "src/components/settings/GeneralSettingsSection.tsx",
+      "source_location": "L14"
+    },
+    {
       "id": "src_context_appscontext_appsprovider",
       "label": "AppsProvider()",
       "_callable": true,
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "appsprovider()",
       "source_file": "src/context/AppsContext.tsx",
@@ -1047,7 +1059,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "sameapp()",
       "source_file": "src/context/AppsContext.tsx",
@@ -1059,11 +1071,47 @@
       "_callable": true,
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "errortext()",
       "source_file": "src/lib/errors.ts",
       "source_location": "L8"
+    },
+    {
+      "id": "src_services_files_pickfolder",
+      "label": "pickFolder()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "pickfolder()",
+      "source_file": "src/services/files.ts",
+      "source_location": "L30"
+    },
+    {
+      "id": "src_services_settings_getinstalldir",
+      "label": "getInstallDir()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "getinstalldir()",
+      "source_file": "src/services/settings.ts",
+      "source_location": "L4"
+    },
+    {
+      "id": "src_services_settings_setinstalldir",
+      "label": "setInstallDir()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "setinstalldir()",
+      "source_file": "src/services/settings.ts",
+      "source_location": "L9"
     },
     {
       "id": "src_app_app",
@@ -1090,52 +1138,76 @@
       "source_location": "L21"
     },
     {
-      "id": "src_components_icons_index_externallinkicon",
-      "label": "ExternalLinkIcon()",
+      "id": "src_components_icons_index_packageicon",
+      "label": "PackageIcon()",
       "_callable": true,
       "_origin": "ast",
       "community": 33,
       "community_name": "useI18n",
       "file_type": "code",
-      "norm_label": "externallinkicon()",
+      "norm_label": "packageicon()",
       "source_file": "src/components/icons/index.tsx",
-      "source_location": "L294"
+      "source_location": "L410"
     },
     {
-      "id": "src_components_icons_index_foldericon",
-      "label": "FolderIcon()",
+      "id": "src_components_install_dropzone_dropzone",
+      "label": "DropZone()",
       "_callable": true,
       "_origin": "ast",
       "community": 33,
       "community_name": "useI18n",
       "file_type": "code",
-      "norm_label": "foldericon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L134"
+      "norm_label": "dropzone()",
+      "source_file": "src/components/install/DropZone.tsx",
+      "source_location": "L7"
     },
     {
-      "id": "src_components_icons_index_playicon",
-      "label": "PlayIcon()",
+      "id": "src_components_install_installpage_installpage",
+      "label": "InstallPage()",
       "_callable": true,
       "_origin": "ast",
       "community": 33,
       "community_name": "useI18n",
       "file_type": "code",
-      "norm_label": "playicon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L208"
+      "norm_label": "installpage()",
+      "source_file": "src/components/install/InstallPage.tsx",
+      "source_location": "L36"
     },
     {
-      "id": "src_components_icons_index_trashicon",
-      "label": "TrashIcon()",
+      "id": "src_components_layout_page_page",
+      "label": "Page()",
       "_callable": true,
       "_origin": "ast",
       "community": 33,
       "community_name": "useI18n",
       "file_type": "code",
-      "norm_label": "trashicon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L187"
+      "norm_label": "page()",
+      "source_file": "src/components/layout/Page.tsx",
+      "source_location": "L4"
+    },
+    {
+      "id": "src_components_layout_page_pagetitle",
+      "label": "PageTitle()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "useI18n",
+      "file_type": "code",
+      "norm_label": "pagetitle()",
+      "source_file": "src/components/layout/Page.tsx",
+      "source_location": "L21"
+    },
+    {
+      "id": "src_components_layout_page_section",
+      "label": "Section()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "useI18n",
+      "file_type": "code",
+      "norm_label": "section()",
+      "source_file": "src/components/layout/Page.tsx",
+      "source_location": "L40"
     },
     {
       "id": "src_components_library_appdetailpage_appdetailpage",
@@ -1148,18 +1220,6 @@
       "norm_label": "appdetailpage()",
       "source_file": "src/components/library/AppDetailPage.tsx",
       "source_location": "L18"
-    },
-    {
-      "id": "src_components_library_appdetailpage_detailrow",
-      "label": "DetailRow()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "useI18n",
-      "file_type": "code",
-      "norm_label": "detailrow()",
-      "source_file": "src/components/library/AppDetailPage.tsx",
-      "source_location": "L112"
     },
     {
       "id": "src_components_library_librarypage_emptylibrary",
@@ -1184,30 +1244,6 @@
       "norm_label": "librarypage()",
       "source_file": "src/components/library/LibraryPage.tsx",
       "source_location": "L16"
-    },
-    {
-      "id": "src_components_library_removeappdialog_removeappdialog",
-      "label": "RemoveAppDialog()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "useI18n",
-      "file_type": "code",
-      "norm_label": "removeappdialog()",
-      "source_file": "src/components/library/RemoveAppDialog.tsx",
-      "source_location": "L24"
-    },
-    {
-      "id": "src_components_settings_settingspage_settingspage",
-      "label": "SettingsPage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "useI18n",
-      "file_type": "code",
-      "norm_label": "settingspage()",
-      "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L22"
     },
     {
       "id": "src_context_appmenucontext_appmenuprovider",
@@ -1270,16 +1306,16 @@
       "source_location": "L71"
     },
     {
-      "id": "src_lib_platform_shortcut",
-      "label": "shortcut()",
+      "id": "src_lib_utils_basename",
+      "label": "baseName()",
       "_callable": true,
       "_origin": "ast",
       "community": 33,
       "community_name": "useI18n",
       "file_type": "code",
-      "norm_label": "shortcut()",
-      "source_file": "src/lib/platform.ts",
-      "source_location": "L5"
+      "norm_label": "basename()",
+      "source_file": "src/lib/utils.ts",
+      "source_location": "L17"
     },
     {
       "id": "src_services_files_isipa",
@@ -1294,52 +1330,40 @@
       "source_location": "L35"
     },
     {
-      "id": "src_components_icons_index_arrowlefticon",
-      "label": "ArrowLeftIcon()",
+      "id": "src_services_files_pickentitlements",
+      "label": "pickEntitlements()",
       "_callable": true,
       "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
+      "community": 33,
+      "community_name": "useI18n",
       "file_type": "code",
-      "norm_label": "arrowlefticon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L168"
+      "norm_label": "pickentitlements()",
+      "source_file": "src/services/files.ts",
+      "source_location": "L22"
     },
     {
-      "id": "src_components_icons_index_foldersicon",
-      "label": "FoldersIcon()",
+      "id": "src_services_files_pickinjectlibrary",
+      "label": "pickInjectLibrary()",
       "_callable": true,
       "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
+      "community": 33,
+      "community_name": "useI18n",
       "file_type": "code",
-      "norm_label": "foldersicon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L151"
+      "norm_label": "pickinjectlibrary()",
+      "source_file": "src/services/files.ts",
+      "source_location": "L13"
     },
     {
-      "id": "src_components_icons_index_infoicon",
-      "label": "InfoIcon()",
+      "id": "src_services_files_pickipa",
+      "label": "pickIpa()",
       "_callable": true,
       "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
+      "community": 33,
+      "community_name": "useI18n",
       "file_type": "code",
-      "norm_label": "infoicon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L255"
-    },
-    {
-      "id": "src_components_icons_index_swatchicon",
-      "label": "SwatchIcon()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "swatchicon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L274"
+      "norm_label": "pickipa()",
+      "source_file": "src/services/files.ts",
+      "source_location": "L4"
     },
     {
       "id": "src_components_icons_index_terminalicon",
@@ -1364,18 +1388,6 @@
       "norm_label": "aboutsettingssection()",
       "source_file": "src/components/settings/AboutSettingsSection.tsx",
       "source_location": "L13"
-    },
-    {
-      "id": "src_components_settings_generalsettingssection_generalsettingssection",
-      "label": "GeneralSettingsSection()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "generalsettingssection()",
-      "source_file": "src/components/settings/GeneralSettingsSection.tsx",
-      "source_location": "L14"
     },
     {
       "id": "src_i18n_index_detectlocale",
@@ -1414,18 +1426,6 @@
       "source_location": "L43"
     },
     {
-      "id": "src_services_files_pickfolder",
-      "label": "pickFolder()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "pickfolder()",
-      "source_file": "src/services/files.ts",
-      "source_location": "L30"
-    },
-    {
       "id": "src_services_settings_getappversion",
       "label": "getAppVersion()",
       "_callable": true,
@@ -1436,30 +1436,6 @@
       "norm_label": "getappversion()",
       "source_file": "src/services/settings.ts",
       "source_location": "L13"
-    },
-    {
-      "id": "src_services_settings_getinstalldir",
-      "label": "getInstallDir()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "getinstalldir()",
-      "source_file": "src/services/settings.ts",
-      "source_location": "L4"
-    },
-    {
-      "id": "src_services_settings_setinstalldir",
-      "label": "setInstallDir()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "setinstalldir()",
-      "source_file": "src/services/settings.ts",
-      "source_location": "L9"
     },
     {
       "id": "src_components_library_appavatar_colorindex",
@@ -1618,6 +1594,66 @@
       "source_location": "L33"
     },
     {
+      "id": "src_components_icons_index_externallinkicon",
+      "label": "ExternalLinkIcon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "AppDetailPage.tsx",
+      "file_type": "code",
+      "norm_label": "externallinkicon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L294"
+    },
+    {
+      "id": "src_components_icons_index_foldericon",
+      "label": "FolderIcon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "AppDetailPage.tsx",
+      "file_type": "code",
+      "norm_label": "foldericon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L134"
+    },
+    {
+      "id": "src_components_icons_index_playicon",
+      "label": "PlayIcon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "AppDetailPage.tsx",
+      "file_type": "code",
+      "norm_label": "playicon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L208"
+    },
+    {
+      "id": "src_components_icons_index_trashicon",
+      "label": "TrashIcon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "AppDetailPage.tsx",
+      "file_type": "code",
+      "norm_label": "trashicon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L187"
+    },
+    {
+      "id": "src_components_library_appdetailpage_detailrow",
+      "label": "DetailRow()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "AppDetailPage.tsx",
+      "file_type": "code",
+      "norm_label": "detailrow()",
+      "source_file": "src/components/library/AppDetailPage.tsx",
+      "source_location": "L112"
+    },
+    {
       "id": "src_components_icons_index_monitoricon",
       "label": "MonitorIcon()",
       "_callable": true,
@@ -1687,7 +1723,7 @@
       "file_type": "code",
       "norm_label": "loadtheme()",
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L15"
+      "source_location": "L14"
     },
     {
       "id": "src_context_themecontext_systemprefersdark",
@@ -1699,7 +1735,7 @@
       "file_type": "code",
       "norm_label": "systemprefersdark()",
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L24"
+      "source_location": "L23"
     },
     {
       "id": "src_context_themecontext_themeprovider",
@@ -1711,7 +1747,7 @@
       "file_type": "code",
       "norm_label": "themeprovider()",
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L28"
+      "source_location": "L27"
     },
     {
       "id": "src_context_themecontext_usetheme",
@@ -1723,19 +1759,43 @@
       "file_type": "code",
       "norm_label": "usetheme()",
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L68"
+      "source_location": "L65"
     },
     {
-      "id": "src_services_settings_setdockicon",
-      "label": "setDockIcon()",
+      "id": "src_components_icons_index_alerttriangleicon",
+      "label": "AlertTriangleIcon()",
       "_callable": true,
       "_origin": "ast",
-      "community": 41,
-      "community_name": "AppearanceSettingsSection.tsx",
+      "community": 42,
+      "community_name": "icons/index.tsx",
       "file_type": "code",
-      "norm_label": "setdockicon()",
-      "source_file": "src/services/settings.ts",
-      "source_location": "L17"
+      "norm_label": "alerttriangleicon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L421"
+    },
+    {
+      "id": "src_components_icons_index_arrowlefticon",
+      "label": "ArrowLeftIcon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "arrowlefticon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L168"
+    },
+    {
+      "id": "src_components_icons_index_checkicon",
+      "label": "CheckIcon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "checkicon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L313"
     },
     {
       "id": "src_components_icons_index_chevrondownicon",
@@ -1750,18 +1810,6 @@
       "source_location": "L348"
     },
     {
-      "id": "src_components_icons_index_circlecheckicon",
-      "label": "CircleCheckIcon()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "icons/index.tsx",
-      "file_type": "code",
-      "norm_label": "circlecheckicon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L330"
-    },
-    {
       "id": "src_components_icons_index_downloadicon",
       "label": "DownloadIcon()",
       "_callable": true,
@@ -1774,6 +1822,30 @@
       "source_location": "L236"
     },
     {
+      "id": "src_components_icons_index_fileicon",
+      "label": "FileIcon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "fileicon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L431"
+    },
+    {
+      "id": "src_components_icons_index_foldersicon",
+      "label": "FoldersIcon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "foldersicon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L151"
+    },
+    {
       "id": "src_components_icons_index_globeicon",
       "label": "GlobeIcon()",
       "_callable": true,
@@ -1784,6 +1856,18 @@
       "norm_label": "globeicon()",
       "source_file": "src/components/icons/index.tsx",
       "source_location": "L400"
+    },
+    {
+      "id": "src_components_icons_index_infoicon",
+      "label": "InfoIcon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "infoicon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L255"
     },
     {
       "id": "src_components_icons_index_layoutgridicon",
@@ -1858,6 +1942,30 @@
       "source_location": "L109"
     },
     {
+      "id": "src_components_icons_index_spinnericon",
+      "label": "SpinnerIcon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "spinnericon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L46"
+    },
+    {
+      "id": "src_components_icons_index_swatchicon",
+      "label": "SwatchIcon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "swatchicon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L274"
+    },
+    {
       "id": "src_components_icons_index_xicon",
       "label": "XIcon()",
       "_callable": true,
@@ -1870,40 +1978,28 @@
       "source_location": "L28"
     },
     {
-      "id": "src_components_install_filerow_filerow",
-      "label": "FileRow()",
+      "id": "src_components_install_installprogress_installprogress",
+      "label": "InstallProgress()",
       "_callable": true,
       "_origin": "ast",
       "community": 42,
       "community_name": "icons/index.tsx",
       "file_type": "code",
-      "norm_label": "filerow()",
-      "source_file": "src/components/install/FileRow.tsx",
-      "source_location": "L8"
+      "norm_label": "installprogress()",
+      "source_file": "src/components/install/InstallProgress.tsx",
+      "source_location": "L21"
     },
     {
-      "id": "src_components_install_ipacard_fact",
-      "label": "Fact()",
+      "id": "src_components_settings_settingspage_settingspage",
+      "label": "SettingsPage()",
       "_callable": true,
       "_origin": "ast",
       "community": 42,
       "community_name": "icons/index.tsx",
       "file_type": "code",
-      "norm_label": "fact()",
-      "source_file": "src/components/install/IpaCard.tsx",
-      "source_location": "L60"
-    },
-    {
-      "id": "src_components_install_ipacard_ipacard",
-      "label": "IpaCard()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "icons/index.tsx",
-      "file_type": "code",
-      "norm_label": "ipacard()",
-      "source_file": "src/components/install/IpaCard.tsx",
-      "source_location": "L9"
+      "norm_label": "settingspage()",
+      "source_file": "src/components/settings/SettingsPage.tsx",
+      "source_location": "L23"
     },
     {
       "id": "src_components_sidebar_sidebarsection_loadcollapsedsections",
@@ -1942,258 +2038,95 @@
       "source_location": "L20"
     },
     {
-      "id": "src_lib_utils_shortenpath",
-      "label": "shortenPath()",
+      "id": "src_lib_platform_shortcut",
+      "label": "shortcut()",
       "_callable": true,
       "_origin": "ast",
       "community": 42,
       "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "shortcut()",
+      "source_file": "src/lib/platform.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "src_components_icons_index_circlecheckicon",
+      "label": "CircleCheckIcon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "IpaCard.tsx",
+      "file_type": "code",
+      "norm_label": "circlecheckicon()",
+      "source_file": "src/components/icons/index.tsx",
+      "source_location": "L330"
+    },
+    {
+      "id": "src_components_install_filerow_filerow",
+      "label": "FileRow()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "IpaCard.tsx",
+      "file_type": "code",
+      "norm_label": "filerow()",
+      "source_file": "src/components/install/FileRow.tsx",
+      "source_location": "L8"
+    },
+    {
+      "id": "src_components_install_ipacard_fact",
+      "label": "Fact()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "IpaCard.tsx",
+      "file_type": "code",
+      "norm_label": "fact()",
+      "source_file": "src/components/install/IpaCard.tsx",
+      "source_location": "L60"
+    },
+    {
+      "id": "src_components_install_ipacard_ipacard",
+      "label": "IpaCard()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "IpaCard.tsx",
+      "file_type": "code",
+      "norm_label": "ipacard()",
+      "source_file": "src/components/install/IpaCard.tsx",
+      "source_location": "L9"
+    },
+    {
+      "id": "src_components_library_removeappdialog_removeappdialog",
+      "label": "RemoveAppDialog()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "IpaCard.tsx",
+      "file_type": "code",
+      "norm_label": "removeappdialog()",
+      "source_file": "src/components/library/RemoveAppDialog.tsx",
+      "source_location": "L24"
+    },
+    {
+      "id": "src_lib_utils_shortenpath",
+      "label": "shortenPath()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "IpaCard.tsx",
       "file_type": "code",
       "norm_label": "shortenpath()",
       "source_file": "src/lib/utils.ts",
       "source_location": "L9"
     },
     {
-      "id": "src_components_icons_index_alerttriangleicon",
-      "label": "AlertTriangleIcon()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "alerttriangleicon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L421"
-    },
-    {
-      "id": "src_components_icons_index_checkicon",
-      "label": "CheckIcon()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "checkicon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L313"
-    },
-    {
-      "id": "src_components_icons_index_fileicon",
-      "label": "FileIcon()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "fileicon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L431"
-    },
-    {
-      "id": "src_components_icons_index_packageicon",
-      "label": "PackageIcon()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "packageicon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L410"
-    },
-    {
-      "id": "src_components_icons_index_spinnericon",
-      "label": "SpinnerIcon()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "spinnericon()",
-      "source_file": "src/components/icons/index.tsx",
-      "source_location": "L46"
-    },
-    {
-      "id": "src_components_install_dropzone_dropzone",
-      "label": "DropZone()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "dropzone()",
-      "source_file": "src/components/install/DropZone.tsx",
-      "source_location": "L7"
-    },
-    {
-      "id": "src_components_install_installpage_installpage",
-      "label": "InstallPage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "installpage()",
-      "source_file": "src/components/install/InstallPage.tsx",
-      "source_location": "L36"
-    },
-    {
-      "id": "src_components_install_installprogress_installprogress",
-      "label": "InstallProgress()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "installprogress()",
-      "source_file": "src/components/install/InstallProgress.tsx",
-      "source_location": "L21"
-    },
-    {
-      "id": "src_components_layout_page_page",
-      "label": "Page()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "page()",
-      "source_file": "src/components/layout/Page.tsx",
-      "source_location": "L4"
-    },
-    {
-      "id": "src_components_layout_page_pagetitle",
-      "label": "PageTitle()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "pagetitle()",
-      "source_file": "src/components/layout/Page.tsx",
-      "source_location": "L21"
-    },
-    {
-      "id": "src_components_layout_page_section",
-      "label": "Section()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "section()",
-      "source_file": "src/components/layout/Page.tsx",
-      "source_location": "L40"
-    },
-    {
-      "id": "src_lib_utils_basename",
-      "label": "baseName()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "basename()",
-      "source_file": "src/lib/utils.ts",
-      "source_location": "L17"
-    },
-    {
-      "id": "src_services_files_pickentitlements",
-      "label": "pickEntitlements()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "pickentitlements()",
-      "source_file": "src/services/files.ts",
-      "source_location": "L22"
-    },
-    {
-      "id": "src_services_files_pickinjectlibrary",
-      "label": "pickInjectLibrary()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "pickinjectlibrary()",
-      "source_file": "src/services/files.ts",
-      "source_location": "L13"
-    },
-    {
-      "id": "src_services_files_pickipa",
-      "label": "pickIpa()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "pickipa()",
-      "source_file": "src/services/files.ts",
-      "source_location": "L4"
-    },
-    {
-      "id": "src_components_library_appsettingsdialog",
-      "label": "AppSettingsDialog.tsx",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
-      "file_type": "code",
-      "norm_label": "appsettingsdialog.tsx",
-      "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_components_library_appsettingsdialog_device_options",
-      "label": "DEVICE_OPTIONS",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
-      "file_type": "code",
-      "norm_label": "device_options",
-      "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L56"
-    },
-    {
-      "id": "src_components_library_appsettingsdialog_keymap_errors",
-      "label": "KEYMAP_ERRORS",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
-      "file_type": "code",
-      "norm_label": "keymap_errors",
-      "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L120"
-    },
-    {
-      "id": "src_components_library_appsettingsdialog_orientation_options",
-      "label": "ORIENTATION_OPTIONS",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
-      "file_type": "code",
-      "norm_label": "orientation_options",
-      "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L62"
-    },
-    {
-      "id": "src_components_library_appsettingsdialog_size_presets",
-      "label": "SIZE_PRESETS",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
-      "file_type": "code",
-      "norm_label": "size_presets",
-      "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L50"
-    },
-    {
       "id": "src_lib_keymap",
       "label": "keymap.ts",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "keymap.ts",
       "source_file": "src/lib/keymap.ts",
@@ -2204,7 +2137,7 @@
       "label": "KEY_BY_CODE",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "key_by_code",
       "source_file": "src/lib/keymap.ts",
@@ -2215,7 +2148,7 @@
       "label": "KEY_LABELS",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "key_labels",
       "source_file": "src/lib/keymap.ts",
@@ -2226,7 +2159,7 @@
       "label": "MAX_BINDINGS",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "max_bindings",
       "source_file": "src/lib/keymap.ts",
@@ -2237,7 +2170,7 @@
       "label": "windowSize.ts",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "windowsize.ts",
       "source_file": "src/lib/windowSize.ts",
@@ -2248,7 +2181,7 @@
       "label": "MAX_SIZE",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "max_size",
       "source_file": "src/lib/windowSize.ts",
@@ -2259,7 +2192,7 @@
       "label": "MIN_SIZE",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "min_size",
       "source_file": "src/lib/windowSize.ts",
@@ -2270,7 +2203,7 @@
       "label": "apps.ts",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "apps.ts",
       "source_file": "src/services/apps.ts",
@@ -2281,29 +2214,18 @@
       "label": "iconCache",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "code",
       "norm_label": "iconcache",
       "source_file": "src/services/apps.ts",
       "source_location": "L11"
     },
     {
-      "id": "src_types_app",
-      "label": "app.ts",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
-      "file_type": "code",
-      "norm_label": "app.ts",
-      "source_file": "src/types/app.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "ref_tauri_apps_plugin_opener",
       "label": "@tauri-apps/plugin-opener",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AppSettingsDialog.tsx",
+      "community_name": "apps.ts",
       "file_type": "concept",
       "norm_label": "@tauri-apps/plugin-opener",
       "source_file": "package.json",
@@ -3872,17 +3794,6 @@
       "source_location": "L227"
     },
     {
-      "id": "write",
-      "label": "Write",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "cli.rs",
-      "file_type": "code",
-      "norm_label": "write",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
       "id": "kg_learning_learning_2026_006_d685_paplay_gui_installpage_kept_mounted_backend_single",
       "label": "learning-2026-006-d685-paplay-gui-installpage-kept-mounted-backend-single.md",
       "_origin": "ast",
@@ -3938,7 +3849,7 @@
     },
     {
       "id": "claude_skills_knowledge_graph_skill",
-      "label": "SKILL.md",
+      "label": ".claude/skills/knowledge-graph/SKILL.md",
       "_origin": "ast",
       "community": 14,
       "community_name": "knowledge-graph (`kg`)",
@@ -3948,7 +3859,7 @@
         "description": "Memory of what proved correct in conversations with the user (kg CLI) \u2014 Markdown notes of verified facts, corrections, decisions, preferences, working approaches, fixes and gotchas. Use BEFORE answering from memory or starting a task, to find what was already settled; and AFTER the user corrects or confirms something, to save it."
       },
       "node_kind": "page",
-      "norm_label": "skill.md",
+      "norm_label": ".claude/skills/knowledge-graph/skill.md",
       "source_file": ".claude/skills/knowledge-graph/SKILL.md",
       "source_location": "L1"
     },
@@ -3962,7 +3873,7 @@
       "node_kind": "heading",
       "norm_label": "after changing code",
       "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L113"
+      "source_location": "L125"
     },
     {
       "id": "claude_skills_knowledge_graph_skill_before_answering_check_what_is_already_known",
@@ -3974,7 +3885,7 @@
       "node_kind": "heading",
       "norm_label": "before answering \u2014 check what is already known",
       "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L10"
+      "source_location": "L11"
     },
     {
       "id": "claude_skills_knowledge_graph_skill_code_map_kg_code_when_tree_sitter_is_installed",
@@ -3986,7 +3897,7 @@
       "node_kind": "heading",
       "norm_label": "code map (`kg code`, when tree-sitter is installed)",
       "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L99"
+      "source_location": "L111"
     },
     {
       "id": "claude_skills_knowledge_graph_skill_during_the_conversation_save_what_proved_correct",
@@ -3998,7 +3909,7 @@
       "node_kind": "heading",
       "norm_label": "during the conversation \u2014 save what proved correct",
       "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L21"
+      "source_location": "L31"
     },
     {
       "id": "claude_skills_knowledge_graph_skill_knowledge_graph_kg",
@@ -4010,7 +3921,7 @@
       "node_kind": "heading",
       "norm_label": "knowledge-graph (`kg`)",
       "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L6"
+      "source_location": "L7"
     },
     {
       "id": "claude_skills_knowledge_graph_skill_quality_you_verify_approve_and_rate_notes_yourself",
@@ -4022,7 +3933,7 @@
       "node_kind": "heading",
       "norm_label": "quality \u2014 you verify, approve and rate notes yourself",
       "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L76"
+      "source_location": "L88"
     },
     {
       "id": "claude_skills_knowledge_graph_skill_rules",
@@ -4034,7 +3945,7 @@
       "node_kind": "heading",
       "norm_label": "rules",
       "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L127"
+      "source_location": "L139"
     },
     {
       "id": "claude_skills_knowledge_graph_skill_skills_the_steps_that_worked_for_a_job_kept_only_on_the_user_s_yes",
@@ -4046,7 +3957,7 @@
       "node_kind": "heading",
       "norm_label": "skills \u2014 the steps that worked for a job, kept only on the user's yes",
       "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L88"
+      "source_location": "L100"
     },
     {
       "id": "tsconfig_node",
@@ -5571,11 +5482,77 @@
       "source_location": "L384"
     },
     {
+      "id": "src_components_library_appsettingsdialog",
+      "label": "AppSettingsDialog.tsx",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "appsettingsdialog.tsx",
+      "source_file": "src/components/library/AppSettingsDialog.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_library_appsettingsdialog_device_options",
+      "label": "DEVICE_OPTIONS",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "device_options",
+      "source_file": "src/components/library/AppSettingsDialog.tsx",
+      "source_location": "L56"
+    },
+    {
+      "id": "src_components_library_appsettingsdialog_keymap_errors",
+      "label": "KEYMAP_ERRORS",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "keymap_errors",
+      "source_file": "src/components/library/AppSettingsDialog.tsx",
+      "source_location": "L120"
+    },
+    {
+      "id": "src_components_library_appsettingsdialog_orientation_options",
+      "label": "ORIENTATION_OPTIONS",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "orientation_options",
+      "source_file": "src/components/library/AppSettingsDialog.tsx",
+      "source_location": "L62"
+    },
+    {
+      "id": "src_components_library_appsettingsdialog_size_presets",
+      "label": "SIZE_PRESETS",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "size_presets",
+      "source_file": "src/components/library/AppSettingsDialog.tsx",
+      "source_location": "L50"
+    },
+    {
+      "id": "src_components_settings_generalsettingssection",
+      "label": "GeneralSettingsSection.tsx",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "generalsettingssection.tsx",
+      "source_file": "src/components/settings/GeneralSettingsSection.tsx",
+      "source_location": "L1"
+    },
+    {
       "id": "src_context_appscontext",
       "label": "AppsContext.tsx",
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "appscontext.tsx",
       "source_file": "src/context/AppsContext.tsx",
@@ -5586,7 +5563,7 @@
       "label": "AppsActionsContext",
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "appsactionscontext",
       "source_file": "src/context/AppsContext.tsx",
@@ -5597,7 +5574,7 @@
       "label": "AppsDataContext",
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "appsdatacontext",
       "source_file": "src/context/AppsContext.tsx",
@@ -5608,11 +5585,55 @@
       "label": "errors.ts",
       "_origin": "ast",
       "community": 29,
-      "community_name": "AppsContext.tsx",
+      "community_name": "AppSettingsDialog.tsx",
       "file_type": "code",
       "norm_label": "errors.ts",
       "source_file": "src/lib/errors.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "src_services_settings",
+      "label": "services/settings.ts",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "services/settings.ts",
+      "source_file": "src/services/settings.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_types_app",
+      "label": "app.ts",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "code",
+      "norm_label": "app.ts",
+      "source_file": "src/types/app.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_react_dom",
+      "label": "react-dom",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "concept",
+      "norm_label": "react-dom",
+      "source_file": "package.json",
+      "source_location": "L20"
+    },
+    {
+      "id": "ref_sonner",
+      "label": "sonner",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "AppSettingsDialog.tsx",
+      "file_type": "concept",
+      "norm_label": "sonner",
+      "source_file": "package.json",
+      "source_location": "L21"
     },
     {
       "id": "package",
@@ -5989,17 +6010,6 @@
       "source_location": "L14"
     },
     {
-      "id": "ref_react_dom",
-      "label": "react-dom",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "react-dom",
-      "source_file": "package.json",
-      "source_location": "L20"
-    },
-    {
       "id": "ref_tailwind_merge",
       "label": "tailwind-merge",
       "_origin": "ast",
@@ -6053,6 +6063,17 @@
       "norm_label": "@tauri-apps/cli",
       "source_file": "package.json",
       "source_location": "L26"
+    },
+    {
+      "id": "ref_tauri_apps_plugin_dialog",
+      "label": "@tauri-apps/plugin-dialog",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "package.json",
+      "file_type": "concept",
+      "norm_label": "@tauri-apps/plugin-dialog",
+      "source_file": "package.json",
+      "source_location": "L16"
     },
     {
       "id": "ref_types_react",
@@ -7371,6 +7392,17 @@
       "source_location": "L49"
     },
     {
+      "id": "write",
+      "label": "Write",
+      "_origin": "ast",
+      "community": 31,
+      "community_name": "sources.rs",
+      "file_type": "code",
+      "norm_label": "write",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "kg_learning_learning_2026_004_8508_rustcover_was_renamed_paplay_cli_paplay_id_com_pap",
       "label": "learning-2026-004-8508-rustcover-was-renamed-paplay-cli-paplay-id-com-pap.md",
       "_origin": "ast",
@@ -7435,15 +7467,37 @@
       "source_location": "L1"
     },
     {
-      "id": "src_components_layout_footer_footer",
-      "label": "Footer",
+      "id": "src_components_install_dropzone",
+      "label": "DropZone.tsx",
       "_origin": "ast",
       "community": 33,
       "community_name": "useI18n",
       "file_type": "code",
-      "norm_label": "footer",
-      "source_file": "src/components/layout/Footer.tsx",
-      "source_location": "L11"
+      "norm_label": "dropzone.tsx",
+      "source_file": "src/components/install/DropZone.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_install_installpage",
+      "label": "InstallPage.tsx",
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "useI18n",
+      "file_type": "code",
+      "norm_label": "installpage.tsx",
+      "source_file": "src/components/install/InstallPage.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_layout_page",
+      "label": "Page.tsx",
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "useI18n",
+      "file_type": "code",
+      "norm_label": "page.tsx",
+      "source_file": "src/components/layout/Page.tsx",
+      "source_location": "L1"
     },
     {
       "id": "src_components_layout_sidebar_sidebar",
@@ -7455,17 +7509,6 @@
       "norm_label": "sidebar",
       "source_file": "src/components/layout/Sidebar.tsx",
       "source_location": "L19"
-    },
-    {
-      "id": "src_components_library_appdetailpage",
-      "label": "AppDetailPage.tsx",
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "useI18n",
-      "file_type": "code",
-      "norm_label": "appdetailpage.tsx",
-      "source_file": "src/components/library/AppDetailPage.tsx",
-      "source_location": "L1"
     },
     {
       "id": "src_components_library_librarypage",
@@ -7490,28 +7533,6 @@
       "source_location": "L52"
     },
     {
-      "id": "src_context_appmenucontext",
-      "label": "AppMenuContext.tsx",
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "useI18n",
-      "file_type": "code",
-      "norm_label": "appmenucontext.tsx",
-      "source_file": "src/context/AppMenuContext.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_context_appmenucontext_appmenucontext",
-      "label": "AppMenuContext",
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "useI18n",
-      "file_type": "code",
-      "norm_label": "appmenucontext",
-      "source_file": "src/context/AppMenuContext.tsx",
-      "source_location": "L12"
-    },
-    {
       "id": "src_lib_view",
       "label": "view.ts",
       "_origin": "ast",
@@ -7531,6 +7552,17 @@
       "file_type": "code",
       "norm_label": "main.tsx",
       "source_file": "src/main.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_services_files",
+      "label": "files.ts",
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "useI18n",
+      "file_type": "code",
+      "norm_label": "files.ts",
+      "source_file": "src/services/files.ts",
       "source_location": "L1"
     },
     {
@@ -7646,39 +7678,6 @@
       "source_location": "L6"
     },
     {
-      "id": "src_components_settings_generalsettingssection",
-      "label": "GeneralSettingsSection.tsx",
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "generalsettingssection.tsx",
-      "source_file": "src/components/settings/GeneralSettingsSection.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_components_settings_settingspage",
-      "label": "SettingsPage.tsx",
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "settingspage.tsx",
-      "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_components_settings_settingspage_tabs",
-      "label": "tabs",
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "tabs",
-      "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L16"
-    },
-    {
       "id": "src_i18n_index",
       "label": "i18n/index.tsx",
       "_origin": "ast",
@@ -7721,50 +7720,6 @@
       "norm_label": "messages",
       "source_file": "src/i18n/index.tsx",
       "source_location": "L15"
-    },
-    {
-      "id": "src_lib_platform",
-      "label": "platform.ts",
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "platform.ts",
-      "source_file": "src/lib/platform.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_lib_platform_ismac",
-      "label": "isMac",
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "ismac",
-      "source_file": "src/lib/platform.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_lib_platform_mod",
-      "label": "mod",
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "mod",
-      "source_file": "src/lib/platform.ts",
-      "source_location": "L2"
-    },
-    {
-      "id": "src_services_settings",
-      "label": "services/settings.ts",
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "i18n/index.tsx",
-      "file_type": "code",
-      "norm_label": "services/settings.ts",
-      "source_file": "src/services/settings.ts",
-      "source_location": "L1"
     },
     {
       "id": "src_components_library_appavatar",
@@ -7874,6 +7829,39 @@
       "norm_label": "watch out",
       "source_file": ".kg/learning/learning-2026-010-a4e0-paplay-right-click-native-webview-menu-is-hidden-i.md",
       "source_location": "L23"
+    },
+    {
+      "id": "src_components_library_appdetailpage",
+      "label": "AppDetailPage.tsx",
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "AppDetailPage.tsx",
+      "file_type": "code",
+      "norm_label": "appdetailpage.tsx",
+      "source_file": "src/components/library/AppDetailPage.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_context_appmenucontext",
+      "label": "AppMenuContext.tsx",
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "AppDetailPage.tsx",
+      "file_type": "code",
+      "norm_label": "appmenucontext.tsx",
+      "source_file": "src/context/AppMenuContext.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_context_appmenucontext_appmenucontext",
+      "label": "AppMenuContext",
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "AppDetailPage.tsx",
+      "file_type": "code",
+      "norm_label": "appmenucontext",
+      "source_file": "src/context/AppMenuContext.tsx",
+      "source_location": "L12"
     },
     {
       "id": "kg_skills_ls_cat_kglearning_grep",
@@ -8030,7 +8018,7 @@
       "file_type": "code",
       "norm_label": "add_source()",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L423"
+      "source_location": "L399"
     },
     {
       "id": "src_tauri_src_lib_app_icon",
@@ -8063,7 +8051,7 @@
       "file_type": "code",
       "norm_label": "app_in_dest_rejects_paths_outside_the_install_folder()",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L568"
+      "source_location": "L543"
     },
     {
       "id": "src_tauri_src_lib_app_version",
@@ -8129,7 +8117,7 @@
       "file_type": "code",
       "norm_label": "base64_matches_rfc4648()",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L561"
+      "source_location": "L536"
     },
     {
       "id": "src_tauri_src_lib_blocking",
@@ -8151,7 +8139,7 @@
       "file_type": "code",
       "norm_label": "cancel_source_download()",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L487"
+      "source_location": "L463"
     },
     {
       "id": "src_tauri_src_lib_config_path",
@@ -8184,7 +8172,7 @@
       "file_type": "code",
       "norm_label": "download_source_app()",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L453"
+      "source_location": "L429"
     },
     {
       "id": "src_tauri_src_lib_downloadprogress",
@@ -8206,7 +8194,7 @@
       "file_type": "code",
       "norm_label": "downloads_dir()",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L446"
+      "source_location": "L422"
     },
     {
       "id": "src_tauri_src_lib_fetch_source",
@@ -8217,7 +8205,7 @@
       "file_type": "code",
       "norm_label": "fetch_source()",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L436"
+      "source_location": "L412"
     },
     {
       "id": "src_tauri_src_lib_get_app_settings",
@@ -8305,7 +8293,7 @@
       "file_type": "code",
       "norm_label": "installed_app_at_reads_a_direct_child_and_rejects_other_paths()",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L576"
+      "source_location": "L551"
     },
     {
       "id": "src_tauri_src_lib_installedapp",
@@ -8393,7 +8381,7 @@
       "file_type": "code",
       "norm_label": "list_sources()",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L418"
+      "source_location": "L394"
     },
     {
       "id": "src_tauri_src_lib_load_app_config",
@@ -8426,7 +8414,7 @@
       "file_type": "code",
       "norm_label": "remove_source()",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L428"
+      "source_location": "L404"
     },
     {
       "id": "src_tauri_src_lib_rs_appsettings",
@@ -8558,7 +8546,7 @@
       "file_type": "code",
       "norm_label": "run()",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L493"
+      "source_location": "L469"
     },
     {
       "id": "src_tauri_src_lib_save_app_config",
@@ -8581,17 +8569,6 @@
       "norm_label": "set_app_settings()",
       "source_file": "src-tauri/src/lib.rs",
       "source_location": "L349"
-    },
-    {
-      "id": "src_tauri_src_lib_set_dock_icon",
-      "label": "set_dock_icon()",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "lib.rs",
-      "file_type": "code",
-      "norm_label": "set_dock_icon()",
-      "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L395"
     },
     {
       "id": "src_tauri_src_lib_set_install_dir",
@@ -8624,7 +8601,7 @@
       "file_type": "code",
       "norm_label": "write_test_app()",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L544"
+      "source_location": "L519"
     },
     {
       "id": "state",
@@ -8754,18 +8731,7 @@
       "file_type": "code",
       "norm_label": "themecontext",
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L13"
-    },
-    {
-      "id": "ref_sonner",
-      "label": "sonner",
-      "_origin": "ast",
-      "community": 41,
-      "community_name": "AppearanceSettingsSection.tsx",
-      "file_type": "concept",
-      "norm_label": "sonner",
-      "source_file": "package.json",
-      "source_location": "L21"
+      "source_location": "L12"
     },
     {
       "id": "src_components_icons_index",
@@ -8779,26 +8745,26 @@
       "source_location": "L1"
     },
     {
-      "id": "src_components_install_filerow",
-      "label": "FileRow.tsx",
+      "id": "src_components_install_installprogress",
+      "label": "InstallProgress.tsx",
       "_origin": "ast",
       "community": 42,
       "community_name": "icons/index.tsx",
       "file_type": "code",
-      "norm_label": "filerow.tsx",
-      "source_file": "src/components/install/FileRow.tsx",
+      "norm_label": "installprogress.tsx",
+      "source_file": "src/components/install/InstallProgress.tsx",
       "source_location": "L1"
     },
     {
-      "id": "src_components_install_ipacard",
-      "label": "IpaCard.tsx",
+      "id": "src_components_install_installprogress_step_labels",
+      "label": "STEP_LABELS",
       "_origin": "ast",
       "community": 42,
       "community_name": "icons/index.tsx",
       "file_type": "code",
-      "norm_label": "ipacard.tsx",
-      "source_file": "src/components/install/IpaCard.tsx",
-      "source_location": "L1"
+      "norm_label": "step_labels",
+      "source_file": "src/components/install/InstallProgress.tsx",
+      "source_location": "L9"
     },
     {
       "id": "src_components_layout_footer",
@@ -8812,6 +8778,17 @@
       "source_location": "L1"
     },
     {
+      "id": "src_components_layout_footer_footer",
+      "label": "Footer",
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "footer",
+      "source_file": "src/components/layout/Footer.tsx",
+      "source_location": "L11"
+    },
+    {
       "id": "src_components_layout_sidebar",
       "label": "Sidebar.tsx",
       "_origin": "ast",
@@ -8821,6 +8798,28 @@
       "norm_label": "sidebar.tsx",
       "source_file": "src/components/layout/Sidebar.tsx",
       "source_location": "L1"
+    },
+    {
+      "id": "src_components_settings_settingspage",
+      "label": "SettingsPage.tsx",
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "settingspage.tsx",
+      "source_file": "src/components/settings/SettingsPage.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_settings_settingspage_tabs",
+      "label": "tabs",
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "tabs",
+      "source_file": "src/components/settings/SettingsPage.tsx",
+      "source_location": "L17"
     },
     {
       "id": "src_components_sidebar_sidebarsection",
@@ -8854,6 +8853,39 @@
       "norm_label": "iconbutton",
       "source_file": "src/components/ui/index.tsx",
       "source_location": "L48"
+    },
+    {
+      "id": "src_lib_platform",
+      "label": "platform.ts",
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "platform.ts",
+      "source_file": "src/lib/platform.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_platform_ismac",
+      "label": "isMac",
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "ismac",
+      "source_file": "src/lib/platform.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_platform_mod",
+      "label": "mod",
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "icons/index.tsx",
+      "file_type": "code",
+      "norm_label": "mod",
+      "source_file": "src/lib/platform.ts",
+      "source_location": "L2"
     },
     {
       "id": "kg_learning_learning_2026_014_c7cf_blurry_pinedrama_video_with_devicemodel_default_th",
@@ -9352,81 +9384,194 @@
       "source_location": "L94"
     },
     {
-      "id": "src_components_install_dropzone",
-      "label": "DropZone.tsx",
+      "id": "agents_skills_knowledge_graph_skill",
+      "label": ".agents/skills/knowledge-graph/SKILL.md",
       "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "dropzone.tsx",
-      "source_file": "src/components/install/DropZone.tsx",
+      "community": 46,
+      "community_name": "knowledge-graph (`kg`)",
+      "file_type": "document",
+      "frontmatter": {
+        "name": "knowledge-graph",
+        "description": "Memory of what proved correct in conversations with the user (kg CLI) \u2014 Markdown notes of verified facts, corrections, decisions, preferences, working approaches, fixes and gotchas. Use BEFORE answering from memory or starting a task, to find what was already settled; and AFTER the user corrects or confirms something, to save it."
+      },
+      "node_kind": "page",
+      "norm_label": ".agents/skills/knowledge-graph/skill.md",
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
       "source_location": "L1"
     },
     {
-      "id": "src_components_install_installpage",
-      "label": "InstallPage.tsx",
+      "id": "agents_skills_knowledge_graph_skill_after_changing_code",
+      "label": "After changing code",
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "knowledge-graph (`kg`)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "after changing code",
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L125"
+    },
+    {
+      "id": "agents_skills_knowledge_graph_skill_before_answering_check_what_is_already_known",
+      "label": "Before answering \u2014 check what is already known",
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "knowledge-graph (`kg`)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "before answering \u2014 check what is already known",
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L11"
+    },
+    {
+      "id": "agents_skills_knowledge_graph_skill_code_map_kg_code_when_tree_sitter_is_installed",
+      "label": "Code map (`kg code`, when tree-sitter is installed)",
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "knowledge-graph (`kg`)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "code map (`kg code`, when tree-sitter is installed)",
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L111"
+    },
+    {
+      "id": "agents_skills_knowledge_graph_skill_during_the_conversation_save_what_proved_correct",
+      "label": "During the conversation \u2014 save what proved correct",
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "knowledge-graph (`kg`)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "during the conversation \u2014 save what proved correct",
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L31"
+    },
+    {
+      "id": "agents_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "label": "knowledge-graph (`kg`)",
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "knowledge-graph (`kg`)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "knowledge-graph (`kg`)",
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L7"
+    },
+    {
+      "id": "agents_skills_knowledge_graph_skill_quality_you_verify_approve_and_rate_notes_yourself",
+      "label": "Quality \u2014 you verify, approve and rate notes yourself",
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "knowledge-graph (`kg`)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "quality \u2014 you verify, approve and rate notes yourself",
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L88"
+    },
+    {
+      "id": "agents_skills_knowledge_graph_skill_rules",
+      "label": "Rules",
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "knowledge-graph (`kg`)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "rules",
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L139"
+    },
+    {
+      "id": "agents_skills_knowledge_graph_skill_skills_the_steps_that_worked_for_a_job_kept_only_on_the_user_s_yes",
+      "label": "Skills \u2014 the steps that worked for a job, kept only on the user's yes",
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "knowledge-graph (`kg`)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "skills \u2014 the steps that worked for a job, kept only on the user's yes",
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L100"
+    },
+    {
+      "id": "src_components_install_filerow",
+      "label": "FileRow.tsx",
       "_origin": "ast",
       "community": 47,
-      "community_name": "InstallPage.tsx",
+      "community_name": "IpaCard.tsx",
       "file_type": "code",
-      "norm_label": "installpage.tsx",
-      "source_file": "src/components/install/InstallPage.tsx",
+      "norm_label": "filerow.tsx",
+      "source_file": "src/components/install/FileRow.tsx",
       "source_location": "L1"
     },
     {
-      "id": "src_components_install_installprogress",
-      "label": "InstallProgress.tsx",
+      "id": "src_components_install_ipacard",
+      "label": "IpaCard.tsx",
       "_origin": "ast",
       "community": 47,
-      "community_name": "InstallPage.tsx",
+      "community_name": "IpaCard.tsx",
       "file_type": "code",
-      "norm_label": "installprogress.tsx",
-      "source_file": "src/components/install/InstallProgress.tsx",
+      "norm_label": "ipacard.tsx",
+      "source_file": "src/components/install/IpaCard.tsx",
       "source_location": "L1"
     },
     {
-      "id": "src_components_install_installprogress_step_labels",
-      "label": "STEP_LABELS",
+      "id": "env_var_kg_init_managed",
+      "label": "KG_INIT_MANAGED",
       "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
+      "community": 48,
+      "community_name": "knowledge-graph",
       "file_type": "code",
-      "norm_label": "step_labels",
-      "source_file": "src/components/install/InstallProgress.tsx",
-      "source_location": "L9"
-    },
-    {
-      "id": "src_components_layout_page",
-      "label": "Page.tsx",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "code",
-      "norm_label": "page.tsx",
-      "source_file": "src/components/layout/Page.tsx",
+      "metadata": {
+        "mcp_kind": "env_var"
+      },
+      "norm_label": "kg_init_managed",
+      "source_file": ".mcp.json",
       "source_location": "L1"
     },
     {
-      "id": "src_services_files",
-      "label": "files.ts",
+      "id": "mcp",
+      "label": ".mcp.json",
       "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
+      "community": 48,
+      "community_name": "knowledge-graph",
       "file_type": "code",
-      "norm_label": "files.ts",
-      "source_file": "src/services/files.ts",
+      "metadata": {
+        "mcp_kind": "mcp_config_file"
+      },
+      "norm_label": ".mcp.json",
+      "source_file": ".mcp.json",
       "source_location": "L1"
     },
     {
-      "id": "ref_tauri_apps_plugin_dialog",
-      "label": "@tauri-apps/plugin-dialog",
+      "id": "mcp_command_kg",
+      "label": "kg",
       "_origin": "ast",
-      "community": 47,
-      "community_name": "InstallPage.tsx",
-      "file_type": "concept",
-      "norm_label": "@tauri-apps/plugin-dialog",
-      "source_file": "package.json",
-      "source_location": "L16"
+      "community": 48,
+      "community_name": "knowledge-graph",
+      "file_type": "code",
+      "metadata": {
+        "mcp_kind": "mcp_command"
+      },
+      "norm_label": "kg",
+      "source_file": ".mcp.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "mcp_mcp_server_knowledge_graph",
+      "label": "knowledge-graph",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "knowledge-graph",
+      "file_type": "code",
+      "metadata": {
+        "mcp_kind": "mcp_server"
+      },
+      "norm_label": "knowledge-graph",
+      "source_file": ".mcp.json",
+      "source_location": "L1"
     },
     {
       "id": "readme",
@@ -9499,6 +9644,18 @@
       "norm_label": "keymapping and ipa sources",
       "source_file": "README.md",
       "source_location": "L154"
+    },
+    {
+      "id": "readme_knowledge_base_kg",
+      "label": "Knowledge base (kg)",
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "PaPlay",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "knowledge base (kg)",
+      "source_file": "README.md",
+      "source_location": "L185"
     },
     {
       "id": "readme_paplay",
@@ -11569,7 +11726,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L284",
+      "source_location": "L283",
       "weight": 1.0
     },
     {
@@ -11581,7 +11738,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L309",
+      "source_location": "L310",
       "weight": 1.0
     },
     {
@@ -11593,7 +11750,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L317",
+      "source_location": "L318",
       "weight": 1.0
     },
     {
@@ -11605,7 +11762,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L320",
+      "source_location": "L321",
       "weight": 1.0
     },
     {
@@ -11617,7 +11774,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L333",
+      "source_location": "L334",
       "weight": 1.0
     },
     {
@@ -11641,7 +11798,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L362",
+      "source_location": "L363",
       "weight": 1.0
     },
     {
@@ -11653,7 +11810,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -11665,7 +11822,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L372",
+      "source_location": "L373",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_library_appsettingsdialog_appsettingsdialog",
+      "target": "src_lib_utils_cn",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/components/library/AppSettingsDialog.tsx",
+      "source_location": "L563",
       "weight": 1.0
     },
     {
@@ -11713,7 +11882,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L197",
+      "source_location": "L196",
       "weight": 1.0
     },
     {
@@ -11725,7 +11894,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L205",
+      "source_location": "L204",
       "weight": 1.0
     },
     {
@@ -11737,7 +11906,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L266",
+      "source_location": "L265",
       "weight": 1.0
     },
     {
@@ -12013,7 +12182,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -12025,7 +12194,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L50",
+      "source_location": "L55",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_settings_settingspage_settingspage",
+      "target": "src_lib_utils_cn",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/components/settings/SettingsPage.tsx",
+      "source_location": "L73",
       "weight": 1.0
     },
     {
@@ -12361,19 +12542,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L31",
-      "weight": 1.0
-    },
-    {
-      "source": "src_context_themecontext_themeprovider",
-      "target": "src_services_settings_setdockicon",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L46",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -14485,7 +14654,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L488",
+      "source_location": "L464",
       "weight": 1.0
     },
     {
@@ -14497,7 +14666,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L459",
+      "source_location": "L435",
       "weight": 1.0
     },
     {
@@ -14509,7 +14678,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L465",
+      "source_location": "L441",
       "weight": 1.0
     },
     {
@@ -14521,7 +14690,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L474",
+      "source_location": "L450",
       "weight": 1.0
     },
     {
@@ -14533,7 +14702,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L441",
+      "source_location": "L417",
       "weight": 1.0
     },
     {
@@ -14545,7 +14714,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L442",
+      "source_location": "L418",
       "weight": 1.0
     },
     {
@@ -14701,7 +14870,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L580",
+      "source_location": "L555",
       "weight": 1.0
     },
     {
@@ -14713,7 +14882,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L582",
+      "source_location": "L557",
       "weight": 1.0
     },
     {
@@ -14797,7 +14966,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L430",
+      "source_location": "L406",
       "weight": 1.0
     },
     {
@@ -14809,7 +14978,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L498",
+      "source_location": "L474",
       "weight": 1.0
     },
     {
@@ -14821,7 +14990,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L509",
+      "source_location": "L485",
       "weight": 1.0
     },
     {
@@ -16553,6 +16722,18 @@
       "weight": 1.0
     },
     {
+      "source": "mcp_mcp_server_knowledge_graph",
+      "target": "mcp_command_kg",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "command",
+      "source_file": ".mcp.json",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
       "source": "src_components_ui_index",
       "target": "src_components_ui_switch",
       "relation": "re_exports",
@@ -17797,7 +17978,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L423",
+      "source_location": "L399",
       "weight": 1.0
     },
     {
@@ -17809,7 +17990,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L423",
+      "source_location": "L399",
       "weight": 1.0
     },
     {
@@ -18013,7 +18194,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L487",
+      "source_location": "L463",
       "weight": 1.0
     },
     {
@@ -18049,7 +18230,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L453",
+      "source_location": "L429",
       "weight": 1.0
     },
     {
@@ -18061,7 +18242,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L453",
+      "source_location": "L429",
       "weight": 1.0
     },
     {
@@ -18073,7 +18254,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L453",
+      "source_location": "L429",
       "weight": 1.0
     },
     {
@@ -18085,7 +18266,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L446",
+      "source_location": "L422",
       "weight": 1.0
     },
     {
@@ -18097,7 +18278,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L446",
+      "source_location": "L422",
       "weight": 1.0
     },
     {
@@ -18109,7 +18290,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L436",
+      "source_location": "L412",
       "weight": 1.0
     },
     {
@@ -18121,7 +18302,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L436",
+      "source_location": "L412",
       "weight": 1.0
     },
     {
@@ -18133,7 +18314,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L436",
+      "source_location": "L412",
       "weight": 1.0
     },
     {
@@ -18385,7 +18566,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L418",
+      "source_location": "L394",
       "weight": 1.0
     },
     {
@@ -18397,7 +18578,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L418",
+      "source_location": "L394",
       "weight": 1.0
     },
     {
@@ -18421,7 +18602,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L428",
+      "source_location": "L404",
       "weight": 1.0
     },
     {
@@ -18433,7 +18614,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L428",
+      "source_location": "L404",
       "weight": 1.0
     },
     {
@@ -18445,7 +18626,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L428",
+      "source_location": "L404",
       "weight": 1.0
     },
     {
@@ -18482,18 +18663,6 @@
       "context": "generic_arg",
       "source_file": "src-tauri/src/lib.rs",
       "source_location": "L349",
-      "weight": 1.0
-    },
-    {
-      "source": "src_tauri_src_lib_set_dock_icon",
-      "target": "src_tauri_src_lib_rs_string",
-      "relation": "references",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "generic_arg",
-      "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L395",
       "weight": 1.0
     },
     {
@@ -20790,6 +20959,18 @@
     },
     {
       "source": "src_components_library_appsettingsdialog",
+      "target": "src_components_icons_index_chevrondownicon",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/library/AppSettingsDialog.tsx",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_library_appsettingsdialog",
       "target": "src_components_icons_index_plusicon",
       "relation": "imports",
       "_origin": "ast",
@@ -21678,18 +21859,6 @@
     },
     {
       "source": "src_components_settings_settingspage",
-      "target": "src_components_icons_index_foldericon",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L2",
-      "weight": 1.0
-    },
-    {
-      "source": "src_components_settings_settingspage",
       "target": "src_components_ui_button_button",
       "relation": "imports",
       "_origin": "ast",
@@ -21774,7 +21943,7 @@
     },
     {
       "source": "src_components_settings_settingspage",
-      "target": "src_lib_platform_mod",
+      "target": "src_lib_platform_ismac",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -21794,6 +21963,18 @@
       "context": "import",
       "source_file": "src/components/settings/SettingsPage.tsx",
       "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_settings_settingspage",
+      "target": "src_lib_utils_cn",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/settings/SettingsPage.tsx",
+      "source_location": "L9",
       "weight": 1.0
     },
     {
@@ -22298,18 +22479,6 @@
       "context": "import",
       "source_file": "src/context/AppsContext.tsx",
       "source_location": "L15",
-      "weight": 1.0
-    },
-    {
-      "source": "src_context_themecontext",
-      "target": "src_services_settings_setdockicon",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L2",
       "weight": 1.0
     },
     {
@@ -24282,6 +24451,18 @@
       "weight": 1.0
     },
     {
+      "source": "src_components_settings_settingspage",
+      "target": "src_lib_utils",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/settings/SettingsPage.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
       "source": "src_components_sidebar_sidebarsection",
       "target": "ref_react",
       "relation": "imports_from",
@@ -24886,18 +25067,6 @@
       "weight": 1.0
     },
     {
-      "source": "src_context_themecontext",
-      "target": "src_services_settings",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L2",
-      "weight": 1.0
-    },
-    {
       "source": "src_i18n_en_index",
       "target": "src_i18n_en_common",
       "relation": "imports_from",
@@ -25380,7 +25549,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L541",
+      "source_location": "L516",
       "weight": 1.0
     },
     {
@@ -26472,7 +26641,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L487",
+      "source_location": "L463",
       "weight": 1.0
     },
     {
@@ -26496,7 +26665,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L453",
+      "source_location": "L429",
       "weight": 1.0
     },
     {
@@ -26508,7 +26677,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L453",
+      "source_location": "L429",
       "weight": 1.0
     },
     {
@@ -26520,7 +26689,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L446",
+      "source_location": "L422",
       "weight": 1.0
     },
     {
@@ -26532,7 +26701,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L436",
+      "source_location": "L412",
       "weight": 1.0
     },
     {
@@ -26688,7 +26857,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L428",
+      "source_location": "L404",
       "weight": 1.0
     },
     {
@@ -26737,18 +26906,6 @@
       "context": "parameter_type",
       "source_file": "src-tauri/src/lib.rs",
       "source_location": "L349",
-      "weight": 1.0
-    },
-    {
-      "source": "src_tauri_src_lib_set_dock_icon",
-      "target": "apphandle",
-      "relation": "references",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "parameter_type",
-      "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L395",
       "weight": 1.0
     },
     {
@@ -26808,7 +26965,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L544",
+      "source_location": "L519",
       "weight": 1.0
     },
     {
@@ -28380,7 +28537,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L423",
+      "source_location": "L399",
       "weight": 1.0
     },
     {
@@ -28464,7 +28621,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L453",
+      "source_location": "L429",
       "weight": 1.0
     },
     {
@@ -28476,7 +28633,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L446",
+      "source_location": "L422",
       "weight": 1.0
     },
     {
@@ -28488,7 +28645,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L436",
+      "source_location": "L412",
       "weight": 1.0
     },
     {
@@ -28608,7 +28765,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L418",
+      "source_location": "L394",
       "weight": 1.0
     },
     {
@@ -28644,7 +28801,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L428",
+      "source_location": "L404",
       "weight": 1.0
     },
     {
@@ -28669,18 +28826,6 @@
       "context": "return_type",
       "source_file": "src-tauri/src/lib.rs",
       "source_location": "L349",
-      "weight": 1.0
-    },
-    {
-      "source": "src_tauri_src_lib_set_dock_icon",
-      "target": "src_tauri_src_lib_rs_result",
-      "relation": "references",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "return_type",
-      "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L395",
       "weight": 1.0
     },
     {
@@ -29522,6 +29667,94 @@
       "weight": 1.0
     },
     {
+      "source": "agents_skills_knowledge_graph_skill",
+      "target": "agents_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "agents_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "target": "agents_skills_knowledge_graph_skill_skills_the_steps_that_worked_for_a_job_kept_only_on_the_user_s_yes",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L100",
+      "weight": 1.0
+    },
+    {
+      "source": "agents_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "target": "agents_skills_knowledge_graph_skill_before_answering_check_what_is_already_known",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "agents_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "target": "agents_skills_knowledge_graph_skill_code_map_kg_code_when_tree_sitter_is_installed",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L111",
+      "weight": 1.0
+    },
+    {
+      "source": "agents_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "target": "agents_skills_knowledge_graph_skill_after_changing_code",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L125",
+      "weight": 1.0
+    },
+    {
+      "source": "agents_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "target": "agents_skills_knowledge_graph_skill_rules",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L139",
+      "weight": 1.0
+    },
+    {
+      "source": "agents_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "target": "agents_skills_knowledge_graph_skill_during_the_conversation_save_what_proved_correct",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "agents_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "target": "agents_skills_knowledge_graph_skill_quality_you_verify_approve_and_rate_notes_yourself",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".agents/skills/knowledge-graph/SKILL.md",
+      "source_location": "L88",
+      "weight": 1.0
+    },
+    {
       "source": "claude",
       "target": "claude_rule_force",
       "relation": "contains",
@@ -29551,62 +29784,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L6",
-      "weight": 1.0
-    },
-    {
-      "source": "claude_skills_knowledge_graph_skill_knowledge_graph_kg",
-      "target": "claude_skills_knowledge_graph_skill_before_answering_check_what_is_already_known",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "claude_skills_knowledge_graph_skill_knowledge_graph_kg",
-      "target": "claude_skills_knowledge_graph_skill_after_changing_code",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L113",
-      "weight": 1.0
-    },
-    {
-      "source": "claude_skills_knowledge_graph_skill_knowledge_graph_kg",
-      "target": "claude_skills_knowledge_graph_skill_rules",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L127",
-      "weight": 1.0
-    },
-    {
-      "source": "claude_skills_knowledge_graph_skill_knowledge_graph_kg",
-      "target": "claude_skills_knowledge_graph_skill_during_the_conversation_save_what_proved_correct",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L21",
-      "weight": 1.0
-    },
-    {
-      "source": "claude_skills_knowledge_graph_skill_knowledge_graph_kg",
-      "target": "claude_skills_knowledge_graph_skill_quality_you_verify_approve_and_rate_notes_yourself",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L76",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
@@ -29617,7 +29795,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L88",
+      "source_location": "L100",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "target": "claude_skills_knowledge_graph_skill_before_answering_check_what_is_already_known",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".claude/skills/knowledge-graph/SKILL.md",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -29628,7 +29817,51 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": ".claude/skills/knowledge-graph/SKILL.md",
-      "source_location": "L99",
+      "source_location": "L111",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "target": "claude_skills_knowledge_graph_skill_after_changing_code",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".claude/skills/knowledge-graph/SKILL.md",
+      "source_location": "L125",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "target": "claude_skills_knowledge_graph_skill_rules",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".claude/skills/knowledge-graph/SKILL.md",
+      "source_location": "L139",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "target": "claude_skills_knowledge_graph_skill_during_the_conversation_save_what_proved_correct",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".claude/skills/knowledge-graph/SKILL.md",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_skills_knowledge_graph_skill_knowledge_graph_kg",
+      "target": "claude_skills_knowledge_graph_skill_quality_you_verify_approve_and_rate_notes_yourself",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".claude/skills/knowledge-graph/SKILL.md",
+      "source_location": "L88",
       "weight": 1.0
     },
     {
@@ -31051,6 +31284,17 @@
       "weight": 1.0
     },
     {
+      "source": "mcp",
+      "target": "mcp_mcp_server_knowledge_graph",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".mcp.json",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
       "source": "package",
       "target": "package_dependencies",
       "relation": "contains",
@@ -31466,6 +31710,17 @@
       "confidence_score": 1.0,
       "source_file": "README.md",
       "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "readme_paplay",
+      "target": "readme_knowledge_base_kg",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "README.md",
+      "source_location": "L185",
       "weight": 1.0
     },
     {
@@ -32180,7 +32435,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/library/AppSettingsDialog.tsx",
-      "source_location": "L283",
+      "source_location": "L282",
       "weight": 1.0
     },
     {
@@ -32378,7 +32633,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -32389,7 +32644,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -32400,7 +32655,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0
     },
     {
@@ -32411,7 +32666,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -32994,7 +33249,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L13",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -33005,7 +33260,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L15",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -33016,7 +33271,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L24",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -33027,7 +33282,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L28",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -33038,7 +33293,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L4",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -33049,7 +33304,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L6",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -33060,7 +33315,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L68",
+      "source_location": "L65",
       "weight": 1.0
     },
     {
@@ -33798,17 +34053,6 @@
       "confidence_score": 1.0,
       "source_file": "src/services/settings.ts",
       "source_location": "L13",
-      "weight": 1.0
-    },
-    {
-      "source": "src_services_settings",
-      "target": "src_services_settings_setdockicon",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/services/settings.ts",
-      "source_location": "L17",
       "weight": 1.0
     },
     {
@@ -35353,24 +35597,13 @@
     },
     {
       "source": "src_tauri_src_lib",
-      "target": "src_tauri_src_lib_set_dock_icon",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L395",
-      "weight": 1.0
-    },
-    {
-      "source": "src_tauri_src_lib",
       "target": "src_tauri_src_lib_list_sources",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L418",
+      "source_location": "L394",
       "weight": 1.0
     },
     {
@@ -35381,7 +35614,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L423",
+      "source_location": "L399",
       "weight": 1.0
     },
     {
@@ -35392,7 +35625,40 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L428",
+      "source_location": "L404",
+      "weight": 1.0
+    },
+    {
+      "source": "src_tauri_src_lib",
+      "target": "src_tauri_src_lib_fetch_source",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src-tauri/src/lib.rs",
+      "source_location": "L412",
+      "weight": 1.0
+    },
+    {
+      "source": "src_tauri_src_lib",
+      "target": "src_tauri_src_lib_downloads_dir",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src-tauri/src/lib.rs",
+      "source_location": "L422",
+      "weight": 1.0
+    },
+    {
+      "source": "src_tauri_src_lib",
+      "target": "src_tauri_src_lib_download_source_app",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src-tauri/src/lib.rs",
+      "source_location": "L429",
       "weight": 1.0
     },
     {
@@ -35408,46 +35674,13 @@
     },
     {
       "source": "src_tauri_src_lib",
-      "target": "src_tauri_src_lib_fetch_source",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L436",
-      "weight": 1.0
-    },
-    {
-      "source": "src_tauri_src_lib",
-      "target": "src_tauri_src_lib_downloads_dir",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L446",
-      "weight": 1.0
-    },
-    {
-      "source": "src_tauri_src_lib",
-      "target": "src_tauri_src_lib_download_source_app",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L453",
-      "weight": 1.0
-    },
-    {
-      "source": "src_tauri_src_lib",
       "target": "src_tauri_src_lib_cancel_source_download",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L487",
+      "source_location": "L463",
       "weight": 1.0
     },
     {
@@ -35458,7 +35691,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L493",
+      "source_location": "L469",
       "weight": 1.0
     },
     {
@@ -35469,7 +35702,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L544",
+      "source_location": "L519",
       "weight": 1.0
     },
     {
@@ -35480,7 +35713,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L561",
+      "source_location": "L536",
       "weight": 1.0
     },
     {
@@ -35491,7 +35724,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L568",
+      "source_location": "L543",
       "weight": 1.0
     },
     {
@@ -35502,7 +35735,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L576",
+      "source_location": "L551",
       "weight": 1.0
     },
     {
@@ -37871,6 +38104,17 @@
       "weight": 1.0
     },
     {
+      "source": "mcp_mcp_server_knowledge_graph",
+      "target": "env_var_kg_init_managed",
+      "relation": "requires_env",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".mcp.json",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
       "source": "src_app_appcontent",
       "target": "src_services_files_isipa",
       "relation": "indirect_call",
@@ -37891,7 +38135,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "src/context/ThemeContext.tsx",
-      "source_location": "L29",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -38035,7 +38279,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L17",
+      "source_location": "L18",
       "weight": 1.0
     },
     {
@@ -38047,7 +38291,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -38059,10 +38303,10 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "src/components/settings/SettingsPage.tsx",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "6c17a7367a9d22d8f0ed692ec09517ec4c425efb"
+  "built_at_commit": "b1f0c3f82456dbee3d8011e8d76d4b38cc8650e5"
 }

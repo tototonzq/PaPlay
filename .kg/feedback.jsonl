@@ -26,3 +26,4 @@
 {"id":"LEARNING-2026-006-D685","verdict":"useful","note":"AppContent source confirmed Settings overlays the still-mounted install view. The Settings layout change preserved that integration.","at":"2026-12-12T18:01:19.698Z"}
 {"id":"LEARNING-2026-012-53BB","verdict":"useful","note":"The latest update helped verify that orientation controls window locking, while device mode and custom dimensions govern starting size. Kept these settings independent in the grouped UI.","at":"2026-12-13T06:46:09.911Z"}
 {"id":"LEARNING-2026-016-C7DC","verdict":"useful","note":"pointed to ThemeProvider -> setDockIcon -> set_dock_icon chain for the revert","at":"2026-12-15T01:57:08.322Z"}
+{"id":"LEARNING-2026-026-B3E7","verdict":"useful","at":"2026-12-15T02:05:05.422Z"}
