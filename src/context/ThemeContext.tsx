@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { setDockIcon } from "../services/settings";
 
 export type ThemeMode = "system" | "light" | "dark";
 
@@ -42,8 +41,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
-    // Cosmetic only, and rejects outside Tauri (`npm run dev` in a browser)
-    setDockIcon(resolvedTheme === "dark").catch(() => {});
   }, [resolvedTheme]);
 
   const value = useMemo<ThemeContextValue>(

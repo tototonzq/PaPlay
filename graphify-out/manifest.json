@@ -1,8 +1,8 @@
 {
   "README.md": {
-    "mtime": 1796992637.137901,
-    "seen": 1796993163.7574651,
-    "ast_hash": "09d100e2cceaebe324b281d7816b868e",
+    "mtime": 1797079615.0344777,
+    "seen": 1797299826.873769,
+    "ast_hash": "2dbd913e12e339548889181811a77c80",
     "semantic_hash": ""
   },
   ".claude/settings.local.json": {
@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "src-tauri/Cargo.toml": {
-    "mtime": 1796982958.6440544,
-    "seen": 1796984458.461329,
-    "ast_hash": "32e20a9e60a6e4605024531ba89c242a",
+    "mtime": 1797299801.9822,
+    "seen": 1797299826.873719,
+    "ast_hash": "686b3d68371f7b0aacb1bb566126f08f",
     "semantic_hash": ""
   },
   "src-tauri/build.rs": {
@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/lib.rs": {
-    "mtime": 1796985065.3702185,
-    "seen": 1796986207.546565,
-    "ast_hash": "3e890a9c7043d6bbaf022dd37717c62d",
+    "mtime": 1797299801.9818776,
+    "seen": 1797299826.8737228,
+    "ast_hash": "e9b83c51305b52b12fd52d511eea3854",
     "semantic_hash": ""
   },
   "src-tauri/src/macho.rs": {
@@ -138,27 +138,27 @@
     "semantic_hash": ""
   },
   "src/components/settings/AboutSettingsSection.tsx": {
-    "mtime": 1796452928.5362616,
-    "seen": 1796453078.083765,
-    "ast_hash": "2dc60a1cb11094994ebd1eb8735ba158",
+    "mtime": 1797098458.7670836,
+    "seen": 1797299826.873733,
+    "ast_hash": "c1485f22d70d0bf009feda5e16cabdf0",
     "semantic_hash": ""
   },
   "src/components/settings/AppearanceSettingsSection.tsx": {
-    "mtime": 1796452928.5359888,
-    "seen": 1796453078.083766,
-    "ast_hash": "a8d7832571bdb101f9d516b2f7d694b0",
+    "mtime": 1797098458.766597,
+    "seen": 1797299826.873734,
+    "ast_hash": "0971c553ac7ae43db5688b3d55bd5c91",
     "semantic_hash": ""
   },
   "src/components/settings/GeneralSettingsSection.tsx": {
-    "mtime": 1796452942.6958127,
-    "seen": 1796453078.083766,
-    "ast_hash": "60091f852fc6e56569bf203ab1f4c800",
+    "mtime": 1797098458.7663848,
+    "seen": 1797299826.873734,
+    "ast_hash": "2a2264040a88b4a9533b728efd42c9c2",
     "semantic_hash": ""
   },
   "src/components/settings/SettingsPage.tsx": {
-    "mtime": 1796452928.5356917,
-    "seen": 1796453078.083767,
-    "ast_hash": "a05aac9ded970c1cd86a96c92267f8fa",
+    "mtime": 1797098458.7658691,
+    "seen": 1797299826.873735,
+    "ast_hash": "6ea37b628deae958d902410714674342",
     "semantic_hash": ""
   },
   "src/components/sidebar/SidebarSection.tsx": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "src/context/ThemeContext.tsx": {
-    "mtime": 1796701726.1907022,
-    "seen": 1796701842.400183,
-    "ast_hash": "7ba0ab93bf0b378d0a2c6627a7b15cf2",
+    "mtime": 1797299801.9827025,
+    "seen": 1797299826.873742,
+    "ast_hash": "f352ba76cca9081df7d99cad3f8641f0",
     "semantic_hash": ""
   },
   "src/lib/errors.ts": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "src/services/settings.ts": {
-    "mtime": 1796701724.7781155,
-    "seen": 1796701842.4001951,
-    "ast_hash": "3a903e0bca7f8bb944d5bec07887dd67",
+    "mtime": 1797299801.9828777,
+    "seen": 1797299826.873754,
+    "ast_hash": "46bcecde435ed55e0ec3975ec08a99f8",
     "semantic_hash": ""
   },
   "src/types/app.ts": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   ".claude/skills/knowledge-graph/SKILL.md": {
-    "mtime": 1796410342.488962,
-    "seen": 1796412523.256117,
-    "ast_hash": "3bdc0f4f7c609c137a26883177c6addf",
+    "mtime": 1797299504.6873534,
+    "seen": 1797299826.8737578,
+    "ast_hash": "21b3918a58c398f31af7fe03a23d6a55",
     "semantic_hash": ""
   },
   ".kg/learning/learning-2026-001-ac1d-rustcover-install-pipeline-ipa-to-mac-catalyst-app.md": {
@@ -324,15 +324,15 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796444039.2814465,
-    "seen": 1796444116.8498619,
-    "ast_hash": "14ffacb65ba883af40f889147b73318e",
+    "mtime": 1797299504.6878016,
+    "seen": 1797299826.8737679,
+    "ast_hash": "af17f27f688d5bad62e8f6b3cfefe0bd",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796444033.1485076,
-    "seen": 1796444116.8498619,
-    "ast_hash": "14ffacb65ba883af40f889147b73318e",
+    "mtime": 1797299504.6879582,
+    "seen": 1797299826.8737679,
+    "ast_hash": "af17f27f688d5bad62e8f6b3cfefe0bd",
     "semantic_hash": ""
   },
   "index.html": {
@@ -348,33 +348,33 @@
     "semantic_hash": ""
   },
   "src-tauri/icons/128x128.png": {
-    "mtime": 1796701818.6644125,
-    "seen": 1796701842.4002109,
-    "ast_hash": "34f79c26247490b9b7b9aea3085915d6",
+    "mtime": 1797299802.0043218,
+    "seen": 1797299826.873771,
+    "ast_hash": "616ded6092b88f1703b161228649bf6a",
     "semantic_hash": ""
   },
   "src-tauri/icons/128x128@2x.png": {
-    "mtime": 1796701818.7658722,
-    "seen": 1796701842.4002109,
-    "ast_hash": "1107a0a2be2c3b43344269d3b0292be3",
+    "mtime": 1797299802.0045943,
+    "seen": 1797299826.873771,
+    "ast_hash": "e00b09cb1e6565debf64510014b0c6e9",
     "semantic_hash": ""
   },
   "src-tauri/icons/32x32.png": {
-    "mtime": 1796701818.6431255,
-    "seen": 1796701842.400212,
-    "ast_hash": "6ec5a76baa5f1d73ba599d3458bbf881",
+    "mtime": 1797299802.004801,
+    "seen": 1797299826.8737721,
+    "ast_hash": "a82495c59f689c3528eb76dd912ca05f",
     "semantic_hash": ""
   },
   "src-tauri/icons/64x64.png": {
-    "mtime": 1796701818.6472814,
-    "seen": 1796701842.400212,
-    "ast_hash": "6002864253bc32faf05f4ecc1d4c9823",
+    "mtime": 1797299802.0052311,
+    "seen": 1797299826.8737721,
+    "ast_hash": "9c18d938e610d2ec31e28dd12c8d35b3",
     "semantic_hash": ""
   },
   "src-tauri/icons/icon.png": {
-    "mtime": 1796701819.290333,
-    "seen": 1796701842.400214,
-    "ast_hash": "3c5593a44b3f743e50b040dc3e698ac4",
+    "mtime": 1797299802.00651,
+    "seen": 1797299826.873773,
+    "ast_hash": "c877dda2a3263d8e314e7362d6c6504d",
     "semantic_hash": ""
   },
   ".kg/learning/learning-2026-004-8508-rustcover-was-renamed-paplay-cli-paplay-id-com-pap.md": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "src/components/library/AppSettingsDialog.tsx": {
-    "mtime": 1796992341.5595896,
-    "seen": 1796992380.221177,
-    "ast_hash": "146b3ce9225aa28f90555d7b914bf9e3",
+    "mtime": 1797144258.9941223,
+    "seen": 1797299826.873732,
+    "ast_hash": "8e8c896b155626db556bc0dfdb117182",
     "semantic_hash": ""
   },
   "src-tauri/src/settings.rs": {
@@ -534,9 +534,9 @@
     "semantic_hash": ""
   },
   "src/i18n/en/library.ts": {
-    "mtime": 1796992637.1365693,
-    "seen": 1796993163.75744,
-    "ast_hash": "283fc0dedd343ccb1fc34fb528bbb9bc",
+    "mtime": 1797144258.9934769,
+    "seen": 1797299826.873745,
+    "ast_hash": "a478fa7d9a0f2acdf9b75f019991af95",
     "semantic_hash": ""
   },
   "src/i18n/en/settings.ts": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "src/i18n/th/library.ts": {
-    "mtime": 1796992637.1369863,
-    "seen": 1796993163.7574441,
-    "ast_hash": "0950aa3aafaef20ead8ab3c0c568d0cc",
+    "mtime": 1797144258.993949,
+    "seen": 1797299826.873749,
+    "ast_hash": "73339bcc7c904a706d5631f37137e268",
     "semantic_hash": ""
   },
   "src/i18n/th/settings.ts": {
@@ -603,30 +603,6 @@
     "mtime": 1796993154.2707734,
     "seen": 1796993163.757462,
     "ast_hash": "ad18bba5b687a4b068e77ac152ca1cfb",
-    "semantic_hash": ""
-  },
-  "src-tauri/icons/dock-dark.png": {
-    "mtime": 1796701783.1754458,
-    "seen": 1796701842.400213,
-    "ast_hash": "c3041a092410d10774a79907ffedac51",
-    "semantic_hash": ""
-  },
-  "src-tauri/icons/dock-light.png": {
-    "mtime": 1796701786.3744557,
-    "seen": 1796701842.400213,
-    "ast_hash": "d8d558185461810dd3da12bb1c1dddd2",
-    "semantic_hash": ""
-  },
-  "src-tauri/icons/source/dark.png": {
-    "mtime": 1796701687.9225388,
-    "seen": 1796701842.400214,
-    "ast_hash": "1742970d580aa6545e49d9866f538d36",
-    "semantic_hash": ""
-  },
-  "src-tauri/icons/source/light.png": {
-    "mtime": 1796701687.9187646,
-    "seen": 1796701842.4002151,
-    "ast_hash": "5728ba8883e753076cf5ef78d45b783e",
     "semantic_hash": ""
   },
   ".kg/learning/learning-2026-016-c7dc-paplay-s-dock-icon-follows-the-app-theme-themeprov.md": {
@@ -669,6 +645,24 @@
     "mtime": 1796715681.1621308,
     "seen": 1796715744.1269639,
     "ast_hash": "659352025d179ad2c52836d6b56b4b8a",
+    "semantic_hash": ""
+  },
+  ".codex/hooks.json": {
+    "mtime": 1797079615.034886,
+    "seen": 1797299826.873715,
+    "ast_hash": "044e3beba092d5e863c4cc24e705a938",
+    "semantic_hash": ""
+  },
+  ".mcp.json": {
+    "mtime": 1797079615.0337641,
+    "seen": 1797299826.873717,
+    "ast_hash": "d5e53e6e4700c2f9eedc7f48e220183c",
+    "semantic_hash": ""
+  },
+  ".agents/skills/knowledge-graph/SKILL.md": {
+    "mtime": 1797299504.6895916,
+    "seen": 1797299826.8737578,
+    "ast_hash": "21b3918a58c398f31af7fe03a23d6a55",
     "semantic_hash": ""
   }
 }
