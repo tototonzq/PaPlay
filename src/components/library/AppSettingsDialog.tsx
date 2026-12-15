@@ -22,7 +22,7 @@ import {
   Input,
   SwitchRow,
 } from "../ui";
-import { PlusIcon, SpinnerIcon, XIcon } from "../icons";
+import { ChevronDownIcon, PlusIcon, SpinnerIcon, XIcon } from "../icons";
 import { errorText } from "../../lib/errors";
 import {
   keyFromCode,
@@ -95,7 +95,7 @@ function SegmentedControl<T extends string>({
         <label
           key={option.value}
           className={cn(
-            "flex items-center justify-center h-8 rounded-md text-sm font-medium transition-colors",
+            "flex items-center justify-center min-h-8 px-1 py-1 rounded-md text-center text-sm font-medium leading-tight transition-colors",
             "has-[:focus-visible]:outline has-[:focus-visible]:outline-accent",
             disabled ? "cursor-default" : "cursor-pointer",
             value === option.value ? "bg-bg text-text shadow-sm" : "text-text-muted hover:text-text",
@@ -171,8 +171,7 @@ function KeymapEditor({ rows, onChange, capturing, onCapturingChange, disabled }
   };
 
   return (
-    <fieldset className="flex flex-col gap-2" disabled={disabled} aria-describedby={helpId}>
-      <legend className="text-sm font-medium text-text mb-0.5">{t("library.settings.keymap")}</legend>
+    <fieldset className="flex flex-col gap-2" disabled={disabled} aria-label={t("library.settings.keymap")} aria-describedby={helpId}>
       <p id={helpId} className="text-xs text-text-muted">
         {t("library.settings.keymap.help")}
       </p>
@@ -295,6 +294,7 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
   const [deviceModel, setDeviceModel] = useState<DeviceModel>("default");
   const [orientation, setOrientation] = useState<Orientation>("default");
   const [hideTitlebar, setHideTitlebar] = useState(false);
+  const [keymapOpen, setKeymapOpen] = useState(false);
   const [keyRows, setKeyRows] = useState<KeyRow[]>([]);
   const [capturing, setCapturing] = useState<number | null>(null);
 
@@ -306,6 +306,7 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
     setLoadError(null);
     setSaveError(null);
     setCapturing(null);
+    setKeymapOpen(false);
     getAppSettings(app.path)
       .then((settings) => {
         if (cancelled) return;
@@ -346,8 +347,8 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
     // No scrolling, so a save error at the bottom of a tall dialog stays in view
     widthRef.current?.focus({ preventScroll: true });
   }, [open, locked]);
-  const canSave =
-    !locked && loadError === null && sizeError === null && validateKeymap(keyRows).error === null;
+  const keymapError = validateKeymap(keyRows).error;
+  const canSave = !locked && loadError === null && sizeError === null && keymapError === null;
 
   const handleOpenChange = (next: boolean) => {
     // Re-signing can't be interrupted, so the dialog stays until it finishes
@@ -385,6 +386,8 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
   const sizeErrorId = `${id}-size-error`;
   const deviceLabelId = `${id}-device`;
   const orientationLabelId = `${id}-orientation`;
+  const deviceHelpId = `${id}-device-help`;
+  const keymapPanelId = `${id}-keymap-panel`;
   const orientationHelpId = `${id}-orientation-help`;
   const landscape = orientation === "landscape";
   const devicePreset = SIZE_PRESETS.find((preset) => preset.id === deviceModel && preset.width);
@@ -395,7 +398,7 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent
-        className="max-w-lg max-h-[calc(100vh-2rem)] overflow-y-auto"
+        className="w-[calc(100%-2rem)] max-w-2xl max-h-[calc(100dvh-2rem)] overflow-hidden p-0"
         // Radix would focus Cancel, so Enter would dismiss the dialog. Focus the width input instead
         // (or the dialog itself while the settings load, then the input once they have).
         onOpenAutoFocus={(event) => {
@@ -410,157 +413,198 @@ export function AppSettingsDialog({ app, open, onOpenChange }: AppSettingsDialog
           setCapturing(null);
         }}
       >
-        <form onSubmit={(event) => void handleSubmit(event)} className="grid gap-4">
-          <AlertDialogHeader>
+        <form onSubmit={(event) => void handleSubmit(event)} className="grid min-h-0 max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto]">
+          <AlertDialogHeader className="px-5 py-4 border-b border-border">
             <AlertDialogTitle>{t("library.settings.title", { name: app.name })}</AlertDialogTitle>
             <AlertDialogDescription>{t("library.settings.description")}</AlertDialogDescription>
           </AlertDialogHeader>
 
-          <fieldset className="flex flex-col gap-2" disabled={locked}>
-            <legend className="text-sm font-medium text-text mb-0.5">{t("library.settings.windowSize")}</legend>
-            <p className="text-xs text-text-muted">
-              {t("library.settings.windowSize.help")}
-            </p>
-            <div className="flex items-end gap-2">
-              <div className="flex flex-col gap-1 flex-1">
-                <label htmlFor={widthId} className="text-xs text-text-muted">
-                  {t("library.settings.width")}
-                </label>
-                <Input
-                  id={widthId}
-                  ref={widthRef}
-                  inputMode="numeric"
-                  placeholder={widthPlaceholder}
-                  value={width}
-                  onChange={(event) => setWidth(event.target.value)}
-                  aria-invalid={sizeError !== null}
-                  className="aria-[invalid=true]:border-red-500"
-                  aria-describedby={sizeError ? sizeErrorId : undefined}
-                  autoComplete="off"
-                  spellCheck={false}
+          <div className="min-h-0 overflow-y-auto px-5 py-4 space-y-3">
+            <section aria-labelledby={`${id}-display`} className="rounded-xl border border-border">
+              <div className="space-y-4 p-3.5">
+                <h3 id={`${id}-display`} className="text-sm font-semibold text-text">
+                  {t("library.settings.display")}
+                </h3>
+                <div className="grid items-start gap-4 min-[560px]:grid-cols-2">
+                  <div className="flex flex-col gap-2">
+                    <span id={deviceLabelId} className="text-sm font-medium text-text">
+                      {t("library.settings.device")}
+                    </span>
+                    <SegmentedControl
+                      name={`${id}-device-model`}
+                      labelId={deviceLabelId}
+                      describedBy={deviceHelpId}
+                      options={DEVICE_OPTIONS.map((o) => ({ value: o.value, label: o.labelKey ? t(o.labelKey) : (o.label ?? "") }))}
+                      value={deviceModel}
+                      onChange={setDeviceModel}
+                      disabled={locked}
+                    />
+                    <p id={deviceHelpId} className="text-xs text-text-muted">
+                      {t(`library.settings.device.help.${deviceModel}`)}
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <span id={orientationLabelId} className="text-sm font-medium text-text">
+                      {t("library.settings.orientation")}
+                    </span>
+                    <SegmentedControl
+                      name={`${id}-orientation`}
+                      labelId={orientationLabelId}
+                      describedBy={orientationHelpId}
+                      options={ORIENTATION_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
+                      value={orientation}
+                      onChange={setOrientation}
+                      disabled={locked}
+                    />
+                    <p id={orientationHelpId} className="text-xs text-text-muted">
+                      {t("library.settings.orientation.help")}
+                    </p>
+                  </div>
+                </div>
+                <fieldset className="flex flex-col gap-2" disabled={locked}>
+                  <legend className="text-sm font-medium text-text mb-0.5">{t("library.settings.windowSize")}</legend>
+                  <p className="text-xs text-text-muted">
+                    {t("library.settings.windowSize.help")}
+                  </p>
+                  <div className="flex items-end gap-2">
+                    <div className="flex flex-col gap-1 flex-1">
+                      <label htmlFor={widthId} className="text-xs text-text-muted">
+                        {t("library.settings.width")}
+                      </label>
+                      <Input
+                        id={widthId}
+                        ref={widthRef}
+                        inputMode="numeric"
+                        placeholder={widthPlaceholder}
+                        value={width}
+                        onChange={(event) => setWidth(event.target.value)}
+                        aria-invalid={sizeError !== null}
+                        className="aria-[invalid=true]:border-red-500"
+                        aria-describedby={sizeError ? sizeErrorId : undefined}
+                        autoComplete="off"
+                        spellCheck={false}
+                      />
+                    </div>
+                    <span className="pb-2.5 text-text-muted" aria-hidden="true">
+                      ×
+                    </span>
+                    <div className="flex flex-col gap-1 flex-1">
+                      <label htmlFor={heightId} className="text-xs text-text-muted">
+                        {t("library.settings.height")}
+                      </label>
+                      <Input
+                        id={heightId}
+                        inputMode="numeric"
+                        placeholder={heightPlaceholder}
+                        value={height}
+                        onChange={(event) => setHeight(event.target.value)}
+                        aria-invalid={sizeError !== null}
+                        className="aria-[invalid=true]:border-red-500"
+                        aria-describedby={sizeError ? sizeErrorId : undefined}
+                        autoComplete="off"
+                        spellCheck={false}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SIZE_PRESETS.map((preset) => {
+                      const presetName = preset.labelKey ? t(preset.labelKey) : (preset.label ?? "");
+                      const presetWidth = landscape ? preset.height : preset.width;
+                      const presetHeight = landscape ? preset.width : preset.height;
+                      return (
+                        <Button
+                          key={preset.id}
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          onClick={() => {
+                            setWidth(presetWidth);
+                            setHeight(presetHeight);
+                          }}
+                        >
+                          {presetWidth ? `${presetName} ${presetWidth}×${presetHeight}` : presetName}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                  {sizeError && (
+                    <p id={sizeErrorId} role="alert" className="text-xs text-red-500">
+                      {sizeError}
+                    </p>
+                  )}
+                </fieldset>
+                <p className="text-xs text-text-muted">{t("library.settings.device.help.legacy")}</p>
+              </div>
+              <div className="border-t border-border">
+                <SwitchRow
+                  title={t("library.settings.hideTitlebar")}
+                  description={t("library.settings.hideTitlebar.help")}
+                  checked={hideTitlebar}
+                  onChange={setHideTitlebar}
+                  disabled={locked}
                 />
               </div>
-              <span className="pb-2.5 text-text-muted" aria-hidden="true">
-                ×
-              </span>
-              <div className="flex flex-col gap-1 flex-1">
-                <label htmlFor={heightId} className="text-xs text-text-muted">
-                  {t("library.settings.height")}
-                </label>
-                <Input
-                  id={heightId}
-                  inputMode="numeric"
-                  placeholder={heightPlaceholder}
-                  value={height}
-                  onChange={(event) => setHeight(event.target.value)}
-                  aria-invalid={sizeError !== null}
-                  className="aria-[invalid=true]:border-red-500"
-                  aria-describedby={sizeError ? sizeErrorId : undefined}
-                  autoComplete="off"
-                  spellCheck={false}
+            </section>
+
+            <section className="rounded-xl border border-border">
+              <button
+                type="button"
+                aria-expanded={keymapOpen}
+                aria-controls={keymapPanelId}
+                className="flex w-full items-center gap-2 rounded-xl px-3.5 py-3 text-start text-sm font-medium text-text hover:bg-bg-muted focus-visible:outline focus-visible:outline-accent"
+                onClick={() => {
+                  setCapturing(null);
+                  setKeymapOpen((current) => !current);
+                }}
+              >
+                <span className="flex-1">{t("library.settings.keymap")}</span>
+                {keyRows.length > 0 && <span className="text-xs text-text-muted tabular-nums">{keyRows.length}</span>}
+                <ChevronDownIcon
+                  className={cn("size-4 text-text-muted transition-transform", keymapOpen && "rotate-180")}
                 />
+              </button>
+              {!keymapOpen && keymapError && (
+                <p role="alert" className="px-3.5 pb-3 text-xs text-red-500">
+                  {t(KEYMAP_ERRORS[keymapError])}
+                </p>
+              )}
+              <div id={keymapPanelId} hidden={!keymapOpen} className="border-t border-border p-3.5">
+                {keymapOpen && (
+                  <KeymapEditor
+                    rows={keyRows}
+                    onChange={setKeyRows}
+                    capturing={capturing}
+                    onCapturingChange={setCapturing}
+                    disabled={locked}
+                  />
+                )}
               </div>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {SIZE_PRESETS.map((preset) => {
-                const presetName = preset.labelKey ? t(preset.labelKey) : (preset.label ?? "");
-                const presetWidth = landscape ? preset.height : preset.width;
-                const presetHeight = landscape ? preset.width : preset.height;
-                return (
-                  <Button
-                    key={preset.id}
-                    type="button"
-                    variant="outline"
-                    size="xs"
-                    onClick={() => {
-                      setWidth(presetWidth);
-                      setHeight(presetHeight);
-                    }}
-                  >
-                    {presetWidth ? `${presetName} ${presetWidth}×${presetHeight}` : presetName}
-                  </Button>
-                );
-              })}
-            </div>
-            {sizeError && (
-              <p id={sizeErrorId} role="alert" className="text-xs text-red-500">
-                {sizeError}
+            </section>
+          </div>
+
+          <div className="space-y-3 border-t border-border px-5 py-3">
+            {(loadError || saveError) && (
+              <p role="alert" className="text-xs text-red-500 break-words">
+                {loadError ?? t("library.settings.saveError", { error: saveError ?? "" })}
               </p>
             )}
-          </fieldset>
 
-          <div className="flex flex-col gap-2">
-            <span id={orientationLabelId} className="text-sm font-medium text-text">
-              {t("library.settings.orientation")}
-            </span>
-            <p id={orientationHelpId} className="text-xs text-text-muted">
-              {t("library.settings.orientation.help")}
-            </p>
-            <SegmentedControl
-              name={`${id}-orientation`}
-              labelId={orientationLabelId}
-              describedBy={orientationHelpId}
-              options={ORIENTATION_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
-              value={orientation}
-              onChange={setOrientation}
-              disabled={locked}
-            />
+            <AlertDialogFooter>
+              <AlertDialogCancel type="button" disabled={saving}>
+                {t("library.settings.cancel")}
+              </AlertDialogCancel>
+              <Button type="submit" variant="primary" disabled={!canSave}>
+                {saving ? (
+                  <>
+                    <SpinnerIcon className="w-4 h-4 mr-1.5 animate-spin" />
+                    {t("library.settings.saving")}
+                  </>
+                ) : (
+                  t("library.settings.save")
+                )}
+              </Button>
+            </AlertDialogFooter>
           </div>
-
-          <div className="flex flex-col gap-2">
-            <span id={deviceLabelId} className="text-sm font-medium text-text">
-              {t("library.settings.device")}
-            </span>
-            <p className="text-xs text-text-muted">{t("library.settings.device.help")}</p>
-            <SegmentedControl
-              name={`${id}-device-model`}
-              labelId={deviceLabelId}
-              options={DEVICE_OPTIONS.map((o) => ({ value: o.value, label: o.labelKey ? t(o.labelKey) : (o.label ?? "") }))}
-              value={deviceModel}
-              onChange={setDeviceModel}
-              disabled={locked}
-            />
-          </div>
-
-          <div className="rounded-[10px] border border-border">
-            <SwitchRow
-              title={t("library.settings.hideTitlebar")}
-              description={t("library.settings.hideTitlebar.help")}
-              checked={hideTitlebar}
-              onChange={setHideTitlebar}
-              disabled={locked}
-            />
-          </div>
-
-          <KeymapEditor
-            rows={keyRows}
-            onChange={setKeyRows}
-            capturing={capturing}
-            onCapturingChange={setCapturing}
-            disabled={locked}
-          />
-
-          {(loadError || saveError) && (
-            <p role="alert" className="text-xs text-red-500 break-words">
-              {loadError ?? t("library.settings.saveError", { error: saveError ?? "" })}
-            </p>
-          )}
-
-          <AlertDialogFooter>
-            <AlertDialogCancel type="button" disabled={saving}>
-              {t("library.settings.cancel")}
-            </AlertDialogCancel>
-            <Button type="submit" variant="primary" disabled={!canSave}>
-              {saving ? (
-                <>
-                  <SpinnerIcon className="w-4 h-4 mr-1.5 animate-spin" />
-                  {t("library.settings.saving")}
-                </>
-              ) : (
-                t("library.settings.save")
-              )}
-            </Button>
-          </AlertDialogFooter>
         </form>
       </AlertDialogContent>
     </AlertDialog>

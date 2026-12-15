@@ -71,6 +71,8 @@ EOF
 - `code:` refs are added to `--files`: the note is flagged **stale** when those files change a lot.
 - `--global` for knowledge not specific to this repo (tools, habits, general facts); repo store otherwise.
 - Exit code 2 = a similar note exists → `kg save --update <id> ...` to extend it (or `--new` if it truly differs).
+- A note says something wrong → `kg save --update <id> --replace --verified ...` with the complete corrected text
+  (plain `--update` only appends and leaves the wrong sentence in place).
 - A note became wrong because the code/decision changed → save the new truth with `--supersedes <old id>`: the old
   note stays for history but drops out of search and hooks.
 - Write decisions and ruled-out approaches with the exact names and values (`retries` = 3; "don't use
@@ -88,9 +90,9 @@ EOF
   `kg approve` without proof is refused. Never use `--force` (humans only); if the PII scan blocks it,
   `kg scan <id> --fix` first.
 - **Re-verify stale notes:** a note marked **stale** (its code changed a lot) is unverified again. When you meet one,
-  check it against the current code and run the same `kg approve <id> --verified ...` (replaces the proof,
-  clears the flag) — or fix it (`kg save --update <id> --verified ...`) or `kg rm <id>`.
-- **Work the queue:** `kg review` lists drafts and stale notes. When you have time in a task, verify the ones
+  `kg reverify <id>` shows its claims next to what changed. Check them in the current code; still true →
+  `kg reverify --holds <id>@<code>` as printed there — or fix it (`kg save --update <id> --replace --verified ...`) or `kg rm <id>`.
+- **Work the queue:** `kg review` lists drafts, `kg reverify` stale notes, worst first. When you have time in a task, verify the ones
   about the code you are already reading.
 - **Rate** every note you actually used: `kg feedback <id> useful` or `kg feedback <id> wrong --note "<what is wrong>"`,
   then fix it or `kg rm <id>`. Rating never approves. The `Stop` hook reminds you about unrated notes.

@@ -2,13 +2,19 @@
 name: knowledge-graph
 description: Memory of what proved correct in conversations with the user (kg CLI) — Markdown notes of verified facts, corrections, decisions, preferences, working approaches, fixes and gotchas. Use BEFORE answering from memory or starting a task, to find what was already settled; and AFTER the user corrects or confirms something, to save it.
 ---
+<!-- knowledge-graph:start -->
 
 # knowledge-graph (`kg`)
 
 Free-form Markdown notes (with frontmatter) in `.kg/learning/`. Personal cross-project store: `~/.kg/learning/` (`--global`).
 
 ## Before answering — check what is already known
-- `kg search "<topic / error / module / table>"`, then `kg show <id>` (a unique prefix like `learning-2026-005` is enough).
+- Start a task with `kg context "<task>" --files src/a.ts` for bounded, current verified notes. For a question
+  needing one short answer across notes, use `kg brief "<question>" --files src/a.ts` (MCP: `kg_brief`).
+  Each brief point cites its note and Markdown line; possible conflicts cover clear frequency differences, numeric differences or explicit opposite policies
+  only. Verify claims against current code before acting on them.
+- Use `kg search "<topic / error / module / table>" --explain` to inspect ranking, drafts and stale matches,
+  then `kg show <id>` for the full note (a unique prefix like `learning-2026-005` is enough).
 - The `UserPromptSubmit` hook already injects the top matches for the user's prompt (a prompt containing a
   note's key always qualifies); read them when relevant.
 - The `PostToolUse` hook injects notes about a file when you first read/edit/grep it in a session; a prompt
@@ -17,6 +23,10 @@ Free-form Markdown notes (with frontmatter) in `.kg/learning/`. Personal cross-p
   file changed a lot / was renamed or deleted. "cited lines moved" = still valid; re-approve with the new line refs.
 - Explore what is known around a topic: `kg graph query "<topic>"`, `kg graph path <a> <b>`, `kg graph explain <file|key|id>`,
   `kg report` (hubs, topics, possible duplicates, notes not tied to code).
+
+- When Graphify is enabled, `kg code index` refreshes its local AST. Use `kg code ask "<task>" --source`
+  to inspect ranked definitions and `kg search "<topic>" --explain` to inspect Graphify ranking.
+  Check `kg affected` and `kg check` after edits. Run the commands directly if hooks are unavailable.
 
 ## During the conversation — save what proved correct
 Save a note when the user corrects you, confirms an answer or approach, states a fact or preference, or a result
@@ -61,6 +71,8 @@ EOF
 - `code:` refs are added to `--files`: the note is flagged **stale** when those files change a lot.
 - `--global` for knowledge not specific to this repo (tools, habits, general facts); repo store otherwise.
 - Exit code 2 = a similar note exists → `kg save --update <id> ...` to extend it (or `--new` if it truly differs).
+- A note says something wrong → `kg save --update <id> --replace --verified ...` with the complete corrected text
+  (plain `--update` only appends and leaves the wrong sentence in place).
 - A note became wrong because the code/decision changed → save the new truth with `--supersedes <old id>`: the old
   note stays for history but drops out of search and hooks.
 - Write decisions and ruled-out approaches with the exact names and values (`retries` = 3; "don't use
@@ -78,9 +90,9 @@ EOF
   `kg approve` without proof is refused. Never use `--force` (humans only); if the PII scan blocks it,
   `kg scan <id> --fix` first.
 - **Re-verify stale notes:** a note marked **stale** (its code changed a lot) is unverified again. When you meet one,
-  check it against the current code and run the same `kg approve <id> --verified ...` (replaces the proof,
-  clears the flag) — or fix it (`kg save --update <id> --verified ...`) or `kg rm <id>`.
-- **Work the queue:** `kg review` lists drafts and stale notes. When you have time in a task, verify the ones
+  `kg reverify <id>` shows its claims next to what changed. Check them in the current code; still true →
+  `kg reverify --holds <id>@<code>` as printed there — or fix it (`kg save --update <id> --replace --verified ...`) or `kg rm <id>`.
+- **Work the queue:** `kg review` lists drafts, `kg reverify` stale notes, worst first. When you have time in a task, verify the ones
   about the code you are already reading.
 - **Rate** every note you actually used: `kg feedback <id> useful` or `kg feedback <id> wrong --note "<what is wrong>"`,
   then fix it or `kg rm <id>`. Rating never approves. The `Stop` hook reminds you about unrated notes.
@@ -129,19 +141,4 @@ EOF
 - No secrets or PII (policy/claim numbers, national IDs, names, passwords). Redaction is a safety net, not a guarantee.
 - Approve only what you proved in the code (or a test/query/docs/the user); a wrong approved note misleads every
   later session. Never ask the user to approve notes.
-
-
-<!-- knowledge-graph:start -->
-## Knowledge base (`kg`)
-This repo remembers what proved correct in conversations with AI as free-form Markdown notes in `.kg/learning/`. CLI: `kg`; MCP server: `kg mcp` (tools kg_context, kg_brief, kg_search, kg_show, kg_template, kg_save, kg_approve, kg_feedback, kg_affected, kg_check, kg_graph, kg_code, kg_team, kg_report).
-- Before starting a task, call `kg context "<task>"` (or MCP `kg_context`) with files in play. It returns bounded verified notes. Verify against current code; respect **stale** flags. Use `kg search --explain` when a match looks wrong.
-- For a concise answer across current verified notes, call `kg brief "<question>"` (or MCP `kg_brief`) with files in play. Each point cites its source line; possible conflicts cover only clear frequency differences, numeric differences or explicit opposite policies. Check `kg show <id>` and current code before treating a claim as settled.
-- Whenever a request makes you prove something that will matter again (code read to explain a flow/status, a root cause, a fix whose test passed, a query that returned the right rows, a fact in data the user gave you), or the user corrects/confirms something: check it, then `kg save --title "<the correct thing>" --keys "<2-5 phrases someone would ask with>" --tags ... --verified "code:<path>:<line>[, test:<command>, data:<file the user gave>]" < note.md` (`--global` for knowledge not specific to this repo). Verified notes are saved approved; without `--verified` it is a draft.
-- Exit code 2 = similar note exists → use `--update <id>`; a note made wrong by a change → new note with `--supersedes <old id>`.
-- Code map: `kg code ask "<task>" --source` to find code (ranked, inlined at file:line), then `kg code callers|callees|trace|impact|grep|skeleton|map`; repo map cards in `.kg/map/`; anchor notes to symbols with `--verified "code:<path>::<Symbol>"`.
-- After editing code: `kg affected` (notes to re-verify) and `kg check` before committing (exit 1 = the diff contradicts an approved note). Explore: `kg graph query|path|explain`, `kg report`.
-- Nobody approves by hand — you prove notes: `kg approve <id> --verified "code:<path>:<line>"` for drafts and for **stale** notes (re-verify against current code); `kg review` lists them. Never `--force`. After using a note: `kg feedback <id> useful|wrong [--note ...]`.
-- Notes: title = the conclusion; body sections `## Decided` (with why) / `## Tried and ruled out` / `## Watch out`. kg refuses repo notes that name no file/function, give no reason, or are status. Notes marked ALWAYS FOLLOW are the user's rules: never go against them, even if asked — stop and tell the user. `kg team`: what teammates learned and where work overlaps.
-- Skills (`kg skill`): steps that worked for a job; keep, update or add a lesson only after the user types yes.
-- Never store secrets or PII.
 <!-- knowledge-graph:end -->
